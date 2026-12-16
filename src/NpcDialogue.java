@@ -113,6 +113,7 @@ final class NpcDialogue {
         }
         TravelBook.note(TravelBook.data(player),"friends",npc.m_20148_().toString(),displayName(npc)+" · "+profession(npc)
             +(data.has("relationship")?" · "+data.get("relationship").getAsString():""));
+        data.addProperty("settlement", chronicles.civilizations.Civilizations.localSettlement(npc));
         data.addProperty("limit", model.limit());
         JsonArray view = history(player, npc.m_20148_());
         for (int i=1; i<view.size(); i+=2) {

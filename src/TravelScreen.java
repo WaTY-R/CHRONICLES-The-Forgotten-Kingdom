@@ -26,10 +26,54 @@ public final class TravelScreen extends Screen{
     int selected=-1;
     static final ResourceLocation STONE=new ResourceLocation("chronicles_ui","textures/gui/obsidian.png");
     final TravelBook.Page page;
-    final String[] labels={"Путь","Задания","Земли","Память"};
+    final String[] labels={"Путь","Кампания","Задания","Земли","Память","Реликвии"};
     record Line(FormattedCharSequence text,int color){}
     final List<Line> lines=new ArrayList<>();
-    int x,y,w,h,tab,offset,rows;
+    int x,y,w,h,tab,offset,rows,start,cols,chapter;
+    private static final ResourceLocation[] pictures=new ResourceLocation[14];
+    static {
+        for(int i=0;i<7;i++){
+            pictures[i]=new ResourceLocation("chronicles_ui","textures/item/seal_"+i+".png");
+            pictures[7+i]=new ResourceLocation("chronicles_ui","textures/gui/emblems/"+(i==6?"free":TravelBook.IDS[i])+".png");
+        }
+    }
+    static int completed(String text){
+        var m=java.util.regex.Pattern.compile("^§Семь печатей · ([0-7])/7(?:\\n|$)").matcher(text);
+        return m.find()?Integer.parseInt(m.group(1)):0;
+    }
+    static String section(String text,String divider,boolean after){
+        int at=text.indexOf(divider);
+        if(at<0)return after?"":text;
+        return after?text.substring(at+1):text.substring(0,at);
+    }
+    int tabWidth(){return (w-24)/cols;}
+    int tabY(int n){return y+31+21*(n/cols);}
+    void band(GuiGraphics g){
+        int first=y+(cols==6?55:76);
+        if(tab==0&&page.choose()){
+            int width=(w-36)/2;
+            for(int i=0;i<7;i++){
+                int px=x+16+i%2*(width+6),py=first+i/2*21;
+                if(i==selected)g.m_280509_(px,py+18,px+width-4,py+19,0xffffbc64);
+                g.m_280411_(pictures[7+i],px+4,py+2,14,14,0,0,96,96,96,96);
+            }
+            return;
+        }
+        if(tab!=0&&tab!=1&&tab!=5)return;
+        boolean skills=tab==0;
+        int n=skills?6:7,step=(w-38)/n;
+        for(int i=0;i<n;i++){
+            int cx=x+w/2+(2*i+1-n)*step/2,cy=first+16;
+            boolean known=skills||i<chapter;
+            if(i<n-1)g.m_280509_(cx+14,cy,cx+step-14,cy+1,skills||i+1<chapter?0xffb89560:0xff514344);
+            if(known)g.m_280411_(pictures[skills?7+i:i],cx-13,cy-13,26,26,0,0,128,128,128,128);
+            else{
+                g.m_280509_(cx-11,cy-11,cx+11,cy+11,i==chapter?0xffc57944:0xff514044);
+                g.m_280509_(cx-10,cy-10,cx+10,cy+10,0xff120f14);
+                g.m_280137_(f_96547_,""+(i+1),cx,cy-4,i==chapter?0xffffd293:0xffbaa99d);
+            }
+        }
+    }
     static void open(TravelBook.Page snapshot){
         var mc=Minecraft.m_91087_();
         if(mc.f_91074_!=null&&mc.f_91073_!=null)mc.m_91152_(new TravelScreen(snapshot));
@@ -38,19 +82,31 @@ public final class TravelScreen extends Screen{
     void select(int i){
         if(i!=tab)confirm=-1;tab=i;offset=0;lines.clear();
         m_169413_();
+        chapter=completed(page.sites());
+        cols=w<430?3:6;
+        int first=cols==6?55:76;
+        start=first+(tab==0&&page.choose()?89:tab==0||tab==1||tab==5?37:5);
+        rows=Math.max(1,(h-start-28)/12);
         controls();
         if(tab==0&&page.choose()){
             int width=(w-36)/2;
             for(int n=0;n<7;n++){
-                int idx=n;button(x+14+(n%2)*(width+6),y+58+n/2*21,width,TravelBook.PATHS[n],a->{selected=idx;select(0);});
+                int idx=n;button(x+14+(n%2)*(width+6),y+first+n/2*21,width,TravelBook.PATHS[n],a->{selected=idx;select(0);});
             }
-            if(selected>=0)button(x+20+width,y+121,width,"Подтвердить",b->TravelBook.CHANNEL.sendToServer(new TravelBook.Request(selected)));
+            if(selected>=0)button(x+20+width,y+first+63,width,"Подтвердить",b->TravelBook.CHANNEL.sendToServer(new TravelBook.Request(selected)));
             String text=selected<0?"Выбери путь. Решение сохраняется за персонажем.":TravelBook.PATHS[selected]+" · "+TravelBook.BRANCH[selected]+
                 (selected==6?".":selected==1?" · +1 опыта за применение, до 64 в сутки.":" · +1 опыта за каждые 5 полученных.");
             for(var line:f_96547_.m_92923_(Component.m_237113_(text),w-36))lines.add(new Line(line,0xffefdbb8));
             return;
         }
-        String content=switch(tab){case 1->page.sites();case 2->page.trade();case 3->page.history();default->page.overview();};
+        String content=switch(tab){
+            case 1->section(page.sites(),"\n§Поручения",false)+(chapter>0?"\n§Последняя награда\n"+Relics.NAME[chapter-1]:"");
+            case 2->section(page.sites(),"\n§Поручения",true);
+            case 3->page.trade();
+            case 4->section(page.history(),"\n§Мой путь",true);
+            case 5->section(page.history(),"\n§Мой путь",false);
+            default->page.overview();
+        };
         for(String s:content.split("\n")){
             boolean heading=s.startsWith("§");
             if(heading&&!lines.isEmpty())lines.add(new Line(FormattedCharSequence.f_13691_,0));
@@ -69,8 +125,8 @@ public final class TravelScreen extends Screen{
     int confirm=-1;
     boolean council(){return tab==1&&page.mandates()!=0;}
     void controls(){
-        for(int i=0;i<4;i++){
-            int index=i;button(x+12+i*((w-24)/4),y+31,(w-24)/4-2,labels[i],b->select(index));
+        for(int i=0;i<labels.length;i++){
+            int index=i;button(x+12+(i%cols)*tabWidth(),tabY(i),tabWidth()-2,labels[i],b->select(index));
         }
         if(council()){
             int width=(w-30)/3;
@@ -81,9 +137,9 @@ public final class TravelScreen extends Screen{
                     m_7379_();TravelBook.CHANNEL.sendToServer(new TravelBook.Request(-11-choice));
                 });
             }
-        }else if(tab==1||tab==2||tab==3){
-            String command=tab==1?"ftbquests open_book":tab==2?"chronicles guide":"chronicles settlement journal";
-            button(x+w-111,y+h-24,98,tab==1?"FTB Quests":tab==2?"Путеводитель":"Летопись",b->{
+        }else if(tab==2||tab==3||tab==4){
+            String command=tab==2?"ftbquests open_book":tab==3?"chronicles guide":"chronicles settlement journal";
+            button(x+w-111,y+h-24,98,tab==2?"FTB Quests":tab==3?"Путеводитель":"Летопись",b->{
                 m_7379_();Minecraft.m_91087_().f_91074_.f_108617_.m_246623_(command);
             });
         }
@@ -96,19 +152,19 @@ public final class TravelScreen extends Screen{
     @Override public void m_88315_(GuiGraphics g,int mx,int my,float partial){
         g.m_280509_(0,0,f_96543_,f_96544_,0x99000000);
         g.m_280411_(STONE,x,y,w,h,0,0,288,288,288,288);
-        g.m_280509_(x+4,y+4,x+w-4,y+h-4,0xe30e0a10);
+        g.m_280509_(x+10,y+25,x+w-10,y+h-12,0x4c0e0a10);
         g.m_280488_(f_96547_,f_96547_.m_92834_("ЖУРНАЛ   /   "+page.title(),w-54),x+15,y+13,0xffefd2a0);
         super.m_88315_(g,mx,my,partial);
-        int bx=x+12+tab*((w-24)/4);
-        g.m_280509_(bx+3,y+49,bx+(w-24)/4-5,y+51,0xffcb4345);
+        band(g);int bx=x+12+(tab%cols)*tabWidth(),by=tabY(tab);
+        g.m_280509_(bx+4,by+18,bx+tabWidth()-6,by+19,0xffcb4345);
         for(int i=0;i<rows&&offset+i<lines.size();i++){
-            var row=lines.get(offset+i);g.m_280648_(f_96547_,row.text(),x+18,y+(tab==0&&page.choose()?147:61)+i*12,row.color());
+            var row=lines.get(offset+i);g.m_280648_(f_96547_,row.text(),x+18,y+start+i*12,row.color());
         }
         if(lines.size()>rows){
             int length=rows*12;int size=Math.max(6,length*rows/lines.size());
-            int start=y+61+(length-size)*offset/(lines.size()-rows);
+            int start=y+this.start+(length-size)*offset/(lines.size()-rows);
             g.m_280509_(x+w-13,start,x+w-11,start+size,0xffd1996a);
         }
-        if(!council())g.m_280488_(f_96547_,"Сведения на момент открытия",x+15,y+h-19,0xffbca99c);
+        if(!council())g.m_280488_(f_96547_,"Снимок при открытии",x+15,y+h-19,0xffbca99c);
     }
 }
