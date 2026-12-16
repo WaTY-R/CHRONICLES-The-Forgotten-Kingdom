@@ -210,6 +210,10 @@ abstract class CaptionSkin {
 }
 @Mixin(value=net.minecraft.client.gui.screens.LevelLoadingScreen.class,remap=false)
 abstract class LoadingSkin {
+    // Keep the narrator update. The bar below already labels this percentage.
+    @Redirect(method="m_88315_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphics;m_280137_(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V"),require=0)
+    private void chroniclesProgressOnlyOnce(GuiGraphics g,Font font,String text,int x,int y,int color) {}
+
     @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private net.minecraft.server.level.progress.StoringChunkProgressListener f_96138_;
     @Inject(method="m_88315_",at=@At("TAIL"))
     private void chroniclesJourney(GuiGraphics g,int mx,int my,float delta,CallbackInfo ci){
@@ -232,7 +236,7 @@ abstract class LoadingSkin {
             case 1 -> "Клавиша Ж открывает личный журнал.";
             default -> "Печати Велены хранят память о пройденном пути.";
         };
-        g.m_280137_(f,tip,cx,h-30,0xF0DAC3);
+        g.m_280137_(f,tip,cx,y+20,0xF0DAC3);
     }
 }
 @Mixin(value=net.minecraft.client.gui.Gui.class,remap=false)

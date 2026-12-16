@@ -45,7 +45,7 @@ final class LedgerScreen extends Screen{
             for(int n=0;n<3;n++)quantities[n]=Integer.parseInt(matcher.group(n+1));
             content=content.replace("§Запасы\n"+matcher.group()+"\n","");
         }
-        rows=Math.max(1,(h-(stocks?118:90))/12);
+        rows=Math.max(1,(h-(stocks?125:99))/12);
         for(String s:content.split("\n")){
             boolean heading=s.startsWith("§");
             if(heading&&!lines.isEmpty())lines.add(new Line(FormattedCharSequence.f_13691_,0));
@@ -92,6 +92,6 @@ final class LedgerScreen extends Screen{
             int thumb=y+start+(length-size)*offset/(lines.size()-rows);
             g.m_280509_(x+w-13,thumb,x+w-11,thumb+size,0xffd1996a);
         }
-        g.m_280488_(f_96547_,stocks?"Полосы относительно наибольшего запаса":"Снимок при открытии",x+15,y+h-19,0xffbca99c);
+        g.m_280488_(f_96547_,stocks?"Шкала по наибольшему запасу":"Снимок при открытии",x+26,y+h-27,0xffbca99c);
     }
 }
