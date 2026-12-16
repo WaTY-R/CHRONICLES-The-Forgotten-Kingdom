@@ -1,0 +1,17 @@
+{
+  "ui.button.click": {
+    "replace": true,
+    "sounds": [
+      "chronicles_ui:click"
+    ]
+  },
+  "music.menu": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "chronicles_ui:menu",
+        "stream": true
+      }
+    ]
+  }
+}
