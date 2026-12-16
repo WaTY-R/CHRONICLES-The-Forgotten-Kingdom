@@ -25,17 +25,27 @@ public final class ChroniclesExpansion {
         var bus = MinecraftForge.EVENT_BUS;
         bus.addListener(this::onLogin);
         bus.addListener(this::onLogout);
-        bus.addListener(this::onClone);
         bus.addListener(this::register);
         bus.addListener(dialogue::interact);
         bus.addListener(dialogue::started);
+        bus.addListener(dialogue::clonePlayer);
         bus.addListener(dialogue::stopping);
         bus.addListener(dialogue::stopped);
         bus.addListener(dialogue::tick);
         bus.addListener(magic::beforeCast);
         bus.addListener(magic::cast);
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST, Fieldwork::harvest);
+        bus.addListener(Fieldwork::furnace);
         bus.addListener(magic::tooltip);
         DialogueWire.register(dialogue);
+        var strain=new Hardship();
+        bus.addListener(strain::start);
+        bus.addListener(strain::tick);
+        bus.addListener(KingdomStory::tick);
+        bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,KingdomStory::death);
+        bus.addListener(Relics::tooltip);
+        TravelBook.register();
+        bus.addListener(TravelBook::pulse);
     }
 
     private void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -47,14 +57,8 @@ public final class ChroniclesExpansion {
         if (book.m_41619_()) return;
         if (!player.m_150109_().m_36054_(book)) return;
         profile.m_128379_(BOOK_ISSUED, true);
+        player.m_213846_(Component.m_237113_("Личный журнал и выбор пути — клавиша ; (Ж). Древо навыков — F4."));
         persistent.m_128365_("PlayerPersisted", profile);
-    }
-
-    private void onClone(PlayerEvent.Clone event) {
-        if (!event.isWasDeath()) return;
-        CompoundTag original = ((IForgeEntity)(Object)event.getOriginal()).getPersistentData();
-        CompoundTag replacement = ((IForgeEntity)(Object)event.getEntity()).getPersistentData();
-        replacement.m_128365_("PlayerPersisted", original.m_128469_("PlayerPersisted").m_6426_());
     }
 
     private void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
@@ -63,6 +67,7 @@ public final class ChroniclesExpansion {
 
     private void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.m_82127_("chronicles")
+            .then(Commands.m_82127_("journal").executes(c->TravelBook.show(c.getSource().m_81375_(),-1)))
             .then(Commands.m_82127_("guide").executes(context -> {
                 PatchouliAPI.get().openBookGUI(context.getSource().m_81375_(), BOOK);
                 return 1;

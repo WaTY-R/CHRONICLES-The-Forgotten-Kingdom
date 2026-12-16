@@ -17,9 +17,9 @@ import net.minecraft.world.entity.LivingEntity;
 import org.lwjgl.glfw.GLFW;
 
 final class DialogueScreen extends Screen {
-    private static final int SILVER = 0xFFDCCFC0;
+    private static final int SILVER = 0xFFEDE3D7;
     private static final int GOLD = 0xFFF1C77D;
-    private static final int PAPER = 0xFFF6EFE8;
+    private static final int PAPER = 0xFFFFF9F1;
     private final UUID session;
     private final String name;
     private final Component profession;
@@ -45,6 +45,7 @@ final class DialogueScreen extends Screen {
         name = data.get("name").getAsString();
         String job = data.get("profession").getAsString();
         profession = switch (job) {
+            case "chronicles:piglin" -> Component.m_237113_("Пиглин");
             case "chronicles:guard" -> Component.m_237113_("Стражник");
             case "chronicles:trader" -> Component.m_237113_("Странствующий торговец");
             case "goblintraders:goblin_trader" -> Component.m_237113_("Гоблин-торговец");
@@ -74,8 +75,8 @@ final class DialogueScreen extends Screen {
     @Override
     protected void m_7856_() {
         String draft = field == null ? "" : field.m_239249_();
-        panelWidth = Math.min(490, f_96543_ - 16);
-        panelHeight = Math.min(330, f_96544_ - 16);
+        panelWidth = Math.min(610, f_96543_ - 16);
+        panelHeight = Math.min(394, f_96544_ - 16);
         left = (f_96543_ - panelWidth) / 2;
         top = (f_96544_ - panelHeight) / 2;
         field = new Composer(left + 12, top + panelHeight - 55, panelWidth - 63, 36);
@@ -124,10 +125,7 @@ final class DialogueScreen extends Screen {
                 status = "";
             }
             case CANCELLED, FAILED -> {
-                if (!partial.isEmpty()) {
-                    history.add(new Line(partial, false));
-                    if (history.size() > 48) history.remove(0);
-                }
+                if (!partial.isEmpty()) history.add(new Line(partial, false));
                 partial = "";
                 waiting = false;
                 status = packet.data();
@@ -176,18 +174,23 @@ final class DialogueScreen extends Screen {
     @Override
     public void m_88315_(GuiGraphics g, int x, int y, float delta) {
         g.m_280509_(0, 0, f_96543_, f_96544_, 0xA4080709);
-        round(g, left, top, panelWidth, panelHeight, 0xFF514638);
-        round(g, left + 1, top + 1, panelWidth - 2, panelHeight - 2, 0xFF19171C);
-        round(g, left + 12, top + 11, 42, 40, 0xFF362F31);
+        g.m_280411_(new net.minecraft.resources.ResourceLocation("chronicles_ui","textures/gui/obsidian.png"),
+            left-3,top-3,panelWidth+6,panelHeight+6,0,0,288,288,288,288);
+        round(g, left + 1, top + 1, panelWidth - 2, panelHeight - 2, 0xCD0C0A10);
+        round(g, left + 12, top + 11, 42, 40, 0xFF594449);
         var level = Minecraft.m_91087_().f_91073_;
-        if (level != null && level.m_6815_(entity) instanceof LivingEntity target)
-            InventoryScreen.m_274545_(g, left + 33, top + 48, 15, 0, 0, target);
+        if (level != null && level.m_6815_(entity) instanceof LivingEntity target) {
+            g.m_280588_(left+13,top+12,left+53,top+50);
+            int zoom=(int)Math.min(60,68/Math.max(0.5,target.m_20206_()));
+            InventoryScreen.m_274545_(g,left+33,top+14+(int)(target.m_20206_()*zoom),zoom,0,0,target);
+            g.m_280618_();
+        }
         draw(g, name, left + 61, top + 13, GOLD, panelWidth - 147);
         String title = profession.getString();
         draw(g, title.startsWith("entity.") ? "Житель" : title, left + 61, top + 27, PAPER, panelWidth - 82);
         draw(g, relationship.isBlank() ? "Характер: " + trait : "Отношение: " + relationship + " · " + trait,
             left + 61, top + 40, SILVER, panelWidth - 82);
-        g.m_280509_(left + 12, top + 55, left + panelWidth - 12, top + 56, 0xFF514638);
+        g.m_280509_(left + 12, top + 55, left + panelWidth - 12, top + 56, 0xFF946456);
         renderHistory(g);
         draw(g, status.isBlank() ? "Enter — отправить · Shift+Enter — новая строка" : status,
             left + 12, top + panelHeight - 14, GOLD, panelWidth - 133);
@@ -211,7 +214,7 @@ final class DialogueScreen extends Screen {
         for (Bubble bubble : bubbles) {
             int bx = bubble.human ? left + panelWidth - 12 - bubble.width : x;
             if (offset + bubble.height > y && offset < end) {
-                round(g, bx, offset, bubble.width, bubble.height, bubble.human ? 0xFF493D2D : 0xFF302A32);
+                round(g, bx, offset, bubble.width, bubble.height, bubble.human ? 0xFF483128 : 0xFF231D27);
                 int rowY = offset + 6;
                 if (!bubble.human) {
                     draw(g, name, bx + 6, rowY, GOLD, bubble.width - 12);
@@ -258,7 +261,7 @@ final class DialogueScreen extends Screen {
         @Override
         protected void m_240048_(GuiGraphics g) {
             int x = m_252754_(), y = m_252907_(), width = m_5711_(), height = m_93694_();
-            round(g, x, y, width, height, m_93696_() ? 0xFF9B8052 : 0xFF655438);
+            round(g, x, y, width, height, m_93696_() ? 0xFFC59C6F : 0xFF655438);
             round(g, x + 1, y + 1, width - 2, height - 2, 0xFF1B181D);
         }
     }
@@ -272,7 +275,7 @@ final class DialogueScreen extends Screen {
         @Override
         public void m_87963_(GuiGraphics g, int x, int y, float delta) {
             int left = m_252754_(), top = m_252907_();
-            round(g, left, top, 30, 36, f_93623_ ? m_198029_() ? 0xFF987440 : 0xFF725833 : 0xFF47392C);
+            round(g, left, top, 30, 36, f_93623_ ? m_198029_() ? 0xFFAA372D : 0xFF78352D : 0xFF47392C);
             int color = f_93623_ ? GOLD : SILVER;
             int mid = top + 17;
             for (int i = 0; i < 5; i++)
@@ -285,4 +288,3 @@ final class DialogueScreen extends Screen {
         g.m_280488_(f_96547_, f_96547_.m_92834_(text, Math.max(0, availableWidth)), x, y, color);
     }
 }
-

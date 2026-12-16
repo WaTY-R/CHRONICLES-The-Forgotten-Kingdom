@@ -73,13 +73,17 @@ final class NpcDialogue {
     }
 
     private static boolean supported(Entity entity) {
-        String id = BuiltInRegistries.f_256780_.m_7981_(entity.m_6095_()).toString();
-        return entity instanceof VillagerEntityMCA || entity instanceof Villager || entity instanceof WanderingTrader
-            || id.equals("guardvillagers:guard") || goblin(id);
+        return NpcAdapters.profession(entity)!=null;
     }
 
-    private static boolean goblin(String id) {
-        return id.equals("goblintraders:goblin_trader") || id.equals("goblintraders:vein_goblin_trader");
+    void clonePlayer(net.minecraftforge.event.entity.player.PlayerEvent.Clone e){
+        if(!(e.getOriginal() instanceof ServerPlayer old)||!(e.getEntity() instanceof ServerPlayer fresh))return;
+        close(old);
+        CompoundTag saved=persisted(old).m_128469_("PlayerPersisted").m_128469_("ChroniclesDialogue");
+        if(saved.m_128456_())return;
+        CompoundTag root=persisted(fresh),profile=root.m_128469_("PlayerPersisted");
+        profile.m_128365_("ChroniclesDialogue",saved.m_6426_());
+        root.m_128365_("PlayerPersisted",profile);
     }
 
     int diagnosticOpen(ServerPlayer player) {
@@ -103,9 +107,12 @@ final class NpcDialogue {
         data.addProperty("trait", trait(npc));
         if (npc instanceof VillagerEntityMCA villager) {
             int hearts = villager.getVillagerBrain().getMemoriesForPlayer(player).getHearts();
+            KingdomStory.memory(player,npc,hearts);
             data.addProperty("relationship", (hearts >= 50 ? "дружелюбное" : hearts <= -20 ? "настороженное" : "нейтральное")
                 + " · " + hearts);
         }
+        TravelBook.note(TravelBook.data(player),"friends",npc.m_20148_().toString(),displayName(npc)+" · "+profession(npc)
+            +(data.has("relationship")?" · "+data.get("relationship").getAsString():""));
         data.addProperty("limit", model.limit());
         JsonArray view = history(player, npc.m_20148_());
         for (int i=1; i<view.size(); i+=2) {
@@ -154,19 +161,58 @@ final class NpcDialogue {
             inform(player, session, chat, FAILED, "Введите от 1 до " + model.limit() + " символов.");
             return false;
         }
-        if (resolve(player, session) == null) {
+        LivingEntity speaker=resolve(player, session);
+        if (speaker == null) {
             inform(player, session, chat, FAILED, "Собеседник отошёл или недоступен.");
             return false;
+        }
+        String fact=directAnswer(player,speaker,message);
+        if(fact!=null){
+            save(player,session.npc,message,fact);
+            inform(player,session,chat,DONE,fact);
+            return true;
+        }
+        if(message.toLowerCase(java.util.Locale.ROOT).matches("(?s).*(поселени|деревне|деревня|населени|сколько жителей|летопис|союзник|ваш город).*")){
+            String town=settlement(resolve(player,session));
+            inform(player,session,chat,DONE,town.isBlank()?"Об этой местности у меня нет записей.":"Из летописи. "+limit(town,1600));
+            return true;
+        }
+        if(message.toLowerCase(java.util.Locale.ROOT).matches("(?s).*(торгуешь|прода[ёе]шь|товар|ассортимент|что прода|обменять|сколько стоит|цены|your (stock|goods|wares)|you sell|for sale|your trade).*")){
+            String snapshot;
+            try{snapshot=NpcAdapters.trade(resolve(player,session),replyInEnglish(message));}
+            catch(RuntimeException unavailable){snapshot="Уточни предложения в окне обмена (Shift + ПКМ).";}
+            inform(player,session,chat,DONE,limit(snapshot,2000));
+            return true;
         }
         if ((active != null && active.player == player) || queue.stream().anyMatch(work -> work.player == player)
             || queue.size() >= 4) {
             inform(player, session, chat, FAILED, "Очередь занята. Дождись завершения запроса.");
             return false;
         }
-        queue.addLast(new Work(player, session, message, chat, new LocalDialogueModel.Request(), System.nanoTime() + 45_000_000_000L));
+        queue.addLast(new Work(player, session, message, chat, new LocalDialogueModel.Request(), System.nanoTime() + model.timeoutNanos()));
         inform(player, session, chat, QUEUED, "Ожидает ответа…");
         pump(player.m_20194_());
         return true;
+    }
+
+    // Use only the current pair's explicit note. Never infer a personal fact from town statistics.
+    private static String directAnswer(ServerPlayer player,LivingEntity npc,String text){
+        String q=text.toLowerCase(java.util.Locale.ROOT).replaceAll("[?!.,…\\s]+"," ").strip();
+        if(q.startsWith("запомни ")||q.startsWith("remember "))return null;
+        boolean en=replyInEnglish(text);
+        if(q.matches("(напомни |помнишь )?(какая (у меня |моя )цель( что я ищу)?|что я ищу|мою цель)|what (is my goal|am i looking for)|remind me of my goal")){
+            var data=persisted(player).m_128469_("PlayerPersisted").m_128469_("ChroniclesDialogue");
+            return DialogueMemory.read(data,npc.m_20148_().toString()).goalReply(en);
+        }
+        if(q.matches("сколько тебе лет|какой у тебя возраст|how old are you"))
+            return en?"I don't know my exact age.":"Сколько точно прошло лет, я не знаю.";
+        if(!q.matches("(кто ты|как тебя зовут)( (и )?чем (ты )?занимаешься)?|чем (ты )?занимаешься|какая у тебя профессия|who are you( what do you do)?|what is your name|what do you do"))return null;
+        String id=profession(npc);
+        if(id==null)return null;
+        String name=npc.m_7770_()==null?"":limit(npc.m_7770_().getString(),64).strip();
+        String intro=name.isBlank()?"":(en?"My name is ":"Меня зовут ")+name+". ";
+        if(id.equals("chronicles:piglin"))return intro+(en?"I'm a piglin. I value gold.":"Я пиглин. Золото у нас в почёте.");
+        return intro+(en?"I'm a ":"Я ")+jobTitle(id,en)+".";
     }
 
     boolean cancel(ServerPlayer player, boolean chat) {
@@ -175,7 +221,10 @@ final class NpcDialogue {
         else for (Work work : queue) if (work.player == player) { found = work; break; }
         if (found == null) return false;
         found.request.cancel();
-        if (found == active) return true;
+        if(found==active){
+            completed(player.m_20194_(),found,null);
+            return true;
+        }
         queue.remove(found);
         inform(player, found.session, chat || found.useChat, CANCELLED, "Генерация отменена.");
         return true;
@@ -188,8 +237,17 @@ final class NpcDialogue {
 
     void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        if (active != null && (active.deadline < System.nanoTime() || resolve(active.player, active.session) == null)) {
-            active.request.cancel();
+        long now=System.nanoTime();
+        queue.removeIf(task->{
+            if(now<=task.deadline && resolve(task.player,task.session)!=null)return false;
+            task.request.cancel();
+            inform(task.player,task.session,task.useChat,FAILED,"Истекло время ожидания или собеседник отошёл.");
+            return true;
+        });
+        if(active!=null && (active.deadline<now||resolve(active.player,active.session)==null)){
+            Work expired=active;
+            expired.request.cancel();
+            completed(event.getServer(),expired,null);
         }
     }
 
@@ -231,15 +289,20 @@ final class NpcDialogue {
         if (active != work) return;
         active = null;
         LivingEntity npc = resolve(work.player, work.session);
-        boolean cancelled = work.deadline < System.nanoTime();
+        boolean cancelled = false;
         try { work.request.check(); }
         catch (java.util.concurrent.CancellationException ignored) { cancelled = true; }
-        if (cancelled || npc == null) {
+        if (cancelled || npc == null || work.deadline < System.nanoTime()) {
             inform(work.player, work.session, work.useChat, CANCELLED, npc == null ? "Собеседник отошёл." :
                 work.deadline < System.nanoTime() ? "Время ожидания истекло." : "Генерация отменена.");
         } else if (text == null) {
-            inform(work.player, work.session, work.useChat, FAILED,
-                "ИИ недоступен. Проверь llama.cpp. Shift + ПКМ — обычное взаимодействие.");
+            boolean en=replyInEnglish(work.text);
+            String local=work.session.level.m_46471_() ?
+                (en?"The rain has washed away the tracks. Let's wait under cover.":"Дождь смыл следы на тропе. Переждём под крышей.") :
+                work.session.level.m_46461_() ?
+                (en?"The road calls. Let us speak when the bells fall silent.":"Меня зовёт дорога. Поговорим, когда смолкнут колокола.") :
+                (en?"Keep your lantern close. These paths are strange after dusk.":"Не гаси фонарь. С сумерками здесь меняются даже знакомые тропы.");
+            inform(work.player,work.session,work.useChat,DONE,local+(en?" [Offline]":" [Без ИИ]"));
         } else {
             text = limit(cleanReply(text),3000);
             save(work.player, work.session.npc, work.text, text);
@@ -267,12 +330,7 @@ final class NpcDialogue {
     }
 
     private static String profession(LivingEntity npc) {
-        String id = BuiltInRegistries.f_256780_.m_7981_(npc.m_6095_()).toString();
-        if (goblin(id)) return id;
-        if (npc instanceof VillagerEntityMCA mca) return mca.getProfessionId().toString();
-        if (npc instanceof Villager villager)
-            return BuiltInRegistries.f_256735_.m_7981_(villager.m_7141_().m_35571_()).toString();
-        return npc instanceof WanderingTrader ? "chronicles:trader" : "chronicles:guard";
+        return NpcAdapters.profession(npc);
     }
 
     private static String displayName(LivingEntity npc) {
@@ -283,6 +341,7 @@ final class NpcDialogue {
         }
         if (!npc.m_8077_()) {
             return switch (profession(npc)) {
+                case "chronicles:piglin" -> "Пиглин";
                 case "chronicles:guard" -> "Стражник";
                 case "chronicles:trader" -> "Странствующий торговец";
                 case "goblintraders:goblin_trader" -> "Гоблин-торговец";
@@ -327,6 +386,7 @@ final class NpcDialogue {
 
     private static String jobTitle(String job, boolean english) {
         String[] pair = switch (job) {
+            case "chronicles:piglin" -> new String[]{"пиглин","piglin"};
             case "chronicles:trader" -> new String[]{"странствующий торговец","wandering trader"};
             case "chronicles:guard", "mca:guard" -> new String[]{"стражник","guard"};
             case "goblintraders:goblin_trader" -> new String[]{"гоблин-торговец","goblin trader"};
@@ -349,6 +409,13 @@ final class NpcDialogue {
         return pair[english ? 1 : 0];
     }
 
+    private static String settlement(LivingEntity npc){
+        if(npc==null||!net.minecraftforge.fml.ModList.get().isLoaded("chronicles_civilizations"))return "";
+        try{
+            return (String)Class.forName("chronicles.civilizations.Civilizations").getMethod("nearbySummary",LivingEntity.class).invoke(null,npc);
+        }catch(ReflectiveOperationException compatibility){return "";}
+    }
+
     private static JsonObject payload(Work work, LivingEntity npc) {
         JsonObject body = new JsonObject();
         body.addProperty("model", "veil-npc");
@@ -358,6 +425,10 @@ final class NpcDialogue {
         body.addProperty("repeat_penalty", 1.12);
         JsonArray messages = new JsonArray();
         boolean english = replyInEnglish(work.text);
+        // Constrain the generated script at sampling time, including streaming fragments.
+        body.addProperty("grammar",english ?
+            "root ::= [A-Za-z0-9 ,.!?:;'()—…-]+" :
+            "root ::= [А-Яа-яЁё0-9 ,.!?:;«»()—…-]+");
         String job = jobTitle(profession(npc), english);
         String name = displayName(npc).replaceAll("[^\\p{L}\\p{N} '-]", "").strip();
         boolean named = npc.m_7770_() != null && !name.isBlank();
@@ -375,7 +446,24 @@ final class NpcDialogue {
         }
         JsonObject facts = new JsonObject();
         facts.addProperty("day", npc.m_9236_().m_46461_());
-        facts.addProperty("rain", npc.m_9236_().m_46471_());
+        var level=work.session.level;
+        facts.addProperty("rain",level.m_46471_());
+        facts.addProperty("thunder",level.m_46470_());
+        facts.addProperty("worldDay",level.m_46468_()/24000+1);
+        facts.addProperty("raid",level.m_8832_(npc.m_20183_())!=null);
+        facts.addProperty("dimension",level.m_46472_().m_135782_().m_135815_());
+        level.m_204166_(npc.m_20183_()).m_203543_().ifPresent(k->facts.addProperty("biome",k.m_135782_().m_135815_()));
+        String town=settlement(npc);
+        if(!town.isBlank())facts.addProperty("settlement",town);
+        if(work.player.m_284548_()==work.player.m_20194_().m_129783_()){
+            var area=KingdomStory.here(work.player);
+            facts.addProperty("region",area.name());
+            facts.addProperty("folklore_only",area.story());
+            facts.addProperty("player_goal",KingdomStory.next(KingdomStory.book(work.player)));
+            var assignment=KingdomStory.tasks(work.player);
+            facts.addProperty("journal",assignment.substring(0,Math.min(440,assignment.length())));
+        }
+        instructions+=english?" Describe legends explicitly as folklore. Only the settlement record is evidence of population and events. ":" Не выдумывай свой возраст и профессию. Называй выдуманные истории легендами. Численность, события и союзы бери строго из летописи. ";
         if (npc instanceof VillagerEntityMCA mca)
             facts.addProperty("hearts", mca.getVillagerBrain().getMemoriesForPlayer(work.player).getHearts());
         instructions += replyInEnglish(work.text)
@@ -385,14 +473,14 @@ final class NpcDialogue {
             ? " Do not claim to stock specific goods or know prices. Refer shoppers to the trade window. "
             : " Не перечисляй товары и цены, их видно в окне торговли. Не повторяй ошибки из прошлых ответов. ";
         messages.add(message("system", instructions + facts));
-        String note = persisted(work.player).m_128469_("PlayerPersisted").m_128469_("ChroniclesDialogue")
-            .m_128461_("memo_" + work.session.npc);
-        if (!note.isBlank()) {
-            messages.add(message("user", (english ? "Earlier I said: " : "Раньше я говорил: ") + limit(note, 220)));
-            messages.add(message("assistant", english ? "I remember." : "Я помню."));
+        var data=persisted(work.player).m_128469_("PlayerPersisted").m_128469_("ChroniclesDialogue");
+        String note=DialogueMemory.read(data,work.session.npc.toString()).context();
+        if(!note.isBlank()){
+            messages.add(message("user",(english?"My previous statements as the player, not your own goals or world facts: ":"Мои слова как игрока. Цели принадлежат мне, а не тебе. Это не факты мира: ")+note));
+            messages.add(message("assistant",english?"I remember.":"Я помню."));
         }
         JsonArray previous = history(work.player, work.session.npc);
-        int budget = 1100;
+        int budget = Math.max(0,Math.min(900,2300-work.text.length()-note.length()));
         ArrayDeque<JsonObject> recent = new ArrayDeque<>();
         for (int i = previous.size() - 2; i >= 0; i -= 2) {
             var ask = previous.get(i).getAsJsonObject();
@@ -400,7 +488,7 @@ final class NpcDialogue {
             budget -= ask.get("content").getAsString().length() + reply.get("content").getAsString().length();
             if (budget < 0) break;
             String response = reply.get("content").getAsString();
-            if (response.contains("Biomeswevegone") || response.contains("chronicles:")) continue;
+            if (response.codePoints().anyMatch(cp->Character.UnicodeScript.of(cp)==Character.UnicodeScript.HAN) || response.contains("Biomeswevegone") || response.contains("chronicles:")) continue;
             recent.addFirst(reply);
             recent.addFirst(ask);
         }
@@ -461,13 +549,15 @@ final class NpcDialogue {
         var profile = persistent.m_128469_("PlayerPersisted");
         var data = profile.m_128469_("ChroniclesDialogue");
         var previous = history(player, npc);
-        previous.add(message("user", question));
-        previous.add(message("assistant", answer));
-        while (previous.size() > HISTORY_TURNS * 2 || previous.toString().length() > 18000) {
-            previous.remove(0);
-            previous.remove(0);
+        String key=npc.toString();
+        DialogueMemory memory=DialogueMemory.read(data,key);
+        if(memory.record(question,player.m_284548_().m_46467_()))previous=new JsonArray();
+        else{
+            previous.add(message("user",question));
+            previous.add(message("assistant",answer));
+            while(previous.size()>HISTORY_TURNS*2 || previous.toString().length()>18000)memory.compress(previous);
         }
-        String key = npc.toString();
+        memory.write(data,key);
         String[] order = data.m_128461_("_order").split(",");
         var keys = new ArrayDeque<String>();
         for (String old : order) if (!old.isBlank() && !old.equals(key)) keys.addLast(old);
@@ -476,15 +566,7 @@ final class NpcDialogue {
             String removed = keys.removeFirst();
             data.m_128473_(removed);
             data.m_128473_("memo_" + removed);
-        }
-        String lower = question.toLowerCase(java.util.Locale.ROOT);
-        if (lower.startsWith("запомни ") || lower.startsWith("запомни,") || lower.startsWith("запомни:")
-                || lower.startsWith("remember ") || lower.startsWith("remember:")) {
-            String memo = question.substring(lower.startsWith("запомни") ? 7 : 8)
-                .replaceFirst("^[,:\\s]+", "").split("[.!?\\n]",2)[0].strip();
-            if (!memo.isBlank()) data.m_128359_("memo_" + key, limit(memo, 220));
-        } else if (lower.equals("забудь заметку") || lower.equals("forget note")) {
-            data.m_128473_("memo_" + key);
+            data.m_128473_("journal_" + removed);
         }
         data.m_128359_("_order", String.join(",", keys));
         data.m_128359_(key, previous.toString());
