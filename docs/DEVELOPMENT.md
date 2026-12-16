@@ -16,7 +16,19 @@ java -ea -cp build/village-tests chronicles.civilizations.VillageTest
 
 Обязательно используйте `-ea`: без включённых Java assertions тест намеренно завершается с ошибкой. Эта проверка не тестирует Minecraft API, сериализацию SavedData, чанки, сетевую синхронизацию или интеграцию с модами.
 
-GitHub Actions запускает ту же проверку на push и pull request в `dev` и `main`.
+GitHub Actions запускает эту проверку на push и pull request в `dev` и `main`.
+
+## Тестирование SSE-ответов локальной модели
+
+Парсер потока `SseDataReader` можно проверить без Forge. Он поддерживает разделение событий пустой строкой, несколько `data:` в событии, CRLF, ограничение размера и отмену запроса.
+
+```bash
+mkdir -p build/sse-tests
+javac -encoding UTF-8 -d build/sse-tests src/SseDataReader.java src/SseDataReaderTest.java
+java -cp build/sse-tests chronicles.expansion.SseDataReaderTest
+```
+
+Это проверяет обработку фреймов SSE, **но не** соединение с llama.cpp или игровой интерфейс.
 
 ## Что необходимо для полноценного аудита
 
