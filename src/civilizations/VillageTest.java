@@ -1,6 +1,7 @@
 package chronicles.civilizations;
 public class VillageTest {
     public static void main(String[] args) {
+        if (!VillageTest.class.desiredAssertionStatus()) throw new IllegalStateException("Run with java -ea");
         Village v=new Village();
         v.census(8,3,2,2);v.advance(6000);assert v.food==0;
         v.registered=true; v.advance(5999); assert v.food==0;

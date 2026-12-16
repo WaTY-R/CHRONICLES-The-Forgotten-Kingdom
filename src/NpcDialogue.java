@@ -231,7 +231,7 @@ final class NpcDialogue {
         if (active != work) return;
         active = null;
         LivingEntity npc = resolve(work.player, work.session);
-        boolean cancelled = false;
+        boolean cancelled = work.deadline < System.nanoTime();
         try { work.request.check(); }
         catch (java.util.concurrent.CancellationException ignored) { cancelled = true; }
         if (cancelled || npc == null) {

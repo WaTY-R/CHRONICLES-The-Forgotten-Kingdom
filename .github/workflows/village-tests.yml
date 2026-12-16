@@ -1,0 +1,23 @@
+name: Village unit tests
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+permissions:
+  contents: read
+jobs:
+  village:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile and run standalone village tests
+        run: |
+          mkdir -p build/village-tests
+          javac -encoding UTF-8 -d build/village-tests src/civilizations/Village.java src/civilizations/VillageTest.java
+          java -ea -cp build/village-tests chronicles.civilizations.VillageTest

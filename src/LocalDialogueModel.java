@@ -133,7 +133,7 @@ final class LocalDialogueModel {
             try (InputStream response = connection.getInputStream();
                  var reader = new BufferedReader(new InputStreamReader(response, StandardCharsets.UTF_8))) {
                 long last = 0;
-                for (String line; (line = reader.readLine()) != null;) {
+                for (String line; (line = boundedLine(reader, request)) != null;) {
                     request.check();
                     if (!line.startsWith("data:")) continue;
                     String data = line.substring(5).strip();
@@ -157,6 +157,18 @@ final class LocalDialogueModel {
         request.check();
         if (!finished || answer.toString().isBlank()) throw new IOException("Incomplete model response");
         return answer.toString().strip();
+    }
+
+    // Bound allocation even when a local HTTP peer sends an unterminated SSE line.
+    private static String boundedLine(BufferedReader reader, Request request) throws IOException {
+        StringBuilder line = new StringBuilder();
+        for (int ch; (ch = reader.read()) != -1;) {
+            request.check();
+            if (ch == '\n') return line.toString();
+            if (line.length() >= 65536) throw new IOException("SSE line limit exceeded");
+            line.append((char) ch);
+        }
+        return line.length() == 0 ? null : line.toString();
     }
 
     static final class Request {
