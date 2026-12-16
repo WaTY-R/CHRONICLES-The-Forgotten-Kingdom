@@ -12,6 +12,21 @@ public final class KingdomSkin {
         texture("button_disabled"), texture("button_normal"), texture("button_hover"),
         texture("button_pressed"), texture("button_focus"), texture("button_selected")
     };
+    public static final ResourceLocation[] RANK=java.util.stream.IntStream.range(0,7).mapToObj(i->texture("rank_"+i)).toArray(ResourceLocation[]::new);
+    // The expansion owns both the seal and affix rules. No hard dependency for the client skin.
+    private static java.lang.reflect.Method ranks;
+    private static boolean lookup;
+    public static int rank(net.minecraft.world.item.ItemStack s){
+        if(!s.m_41782_())return -1;
+        try{
+            if(!lookup){
+                lookup=true;
+                ranks=Class.forName("chronicles.expansion.Relics").getMethod("rank",net.minecraft.world.item.ItemStack.class);
+            }
+            if(ranks!=null)return (int)ranks.invoke(null,s);
+        }catch(ReflectiveOperationException ex){ranks=null;}
+        return -1;
+    }
     public static final ResourceLocation FIELD = texture("field");
     public static final ResourceLocation FIELD_FOCUS = texture("field_focus");
     private static final ResourceLocation ATLAS = texture("frame_hd");

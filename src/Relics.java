@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraft.server.level.ServerPlayer;
 
-final class Relics {
+public final class Relics {
     static final String[] ITEM={"brick","flint","amethyst_shard","prismarine_shard","echo_shard","nether_star","heart_of_the_sea"};
     static final String[] NAME={"Межевая плитка","Кремень переписчика","Ключ из лилового стекла","Обломок весов","Язык полуденного колокола","Звезда вычеркнутых","Сердце без короны"};
     static final String[] LORE={"Первая черта на ней отделяла пашню от общей дороги.","Им высекали имена на дверях Велены.","Открывает тайну двойной переписи.","На лёгкую чашу клали годы, на тяжёлую — хлеб.","Когда он замолк, люди снова узнали соседей.","В её лучах различимы имена исчезнувших деревень.","Последняя печать возвращена общинам. Теперь они помнят друг друга."};
@@ -86,7 +86,7 @@ final class Relics {
         int i=n.m_128451_("ChroniclesSeal")-1;
         return matches(BuiltInRegistries.f_257033_.m_7981_(s.m_41720_()).toString(),i)?i:-1;
     }
-    static int rank(ItemStack s){
+    public static int rank(ItemStack s){
         int i=own(s);if(i>=0)return i;
         var n=s.m_41783_();return n==null?-1:tier(n.m_128469_("affix_data").m_128461_("rarity"));
     }
