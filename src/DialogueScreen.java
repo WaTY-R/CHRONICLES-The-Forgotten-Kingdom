@@ -124,7 +124,10 @@ final class DialogueScreen extends Screen {
                 status = "";
             }
             case CANCELLED, FAILED -> {
-                if (!partial.isEmpty()) history.add(new Line(partial, false));
+                if (!partial.isEmpty()) {
+                    history.add(new Line(partial, false));
+                    if (history.size() > 48) history.remove(0);
+                }
                 partial = "";
                 waiting = false;
                 status = packet.data();

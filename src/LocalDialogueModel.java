@@ -32,7 +32,8 @@ final class LocalDialogueModel {
         if (Files.isRegularFile(config)) {
             try (var reader = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
                 settings.load(reader);
-            } catch (IOException e) {
+            } catch (IOException | IllegalArgumentException e) {
+                settings = new Properties();
                 System.getLogger(getClass().getName()).log(System.Logger.Level.WARNING, "Cannot load local dialogue settings", e);
             }
         }
@@ -66,13 +67,20 @@ final class LocalDialogueModel {
             if (!Boolean.parseBoolean(settings.getProperty("startLocalModel", "false"))) return;
             String exe = settings.getProperty("llama");
             String model = settings.getProperty("model");
-            if (exe == null || model == null || !Files.isRegularFile(Path.of(exe)) || !Files.isRegularFile(Path.of(model))) return;
+            if (exe == null || model == null) return;
+            try {
+                if (!Files.isRegularFile(Path.of(exe)) || !Files.isRegularFile(Path.of(model))) return;
+            } catch (java.nio.file.InvalidPathException e) {
+                System.getLogger(getClass().getName()).log(System.Logger.Level.WARNING, "Invalid local model path", e);
+                return;
+            }
             List<String> command = new ArrayList<>(List.of(exe, "-m", model,
                 "--host", "127.0.0.1", "--port", "17941", "--alias", "veil-npc",
                 "-c", "4096", "--parallel", "1", "-t", "5", "--n-gpu-layers", "0"));
             String key = java.util.UUID.randomUUID() + "-" + java.util.UUID.randomUUID();
             command.addAll(List.of("--api-key", key));
             try {
+                Files.createDirectories(Path.of("logs"));
                 owned = new ProcessBuilder(command).redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.appendTo(Path.of("logs", "chronicles-dialogue-model.log").toFile()))
                     .start();
@@ -101,6 +109,7 @@ final class LocalDialogueModel {
     }
 
     String stream(Request request, JsonObject payload, Consumer<String> update) throws IOException, InterruptedException {
+        request.check();
         warmUp();
         for (int attempt = 0; !healthy(); attempt++) {
             request.check();
@@ -108,10 +117,10 @@ final class LocalDialogueModel {
             Thread.sleep(300);
         }
         var connection = open("v1/chat/completions");
-        request.bind(connection);
         StringBuilder answer = new StringBuilder();
         boolean finished = false;
         try {
+            request.bind(connection);
             connection.setRequestMethod("POST");
             connection.setReadTimeout(25000);
             connection.setDoOutput(true);

@@ -12,3 +12,8 @@
 **/session.lock
 build/
 .gradle/
+
+# Local dialogue configuration may contain API credentials.
+**/chronicles-dialogue.properties
+*.class
+.idea/
