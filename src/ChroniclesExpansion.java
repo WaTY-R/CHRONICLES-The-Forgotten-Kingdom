@@ -25,6 +25,7 @@ public final class ChroniclesExpansion {
         var bus = MinecraftForge.EVENT_BUS;
         bus.addListener(this::onLogin);
         bus.addListener(this::onLogout);
+        bus.addListener(this::onClone);
         bus.addListener(this::register);
         bus.addListener(dialogue::interact);
         bus.addListener(dialogue::started);
@@ -47,6 +48,13 @@ public final class ChroniclesExpansion {
         if (!player.m_150109_().m_36054_(book)) return;
         profile.m_128379_(BOOK_ISSUED, true);
         persistent.m_128365_("PlayerPersisted", profile);
+    }
+
+    private void onClone(PlayerEvent.Clone event) {
+        if (!event.isWasDeath()) return;
+        CompoundTag original = ((IForgeEntity)(Object)event.getOriginal()).getPersistentData();
+        CompoundTag replacement = ((IForgeEntity)(Object)event.getEntity()).getPersistentData();
+        replacement.m_128365_("PlayerPersisted", original.m_128469_("PlayerPersisted").m_6426_());
     }
 
     private void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
