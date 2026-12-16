@@ -44,6 +44,7 @@ public final class ChroniclesExpansion {
         bus.addListener(KingdomStory::tick);
         bus.addListener(net.minecraftforge.eventbus.api.EventPriority.LOWEST,KingdomStory::death);
         bus.addListener(Relics::tooltip);
+        Relics.register(bus);
         TravelBook.register();
         bus.addListener(TravelBook::pulse);
     }
