@@ -22,7 +22,7 @@ final class LocalDialogueModel {
     private static final URI BASE = URI.create("http://127.0.0.1:17941/");
     private volatile Process owned;
     private volatile String apiKey = "";
-    private boolean stopped;
+    private volatile boolean stopped;
     private Properties settings = new Properties();
 
     synchronized void load() {
@@ -40,6 +40,12 @@ final class LocalDialogueModel {
         apiKey = settings.getProperty("apiKey", "");
     }
 
+    long timeoutNanos(){
+        int seconds;
+        try{seconds=Integer.parseInt(settings.getProperty("responseTimeoutSeconds","45"));}
+        catch(NumberFormatException bad){seconds=45;}
+        return Math.max(2,Math.min(90,seconds))*1_000_000_000L;
+    }
     int limit() {
         try {
             return Math.max(100, Math.min(4000, Integer.parseInt(settings.getProperty("messageLimit", "2000"))));
@@ -76,7 +82,7 @@ final class LocalDialogueModel {
             }
             List<String> command = new ArrayList<>(List.of(exe, "-m", model,
                 "--host", "127.0.0.1", "--port", "17941", "--alias", "veil-npc",
-                "-c", "4096", "--parallel", "1", "-t", "5", "--n-gpu-layers", "0"));
+                "-c", "4096", "--parallel", "1", "-t", "5", "--n-gpu-layers", Boolean.parseBoolean(settings.getProperty("gpu", "false")) ? "99" : "0"));
             String key = java.util.UUID.randomUUID() + "-" + java.util.UUID.randomUUID();
             command.addAll(List.of("--api-key", key));
             try {
@@ -110,10 +116,12 @@ final class LocalDialogueModel {
 
     String stream(Request request, JsonObject payload, Consumer<String> update) throws IOException, InterruptedException {
         request.check();
+        if(stopped)throw new IOException("Model stopped");
         warmUp();
-        for (int attempt = 0; !healthy(); attempt++) {
+        long until=System.nanoTime()+15_000_000_000L;
+        while(!healthy()){
             request.check();
-            if (attempt == 10) throw new IOException("Local model is unavailable");
+            if(stopped || !Boolean.parseBoolean(settings.getProperty("startLocalModel","false")) || System.nanoTime()>until || owned==null || !owned.isAlive()) throw new IOException("Local model is unavailable");
             Thread.sleep(300);
         }
         var connection = open("v1/chat/completions");

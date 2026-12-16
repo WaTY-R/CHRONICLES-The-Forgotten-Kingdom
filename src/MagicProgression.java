@@ -60,7 +60,7 @@ final class MagicProgression {
 
     void cast(SpellOnCastEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-            || (event.getCastSource() != CastSource.SPELLBOOK && event.getCastSource() != CastSource.SCROLL)
+            || !Fieldwork.survival(player) || (event.getCastSource() != CastSource.SPELLBOOK && event.getCastSource() != CastSource.SCROLL)
             || !skill(player, requirement(event.getOriginalSpellLevel()))) return;
         SkillsAPI.getCategory(CATEGORY).flatMap(Category::getExperience).ifPresent(xp -> {
             CompoundTag data = profile(player);
@@ -69,7 +69,7 @@ final class MagicProgression {
             long day = tick / 24000;
             int spent = data.m_128454_("ChroniclesMagicDay") == day ? data.m_128451_("ChroniclesMagicUsed") : 0;
             boolean specialty = event.getSchoolType().getId().toString().equals(data.m_128461_("ChroniclesMagicSchool"));
-            int granted = Math.min(DAILY_XP - spent, specialty ? 8 : 5);
+            int granted = Math.min(DAILY_XP - spent, (specialty ? 8 : 5) + ("magic".equals(TravelBook.data(player).m_128461_("path"))?1:0));
             if (granted <= 0) return;
             xp.addTotal(player, granted);
             data.m_128356_("ChroniclesMagicDay", day);
