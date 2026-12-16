@@ -16,11 +16,12 @@ final class Village {
         artisans=bound(craft,people-farmers);
     }
 
-    void advance(long tick) {
-        if (!registered || paused || tick < last || tick-last < PERIOD) return;
+    void advance(long tick){advance(tick,PERIOD);}
+    void advance(long tick,long period) {
+        if (!registered || paused || tick < last || tick-last < period) return;
         // No real-time catch-up. Never monopolise a tick after a time jump.
-        int steps=(int)Math.min(4,(tick-last)/PERIOD);
-        last=tick-(tick-last)%PERIOD;
+        int steps=(int)Math.min(4,(tick-last)/period);
+        last=tick-(tick-last)%period;
         for(int i=0;i<steps;i++) {
             if(people==0) continue;
             int harvest=farmers*6 + people/2;
@@ -43,9 +44,12 @@ final class Village {
             && materials>=pop[i]*2 && food>=pop[i]*2 && cycles>=wealth[i]*2) i++;
         return i;
     }
-    String summary() {
+    String stage() {
         String[] ranks={"Малое поселение","Развитая деревня","Город","Столица","Королевство"};
-        return ranks[rank()]+" · жителей "+people+" · профессий "+jobs+" · пища "+food+
+        return ranks[rank()];
+    }
+    String summary(){
+        return stage()+" · жителей "+people+" · профессий "+jobs+" · пища "+food+
             " · материалы "+materials+" · казна "+reserve+" · периодов "+cycles+(paused?" · на паузе":"");
     }
 }
