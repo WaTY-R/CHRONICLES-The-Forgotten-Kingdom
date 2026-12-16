@@ -20,6 +20,16 @@ public final class Frontier {
  static void delivered(ServerPlayer p,Town t,boolean metal){
     var a=supplies(p,t);String key=metal?"iron":"food";a.m_128405_(key,Math.min(1000000,a.m_128451_(key)+1));
  }
+ public static boolean routeActive(ServerPlayer p,String from,String to){
+    var l=p.m_284548_();
+    if(l!=p.m_20194_().m_129783_()||from.equals(to))return false;
+    Town a=null,b=null;
+    for(var t:Civilizations.data(l).realm.towns){
+        if(t.id.toString().equals(from))a=t;
+        if(t.id.toString().equals(to))b=t;
+    }
+    return a!=null&&b!=null&&!a.closed&&!b.closed&&!Markets.blocked(a,b)&&Markets.count(a,b)>0;
+ }
  public static View inspect(ServerPlayer p){
     var l=p.m_284548_();if(l!=p.m_20194_().m_129783_())return null;
     var realm=Civilizations.data(l).realm;var t=Civilizations.at(realm,p.m_20183_());if(t==null)return null;

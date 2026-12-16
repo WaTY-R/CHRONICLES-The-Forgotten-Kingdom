@@ -34,9 +34,9 @@ public final class TravelScreen extends Screen{
         var mc=Minecraft.m_91087_();
         if(mc.f_91074_!=null&&mc.f_91073_!=null)mc.m_91152_(new TravelScreen(snapshot));
     }
-    TravelScreen(TravelBook.Page p){super(Component.m_237113_("Летопись поселения"));page=p;}
+    TravelScreen(TravelBook.Page p){super(Component.m_237113_("Личный журнал"));page=p;}
     void select(int i){
-        tab=i;offset=0;lines.clear();
+        if(i!=tab)confirm=-1;tab=i;offset=0;lines.clear();
         m_169413_();
         controls();
         if(tab==0&&page.choose()){
@@ -66,11 +66,22 @@ public final class TravelScreen extends Screen{
         x=(f_96543_-w)/2;y=(f_96544_-h)/2;rows=Math.max(1,(h-90)/12);
         select(tab);
     }
+    int confirm=-1;
+    boolean council(){return tab==1&&page.mandates()!=0;}
     void controls(){
         for(int i=0;i<4;i++){
             int index=i;button(x+12+i*((w-24)/4),y+31,(w-24)/4-2,labels[i],b->select(index));
         }
-        if(tab==1||tab==2||tab==3){
+        if(council()){
+            int width=(w-30)/3;
+            for(int i=0;i<3;i++)if((page.mandates()&(1<<i))!=0){
+                int choice=i;
+                button(x+12+i*(width+3),y+h-24,width,confirm==i?"Утвердить?":KingdomStory.CHARTERS[i],b->{
+                    if(confirm!=choice){confirm=choice;select(1);return;}
+                    m_7379_();TravelBook.CHANNEL.sendToServer(new TravelBook.Request(-11-choice));
+                });
+            }
+        }else if(tab==1||tab==2||tab==3){
             String command=tab==1?"ftbquests open_book":tab==2?"chronicles guide":"chronicles settlement journal";
             button(x+w-111,y+h-24,98,tab==1?"FTB Quests":tab==2?"Путеводитель":"Летопись",b->{
                 m_7379_();Minecraft.m_91087_().f_91074_.f_108617_.m_246175_(command);
@@ -98,6 +109,6 @@ public final class TravelScreen extends Screen{
             int start=y+61+(length-size)*offset/(lines.size()-rows);
             g.m_280509_(x+w-13,start,x+w-11,start+size,0xffd1996a);
         }
-        g.m_280488_(f_96547_,"Сведения на момент открытия",x+15,y+h-19,0xffbca99c);
+        if(!council())g.m_280488_(f_96547_,"Сведения на момент открытия",x+15,y+h-19,0xffbca99c);
     }
 }
