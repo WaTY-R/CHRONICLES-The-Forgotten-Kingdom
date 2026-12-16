@@ -1,0 +1,332 @@
+{
+  filename: "4A57A09000000000",
+  group: "",
+  id: "4A57A09000000000",
+  icon: "minecraft:writable_book",
+  title: "Семь печатей Велены",
+  order_index: 90,
+  quests: [
+    {
+      id: "4A57A09000000001",
+      x: 0.0d,
+      y: 0.0d,
+      title: "Стёртая межа",
+      description: [
+        "Открой первую область.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/seal0",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000065",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A09000000002",
+      x: 1.0d,
+      y: 0.0d,
+      title: "Имена на дверях",
+      description: [
+        "Войди в поселение из летописи.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/seal1",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000066",
+          type: "advancement"
+        }
+      ],
+      dependencies: [
+        "4A57A09000000001"
+      ]
+    },
+    {
+      id: "4A57A09000000003",
+      x: 2.0d,
+      y: 0.0d,
+      title: "Счёт мёртвых",
+      description: [
+        "Исследуй развалины или подземелье.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/seal2",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000067",
+          type: "advancement"
+        }
+      ],
+      dependencies: [
+        "4A57A09000000002"
+      ]
+    },
+    {
+      id: "4A57A09000000004",
+      x: 3.0d,
+      y: 0.0d,
+      title: "Второй полдень",
+      description: [
+        "Открой ещё одну область за межой.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/seal3",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000068",
+          type: "advancement"
+        }
+      ],
+      dependencies: [
+        "4A57A09000000003"
+      ]
+    },
+    {
+      id: "4A57A09000000005",
+      x: 4.0d,
+      y: 0.0d,
+      title: "Плата за тишину",
+      description: [
+        "Победи горгону либо гидру или иссушителя.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/seal4",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000069",
+          type: "advancement"
+        }
+      ],
+      dependencies: [
+        "4A57A09000000004"
+      ]
+    },
+    {
+      id: "4A57A09000000006",
+      x: 5.0d,
+      y: 0.0d,
+      title: "Встречная грамота",
+      description: [
+        "Посети два разных поселения.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/seal5",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A0900000006A",
+          type: "advancement"
+        }
+      ],
+      dependencies: [
+        "4A57A09000000005"
+      ]
+    },
+    {
+      id: "4A57A09000000007",
+      x: 6.0d,
+      y: 0.0d,
+      title: "Совет без короны",
+      description: [
+        "Принеси припасы на склад или заслужи доверие жителя MCA.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/seal6",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A0900000006B",
+          type: "advancement"
+        }
+      ],
+      dependencies: [
+        "4A57A09000000006"
+      ]
+    },
+    {
+      id: "4A57A09000000008",
+      x: 0.0d,
+      y: 2.0d,
+      title: "Голодная зима",
+      description: [
+        "При нехватке припасов передай хлеб или ягоды на действующий склад.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/bread",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A0900000006C",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A09000000009",
+      x: 1.0d,
+      y: 2.0d,
+      title: "Починка ворот",
+      description: [
+        "При нехватке материалов передай железо на действующий склад.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/iron",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A0900000006D",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A0900000000A",
+      x: 2.0d,
+      y: 2.0d,
+      title: "Новая крыша",
+      description: [
+        "Вернись в знакомое поселение после завершения следующей постройки.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/growth",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A0900000006E",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A0900000000B",
+      x: 3.0d,
+      y: 2.0d,
+      title: "Обозный лист",
+      description: [
+        "Пройди путь по действующему торговому договору из личного журнала.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/road",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A0900000006F",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A0900000000C",
+      x: 4.0d,
+      y: 2.0d,
+      title: "Свидетель камня",
+      description: [
+        "Войди в руины. Подойдут древний город или заброшенная шахта.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/ruin",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000070",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A0900000000D",
+      x: 0.0d,
+      y: 3.0d,
+      title: "След древних",
+      description: [
+        "Найди сердце моря, осколок эха или предмет с эпическим аффиксом.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/find",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000071",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A0900000000E",
+      x: 1.0d,
+      y: 3.0d,
+      title: "Зов межи",
+      description: [
+        "Пересечь межу можно каждые 512 блоков.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/region",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000072",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A0900000000F",
+      x: 2.0d,
+      y: 3.0d,
+      title: "Соседи",
+      description: [
+        "Заговори с жителем MCA до и после улучшения отношений.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/trust",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000073",
+          type: "advancement"
+        }
+      ]
+    },
+    {
+      id: "4A57A09000000010",
+      x: 3.0d,
+      y: 3.0d,
+      title: "Последний дракон",
+      description: [
+        "Победи дракона Края в выживании.",
+        "Условие проверяет сервер. Личные награды и ход кампании смотри в журнале (Ж)."
+      ],
+      tasks: [
+        {
+          advancement: "chronicles_expansion:oath/dragon",
+          criterion: "",
+          icon: "minecraft:book",
+          id: "4A57A09000000074",
+          type: "advancement"
+        }
+      ]
+    }
+  ]
+}
