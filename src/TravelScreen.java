@@ -84,7 +84,7 @@ public final class TravelScreen extends Screen{
         }else if(tab==1||tab==2||tab==3){
             String command=tab==1?"ftbquests open_book":tab==2?"chronicles guide":"chronicles settlement journal";
             button(x+w-111,y+h-24,98,tab==1?"FTB Quests":tab==2?"Путеводитель":"Летопись",b->{
-                m_7379_();Minecraft.m_91087_().f_91074_.f_108617_.m_246175_(command);
+                m_7379_();Minecraft.m_91087_().f_91074_.f_108617_.m_246623_(command);
             });
         }
         button(x+w-32,y+8,20,"×",b->m_7379_());
