@@ -23,7 +23,15 @@ final class Relics {
             net.minecraftforge.registries.DeferredRegister.create(net.minecraftforge.registries.ForgeRegistries.ITEMS, "chronicles_expansion");
         static final class Bound extends net.minecraft.world.item.Item {
             Bound(){super(new Properties().m_41487_(1).m_41486_());}
-            public boolean onDroppedByPlayer(ItemStack stack,net.minecraft.world.entity.player.Player p){return false;}
+            public boolean onDroppedByPlayer(ItemStack stack,net.minecraft.world.entity.player.Player p){
+                // The client predicts an empty selected slot before Forge can veto a drop.
+                if(p instanceof ServerPlayer player){
+                    var inv=player.m_150109_();
+                    int slot=inv.f_35977_;
+                    if(inv.m_8020_(slot).m_41720_()==this)sync(player,slot);
+                }
+                return false;
+            }
         }
         static final List<net.minecraftforge.registries.RegistryObject<Bound>> ALL =
             java.util.stream.IntStream.range(0,7).mapToObj(i->ITEMS.register("seal_"+i,Bound::new)).toList();
@@ -39,6 +47,10 @@ final class Relics {
     static boolean matches(String key,int i){
         return i>=0&&i<7&&(key.equals("minecraft:"+ITEM[i])||key.equals("chronicles_expansion:seal_"+i));
     }
+    static void sync(ServerPlayer p,int slot){
+        p.f_8906_.m_9829_(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(
+            -2,0,slot,p.m_150109_().m_8020_(slot).m_41777_()));
+    }
     static void toss(net.minecraftforge.event.entity.item.ItemTossEvent event){
         if(!(event.getPlayer() instanceof ServerPlayer p))return;
         var stack=event.getEntity().m_32055_();
@@ -46,7 +58,7 @@ final class Relics {
         // In Forge a cancelled toss does not put the stack back.
         var inv=p.m_150109_();
         for(int k=0;k<36;k++)if(inv.m_8020_(k).m_41619_()){
-            inv.m_6836_(k,stack.m_41777_());event.setCanceled(true);return;
+            inv.m_6836_(k,stack.m_41777_());sync(p,k);event.setCanceled(true);return;
         }
         // If dropping a cursor stack with a full inventory, leave the real entity in the world.
     }
