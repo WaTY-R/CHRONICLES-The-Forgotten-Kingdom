@@ -44,9 +44,9 @@ final class Hardship {
         d.m_128405_("fatigue",after.fatigue());d.m_128405_("fear",after.fear());
         float cost=after.cost(endurance,courage)*scale;
         if(cost>0)p.m_36399_(cost);
-        if(hud&&p.f_19797_%120==0&&(after.fear()*2>=courage||after.fatigue()*2>=endurance)){
+        if(hud&&p.f_19797_%120==0&&(p.m_6144_()||after.fear()*2>=courage||after.fatigue()*2>=endurance)){
             p.m_5661_(Component.m_237113_("Усталость "+after.fatigue()*100/endurance+"%  ·  Страх "+after.fear()*100/courage+"%"+
-                (after.fear()*2>=courage?"  ·  Нужен свет":"  ·  Передохни")),true);
+                (after.fear()*2>=courage?"  ·  Нужен свет":after.fatigue()*2>=endurance?"  ·  Передохни":"")),true);
         }
     }
 }

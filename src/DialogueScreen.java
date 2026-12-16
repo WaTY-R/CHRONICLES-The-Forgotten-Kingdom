@@ -21,7 +21,8 @@ final class DialogueScreen extends Screen {
     private static final int GOLD = 0xFFF1C77D;
     private static final int PAPER = 0xFFFFF9F1;
     private final UUID session;
-    private final String name;
+    private final String name,settlement;
+    private static final net.minecraft.resources.ResourceLocation PORTRAIT=new net.minecraft.resources.ResourceLocation("chronicles_ui","textures/gui/obsidian.png");
     private final Component profession;
     private final String trait;
     private final String relationship;
@@ -42,6 +43,7 @@ final class DialogueScreen extends Screen {
     private DialogueScreen(UUID session, JsonObject data) {
         super(Component.m_237113_("Разговор"));
         this.session = session;
+        settlement=data.has("settlement")?data.get("settlement").getAsString():"";
         name = data.get("name").getAsString();
         String job = data.get("profession").getAsString();
         profession = switch (job) {
@@ -176,23 +178,23 @@ final class DialogueScreen extends Screen {
         g.m_280509_(0, 0, f_96543_, f_96544_, 0xA4080709);
         g.m_280411_(new net.minecraft.resources.ResourceLocation("chronicles_ui","textures/gui/obsidian.png"),
             left-3,top-3,panelWidth+6,panelHeight+6,0,0,288,288,288,288);
-        round(g, left + 1, top + 1, panelWidth - 2, panelHeight - 2, 0xCD0C0A10);
-        round(g, left + 12, top + 11, 42, 40, 0xFF594449);
+        round(g,left+8,top+8,panelWidth-16,panelHeight-16,0x470c0a10);
+        g.m_280411_(PORTRAIT,left+10,top+6,48,48,0,0,288,288,288,288);
         var level = Minecraft.m_91087_().f_91073_;
         if (level != null && level.m_6815_(entity) instanceof LivingEntity target) {
-            g.m_280588_(left+13,top+12,left+53,top+50);
+            g.m_280588_(left+13,top+9,left+55,top+51);
             int zoom=(int)Math.min(60,68/Math.max(0.5,target.m_20206_()));
             InventoryScreen.m_274545_(g,left+33,top+14+(int)(target.m_20206_()*zoom),zoom,0,0,target);
             g.m_280618_();
         }
         draw(g, name, left + 61, top + 13, GOLD, panelWidth - 147);
         String title = profession.getString();
-        draw(g, title.startsWith("entity.") ? "Житель" : title, left + 61, top + 27, PAPER, panelWidth - 82);
+        draw(g, (title.startsWith("entity.") ? "Житель" : title)+(settlement.isBlank()?"":"  ·  "+settlement), left + 61, top + 27, PAPER, panelWidth - 82);
         draw(g, relationship.isBlank() ? "Характер: " + trait : "Отношение: " + relationship + " · " + trait,
             left + 61, top + 40, SILVER, panelWidth - 82);
         g.m_280509_(left + 12, top + 55, left + panelWidth - 12, top + 56, 0xFF946456);
         renderHistory(g);
-        draw(g, status.isBlank() ? "Enter — отправить · Shift+Enter — новая строка" : status,
+        draw(g, waiting?"Собеседник отвечает"+".".repeat(1+(int)(System.currentTimeMillis()/420%3)):status.isBlank() ? "Enter — отправить · Shift+Enter — новая строка" : status,
             left + 12, top + panelHeight - 14, GOLD, panelWidth - 133);
         super.m_88315_(g, x, y, delta);
     }
@@ -215,6 +217,8 @@ final class DialogueScreen extends Screen {
             int bx = bubble.human ? left + panelWidth - 12 - bubble.width : x;
             if (offset + bubble.height > y && offset < end) {
                 round(g, bx, offset, bubble.width, bubble.height, bubble.human ? 0xFF483128 : 0xFF231D27);
+                int marker=bubble.human?bx+bubble.width-2:bx;
+                g.m_280509_(marker,offset+3,marker+2,offset+bubble.height-3,bubble.human?0xffc69c68:0xffa5433b);
                 int rowY = offset + 6;
                 if (!bubble.human) {
                     draw(g, name, bx + 6, rowY, GOLD, bubble.width - 12);

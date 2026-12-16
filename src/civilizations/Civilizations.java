@@ -137,6 +137,11 @@ public final class Civilizations {
         if(l!=p.m_20194_().m_129783_())return "";
         Town t=at(data(l).realm,p.m_20183_());return t==null?"":t.name;
     }
+    public static String localSettlement(LivingEntity npc){
+        if(!(npc.m_9236_() instanceof ServerLevel l)||l!=l.m_7654_().m_129783_()||!l.m_7654_().m_18695_())return "";
+        Town t=at(data(l).realm,npc.m_20183_());
+        return t==null?"":t.name;
+    }
     public static String nearbySummary(LivingEntity npc){
         if(!(npc.m_9236_() instanceof ServerLevel l)||l!=l.m_7654_().m_129783_()||!l.m_7654_().m_18695_())return "";
         Realm r=data(l).realm;Town t=at(r,npc.m_20183_());return t==null?"":facts(l,r,t);
