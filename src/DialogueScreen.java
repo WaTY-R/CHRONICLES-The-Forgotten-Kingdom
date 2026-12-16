@@ -81,12 +81,12 @@ final class DialogueScreen extends Screen {
         panelHeight = Math.min(394, f_96544_ - 16);
         left = (f_96543_ - panelWidth) / 2;
         top = (f_96544_ - panelHeight) / 2;
-        field = new Composer(left + 12, top + panelHeight - 55, panelWidth - 63, 36);
+        field = new Composer(left + 12, top + panelHeight - 67, panelWidth - 63, 36);
         field.m_239313_(limit);
         field.m_240159_(draft);
         field.m_239273_(text -> updateButtons());
         m_142416_(field);
-        send = m_142416_(new SendButton(left + panelWidth - 42, top + panelHeight - 55));
+        send = m_142416_(new SendButton(left + panelWidth - 42, top + panelHeight - 67));
         cancel = m_142416_(button("Стоп", left + panelWidth - 81, 42,
             b -> DialogueWire.send(DialogueWire.Action.CANCEL, session, "")));
         m_142416_(button("×", left + panelWidth - 31, 19, b -> m_7379_()));
@@ -158,7 +158,7 @@ final class DialogueScreen extends Screen {
     @Override
     public boolean m_6050_(double x, double y, double steps) {
         if (x >= left + 10 && x < left + panelWidth - 10
-            && y >= top + 61 && y < top + panelHeight - 61) {
+            && y >= top + 61 && y < top + panelHeight - 73) {
             scroll = Math.max(0, scroll + (int)Math.signum(steps) * 25);
             return true;
         }
@@ -194,13 +194,13 @@ final class DialogueScreen extends Screen {
             left + 61, top + 40, SILVER, panelWidth - 82);
         g.m_280509_(left + 12, top + 55, left + panelWidth - 12, top + 56, 0xFF946456);
         renderHistory(g);
-        draw(g, waiting?"Собеседник отвечает"+".".repeat(1+(int)(System.currentTimeMillis()/420%3)):status.isBlank() ? "Enter — отправить · Shift+Enter — новая строка" : status,
-            left + 12, top + panelHeight - 14, GOLD, panelWidth - 133);
+        draw(g, waiting?"Собеседник отвечает"+".".repeat(1+(int)(System.currentTimeMillis()/420%3)):status.isBlank() ? "Enter — отправить · Shift+Enter — перенос" : status,
+            left + 22, top + panelHeight - 26, GOLD, panelWidth - 133);
         super.m_88315_(g, x, y, delta);
     }
 
     private void renderHistory(GuiGraphics g) {
-        int x = left + 12, y = top + 62, end = top + panelHeight - 61;
+        int x = left + 12, y = top + 62, end = top + panelHeight - 73;
         List<Bubble> bubbles = new ArrayList<>();
         for (Line line : history) bubbles.add(wrap(line));
         if (!partial.isEmpty()) bubbles.add(wrap(new Line(partial, false)));

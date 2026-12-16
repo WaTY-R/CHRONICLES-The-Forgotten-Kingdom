@@ -86,7 +86,7 @@ public final class TravelScreen extends Screen{
         cols=w<430?3:6;
         int first=cols==6?55:76;
         start=first+(tab==0&&page.choose()?89:tab==0||tab==1||tab==5?37:5);
-        rows=Math.max(1,(h-start-28)/12);
+        rows=Math.max(1,(h-start-37)/12);
         controls();
         if(tab==0&&page.choose()){
             int width=(w-36)/2;
@@ -132,14 +132,14 @@ public final class TravelScreen extends Screen{
             int width=(w-30)/3;
             for(int i=0;i<3;i++)if((page.mandates()&(1<<i))!=0){
                 int choice=i;
-                button(x+12+i*(width+3),y+h-24,width,confirm==i?"Утвердить?":KingdomStory.CHARTERS[i],b->{
+                button(x+12+i*(width+3),y+h-33,width,confirm==i?"Утвердить?":KingdomStory.CHARTERS[i],b->{
                     if(confirm!=choice){confirm=choice;select(1);return;}
                     m_7379_();TravelBook.CHANNEL.sendToServer(new TravelBook.Request(-11-choice));
                 });
             }
         }else if(tab==2||tab==3||tab==4){
             String command=tab==2?"ftbquests open_book":tab==3?"chronicles guide":"chronicles settlement journal";
-            button(x+w-111,y+h-24,98,tab==2?"FTB Quests":tab==3?"Путеводитель":"Летопись",b->{
+            button(x+w-120,y+h-33,98,tab==2?"FTB Quests":tab==3?"Путеводитель":"Летопись",b->{
                 m_7379_();Minecraft.m_91087_().f_91074_.f_108617_.m_246623_(command);
             });
         }
@@ -153,7 +153,7 @@ public final class TravelScreen extends Screen{
         g.m_280509_(0,0,f_96543_,f_96544_,0x99000000);
         g.m_280411_(STONE,x,y,w,h,0,0,288,288,288,288);
         g.m_280509_(x+10,y+25,x+w-10,y+h-12,0x4c0e0a10);
-        g.m_280488_(f_96547_,f_96547_.m_92834_("ЖУРНАЛ   /   "+page.title(),w-54),x+15,y+13,0xffefd2a0);
+        g.m_280488_(f_96547_,f_96547_.m_92834_("ЖУРНАЛ   /   "+page.title(),w-72),x+28,y+13,0xffefd2a0);
         super.m_88315_(g,mx,my,partial);
         band(g);int bx=x+12+(tab%cols)*tabWidth(),by=tabY(tab);
         g.m_280509_(bx+4,by+18,bx+tabWidth()-6,by+19,0xffcb4345);
@@ -165,6 +165,6 @@ public final class TravelScreen extends Screen{
             int start=y+this.start+(length-size)*offset/(lines.size()-rows);
             g.m_280509_(x+w-13,start,x+w-11,start+size,0xffd1996a);
         }
-        if(!council())g.m_280488_(f_96547_,"Снимок при открытии",x+15,y+h-19,0xffbca99c);
+        if(!council()&&!(tab==0&&page.choose()))g.m_280488_(f_96547_,"Снимок при открытии",x+26,y+h-27,0xffbca99c);
     }
 }
