@@ -21,3 +21,8 @@ jobs:
           mkdir -p build/village-tests
           javac -encoding UTF-8 -d build/village-tests src/civilizations/Village.java src/civilizations/VillageTest.java
           java -ea -cp build/village-tests chronicles.civilizations.VillageTest
+      - name: Compile and run SSE regression tests
+        run: |
+          mkdir -p build/sse-tests
+          javac -encoding UTF-8 -d build/sse-tests src/SseDataReader.java src/SseDataReaderTest.java
+          java -cp build/sse-tests chronicles.expansion.SseDataReaderTest
