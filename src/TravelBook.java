@@ -19,10 +19,10 @@ final class TravelBook {
     static final String[] BRANCH={"Бой","Магия","Фермерство","Кузнечное дело","Шахтёрство","Выживание","Без бонуса"};
     static final String[] RANK={"apprentice","journeyman","master"};
     static final String[] NODE={"Начальная стойка|Железные клинки|Алмазные клинки","Тайные письмена|Сила заклинателя|Хранитель рун","Грядки|Железная мотыга|Плодородные земли","Ученик кузнеца|Железная броня|Алмазная броня","Каменные инструменты|Железные инструменты|Глубинная добыча","Первый привал|Второе дыхание|Бывалый путник"};
-    static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation("chronicles_expansion","travel"),()->"1","1"::equals,"1"::equals);
-    record Page(String title,String overview,String sites,String trade,String history,boolean choose){
-        void write(FriendlyByteBuf b){for(var s:List.of(title,overview,sites,trade,history))b.m_130072_(s,8192);b.writeBoolean(choose);}
-        static Page read(FriendlyByteBuf b){return new Page(b.m_130136_(8192),b.m_130136_(8192),b.m_130136_(8192),b.m_130136_(8192),b.m_130136_(8192),b.readBoolean());}
+    static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation("chronicles_expansion","travel"),()->"2","2"::equals,"2"::equals);
+    record Page(String title,String overview,String sites,String trade,String history,boolean choose,int mandates){
+        void write(FriendlyByteBuf b){for(var s:List.of(title,overview,sites,trade,history))b.m_130072_(s,8192);b.writeBoolean(choose);b.writeByte(mandates);}
+        static Page read(FriendlyByteBuf b){return new Page(b.m_130136_(8192),b.m_130136_(8192),b.m_130136_(8192),b.m_130136_(8192),b.m_130136_(8192),b.readBoolean(),b.readUnsignedByte());}
     }
     record Request(int choice){}
     static void register(){
@@ -31,7 +31,10 @@ final class TravelBook {
         },Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(1,Request.class,(m,b)->b.writeByte(m.choice),b->new Request(b.readByte()),(msg,c)->{
             var ctx=c.get();var p=ctx.getSender();
-            if(p!=null)ctx.enqueueWork(()->show(p,msg.choice));ctx.setPacketHandled(true);
+            if(p!=null)ctx.enqueueWork(()->{
+                if(msg.choice>=-13&&msg.choice<=-11)KingdomStory.convene(p,-11-msg.choice);
+                else show(p,msg.choice);
+            });ctx.setPacketHandled(true);
         },Optional.of(NetworkDirection.PLAY_TO_SERVER));
     }
     static CompoundTag data(ServerPlayer p){
@@ -124,7 +127,7 @@ final class TravelBook {
         history=KingdomStory.lore(p)+history;
         if(regions.length()>7900)regions=regions.substring(0,7900);
         if(history.length()>7900)history=history.substring(0,7900);
-        var page=new Page(index<0?"Выбор пути":PATHS[index],skills.toString(),(KingdomStory.tasks(p)+quests(p)).codePoints().limit(3900).collect(StringBuilder::new,StringBuilder::appendCodePoint,StringBuilder::append).toString(),regions,history,index<0);
+        var page=new Page(index<0?"Выбор пути":PATHS[index],skills.toString(),(KingdomStory.tasks(p)+quests(p)).codePoints().limit(3900).collect(StringBuilder::new,StringBuilder::appendCodePoint,StringBuilder::append).toString(),regions,history,index<0,KingdomStory.mandates(KingdomStory.book(p),Fieldwork.survival(p)&&chronicles.civilizations.Frontier.inspect(p)!=null));
         CHANNEL.send(PacketDistributor.PLAYER.with(()->p),page);return 1;
     }
 }

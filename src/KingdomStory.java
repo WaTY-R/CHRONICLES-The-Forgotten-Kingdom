@@ -20,7 +20,7 @@ import chronicles.civilizations.Province;
 
 final class KingdomStory {
  static final String[] MAIN={"Стёртая межа","Имена на дверях","Счёт мёртвых","Второй полдень","Плата за тишину","Встречная грамота","Совет без короны"};
- static final String[] GOAL={"Открой первую область.","Войди в поселение из летописи.","Исследуй развалины или подземелье.","Открой ещё одну область за межой.","Победи горгону либо гидру или иссушителя.","Посети два разных поселения.","Принеси припасы на склад или заслужи доверие жителя MCA."};
+ static final String[] GOAL={"Открой первую область.","Войди в поселение из летописи.","Исследуй развалины или подземелье.","Открой ещё одну область за межой.","Победи горгону, гидру или иссушителя. Мирный путь — исследуй две разные руины и помоги общине.","Посети два разных поселения.","Помоги общине припасами или заслужи доверие жителя MCA. Вернись в поселение и выбери устав на вкладке «Задания»."};
  static final String[] PLOT={
  "Велена платила за мир одной строкой из переписи. К полудню целый город забывал, кому ещё вчера возил хлеб.",
  "На уцелевших дверях два имени. Переписчики вырезали второе втайне от казначеев соседней Талмы.",
@@ -29,6 +29,44 @@ final class KingdomStory {
  "Печать стража треснула. Внутри вместо царского имени оказалось пустое место для подписи любого наследника.",
  "Грамоты двух общин совпадают до последней буквы. Значит, новую летопись можно хранить сразу в нескольких местах.",
  "Жители переписали книгу от руки и обменялись копиями. У трона больше нет единственного списка, который можно сжечь."};
+ static final String[] CHARTERS={"Общая книга","Союз дорог","Живые имена"};
+ static final String[] ENDINGS={
+    "Ни один правитель больше не владеет всей переписью. На площади читают имена пропавших. За каждого отвечает соседняя община.",
+    "Письма путешествуют с каждым обозом. Впервые за сто зим герб на воротах означает, что здесь примут чужую грамоту.",
+    "Ужин в домах Велены начинается с рассказа о том, кого едва не забыли. Теперь летопись хранят семьи, а не королевская стража."};
+ static final String PEACE="В двух архивах нашлись половины договора. Жители сопоставили списки и отказались платить чужими именами. Страж остался без дани.";
+ static int reputation(int side){
+    return Integer.bitCount(side&7)*2+((side&8)!=0?2:0)+((side&128)!=0?3:0);
+ }
+ static boolean aid(CompoundTag d){return d.m_128471_("helped")||(d.m_128451_("side")&131)!=0;}
+ static boolean peace(CompoundTag d){return section(d,"archives").m_128431_().size()>=2&&aid(d);}
+ static boolean archive(CompoundTag d,String type,int x,int z){
+    var sites=section(d,"archives");String id=type+"@"+x+"_"+z;
+    if(sites.m_128441_(id)||sites.m_128431_().size()>=64)return false;
+    sites.m_128379_(id,true);return true;
+ }
+ static int mandates(CompoundTag d,boolean inTown){
+    if(!inTown||d.m_128451_("chapter")!=6||!aid(d)||d.m_128441_("charter"))return 0;
+    int side=d.m_128451_("side");
+    return 1|((side&8)!=0?2:0)|((side&128)!=0?4:0);
+ }
+ static boolean choose(CompoundTag d,int choice,boolean inTown){
+    if(choice<0||choice>=3||(mandates(d,inTown)&(1<<choice))==0)return false;
+    d.m_128405_("charter",choice+1);return true;
+ }
+ static String outcome(CompoundTag d){
+    int i=d.m_128451_("charter")-1;
+    return i>=0&&i<3?CHARTERS[i]+" · "+ENDINGS[i]:"Общины вернули имена в летопись.";
+ }
+ static void convene(ServerPlayer p,int choice){
+    if(!Fieldwork.survival(p))return;
+    var t=Frontier.inspect(p);var d=book(p);
+    if(!choose(d,choice,t!=null)){say(p,"Для совета вернись в поселение и проверь условия устава.");return;}
+    d.m_128359_("signedAt",t.name());
+    token(p,d,6);Relics.deliver(p,d);
+    p.f_8906_.m_9829_(new ClientboundSetTitleTextPacket(Relics.text(6,CHARTERS[choice])));
+    play(p,6);say(p,ENDINGS[choice]);
+ }
  static final String[] SIDE={"Голодная зима","Починка ворот","Новая крыша","Обозный лист","Свидетель камня","След древних","Зов межи","Соседи","Последний дракон"};
  static final String[] SID={"bread","iron","growth","road","ruin","find","region","trust","dragon"};
  static final Set<String> BOSS=Set.of("iceandfire:gorgon","iceandfire:hydra","minecraft:wither","minecraft:ender_dragon");
@@ -65,9 +103,15 @@ final class KingdomStory {
     p.m_6756_(xp);say(p,"Завершено «"+SIDE[i]+"» · опыт Minecraft +"+xp);
  }
  static void token(ServerPlayer p,CompoundTag d,int chapter){
+    if(chapter<0||chapter>=7||chapter!=d.m_128451_("chapter"))return;
+    if(chapter==4&&!d.m_128471_("boss"))d.m_128379_("truce",true);
     d.m_128405_("chapter",chapter+1);d.m_128405_("pending",d.m_128451_("pending")|(1<<chapter));
     advancement(p,"seal"+chapter);
     say(p,"Глава "+(chapter+1)+" · "+MAIN[chapter]+" — "+Relics.NAME[chapter]);
+    if(chapter>=2&&chapter<6){
+        say(p,chapter==4&&d.m_128471_("truce")?PEACE:PLOT[chapter]);
+        say(p,next(d));
+    }
  }
  static boolean met(int ch,int count,int places,boolean ruins,boolean boss,boolean helped){
     return switch(ch){case 0->count>=1;case 1->places>=1;case 2->ruins;case 3->count>=2;case 4->boss;case 5->places>=2;case 6->helped;default->false;};
@@ -110,9 +154,15 @@ final class KingdomStory {
         }
         if(!loaded)continue;
         var start=si.m_220494_(b,entry.getKey());
-        if(start.m_73603_()&&start.m_73601_().m_71051_(b)){
+        if(start.m_73603_()&&start.m_73602_().stream().anyMatch(piece->piece.m_73547_().m_71051_(b))){
+            ChunkPos origin=start.m_163625_();
+            if(archive(d,id.toString(),origin.f_45578_,origin.f_45579_)){
+                int n=section(d,"archives").m_128431_().size();
+                say(p,"Архив "+n+" · "+RUINS.get(id.toString())+" · "+(n==1?"На полях книги — вторая подпись. Найди ещё одни руины.":n==2?"Две записи совпали. Общины могут оспорить дань без боя.":"Найден ещё один список должников."));
+                play(p,4);
+            }
             String site=RUINS.get(id.toString())+" · "+b.m_123341_()+", "+b.m_123343_();
-            var sights=section(d,"sights");String key=area.key()+id;
+            var sights=section(d,"sights");String key=id+"@"+origin.f_45578_+"_"+origin.f_45579_;
             if(!sights.m_128441_(key)&&sights.m_128431_().size()<64)sights.m_128359_(key,site);
             side(p,d,4);break;
         }
@@ -129,17 +179,29 @@ final class KingdomStory {
     if(t.warehouse()&&t.food()<t.people()*3&&!job.m_128441_("food"))job.m_128405_("food",t.gifts());
     if(t.warehouse()&&t.materials()<10&&!job.m_128441_("ore"))job.m_128405_("ore",t.iron());
     if(t.gifts()+t.iron()>0)d.m_128379_("helped",true);
-    if(!d.m_128461_("dest").isEmpty()&&d.m_128461_("dest").equals(t.id())&&!t.id().equals(d.m_128461_("from")))side(p,d,3);
+    if((d.m_128451_("side")&8)!=0)return;
+    String from=d.m_128461_("from"),dest=d.m_128461_("dest");
+    if(!dest.isEmpty()){
+        if(Frontier.routeActive(p,from,dest)){
+            if(dest.equals(t.id()))side(p,d,3);
+            return;
+        }
+        d.m_128473_("dest");d.m_128473_("from");d.m_128473_("route");
+        say(p,"Договор расторгнут. Новый маршрут можно взять у действующего торгового партнёра.");
+    }
     if(!t.neighbor().isEmpty()&&d.m_128461_("dest").isEmpty()){
         d.m_128359_("dest",t.partner());d.m_128359_("from",t.id());
         d.m_128359_("route",t.name()+" → "+t.neighbor()+" ("+t.nx()+", "+t.nz()+")");
     }
  }
  static void memory(ServerPlayer p,LivingEntity npc,int hearts){
-    if(p.m_5833_())return;
+    if(!Fieldwork.survival(p))return;
     var d=book(p);var m=section(d,"relations");String id=npc.m_20148_().toString();
     if(!m.m_128441_(id)&&m.m_128431_().size()<128)m.m_128405_(id,hearts);
-    else if(m.m_128441_(id)&&hearts>m.m_128451_(id)){side(p,d,7);d.m_128379_("helped",true);}
+    else if(m.m_128441_(id)&&hearts>m.m_128451_(id)&&hearts>=0){
+        if((d.m_128451_("side")&128)==0)d.m_128359_("witness",npc.m_7755_().getString());
+        side(p,d,7);d.m_128379_("helped",true);
+    }
  }
  static String type(LivingEntity e){return BuiltInRegistries.f_256780_.m_7981_(e.m_6095_()).toString();}
  static void death(LivingDeathEvent event){
@@ -153,7 +215,7 @@ final class KingdomStory {
     }
  }
  static void tick(TickEvent.PlayerTickEvent event){
-    if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer p)||p.m_5833_()||!p.m_6084_()||p.f_19797_%60!=0)return;
+    if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer p)||!Fieldwork.survival(p)||p.f_19797_%60!=0)return;
     var l=p.m_284548_();var d=book(p);long now=l.m_46467_();
     if(l==p.m_20194_().m_129783_()){
         var region=here(p);survey(p,d,region);
@@ -171,8 +233,12 @@ final class KingdomStory {
         }
     }
     int ch=d.m_128451_("chapter");
-    if(met(ch,section(d,"cells").m_128431_().size(),section(d,"towns").m_128431_().size(),
-        (d.m_128451_("side")&16)!=0,d.m_128471_("boss"),d.m_128471_("helped")))token(p,d,ch);
+    if(ch<6&&met(ch,section(d,"cells").m_128431_().size(),section(d,"towns").m_128431_().size(),
+        (d.m_128451_("side")&16)!=0,d.m_128471_("boss")||peace(d),aid(d)))token(p,d,ch);
+    if(d.m_128451_("chapter")==6&&aid(d)&&!d.m_128471_("invitation")&&Frontier.inspect(p)!=null){
+        say(p,"Совет созван. Открой Ж → Задания и утверди устав королевства.");
+        play(p,2);d.m_128379_("invitation",true);
+    }
     Relics.deliver(p,d);
     if(p.f_19797_%180==0&&now>=d.m_128454_("alert")){
         var bosses=l.m_6443_(LivingEntity.class,new AABB(p.m_20183_()).m_82400_(48),e->e.m_6084_()&&BOSS.contains(type(e)));
@@ -185,9 +251,17 @@ final class KingdomStory {
         }
     }
  }
- static String next(CompoundTag d){int k=d.m_128451_("chapter");return k>=7?"Совет восстановлен.":MAIN[k]+". "+GOAL[k];}
+ static String next(CompoundTag d){int k=d.m_128451_("chapter");return k>=7?outcome(d):MAIN[Math.max(0,k)]+". "+GOAL[k];}
  static String tasks(ServerPlayer p){
     var d=book(p);var t=Frontier.inspect(p);var s=new StringBuilder("§Семь печатей · "+d.m_128451_("chapter")+"/7\n"+next(d));
+    int ch=d.m_128451_("chapter"),flags=d.m_128451_("side");
+    s.append("\nСлава в общинах · "+reputation(flags)+" / 11");
+    if(ch==2||ch==4)s.append("\nАрхивы · "+section(d,"archives").m_128431_().size()+" / 2. Ищи залы заброшенных шахт, храмов и склепов.");
+    if(ch==3&&p.m_284548_()==p.m_20194_().m_129783_())s.append("\nПокинь пределы "+here(p).bounds());
+    if(ch==6){
+        s.append("\nУстав выбирается один раз. Общая книга — для всех. Союз дорог — за обозный лист. Живые имена — за доверие жителя.");
+        if(!aid(d))s.append("\nНужен хотя бы один взнос на склад или рост доверия жителя до нейтрального отношения.");
+    }
     if(d.m_128451_("pending")!=0)s.append("\nОсвободи место в рюкзаке для печати.");
     s.append("\n§Поручения · 15 опыта, за дракона 100");
     var job=t==null?new CompoundTag():section(d,"work").m_128469_(t.id());
@@ -213,7 +287,9 @@ final class KingdomStory {
  }
  static String lore(ServerPlayer p){
     var d=book(p);var s=new StringBuilder("§Летопись печатей");
-    for(int i=0;i<Math.min(7,d.m_128451_("chapter"));i++)s.append("\n§").append(Relics.NAME[i]).append("\n").append(PLOT[i]).append(" ").append(Relics.LORE[i]);
+    if(d.m_128441_("signedAt"))s.append("\n§Совет · "+d.m_128461_("signedAt")+"\n"+outcome(d));
+    if(d.m_128441_("witness"))s.append("\nПоручитель · "+d.m_128461_("witness"));
+    for(int i=0;i<Math.min(7,d.m_128451_("chapter"));i++)s.append("\n§").append(Relics.NAME[i]).append("\n").append(i==4&&d.m_128471_("truce")?PEACE:PLOT[i]).append(" ").append(Relics.LORE[i]);
     if(d.m_128441_("discovery"))s.append("\nНаходка · ").append(d.m_128461_("discovery"));
     if(d.m_128441_("bossName"))s.append("\nПобеждённый страж · ").append(d.m_128461_("bossName"));
     return s.append("\n").toString();
