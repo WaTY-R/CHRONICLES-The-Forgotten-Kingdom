@@ -1,0 +1,1 @@
+JvmArgs="-XX:ActiveProcessorCount=6 -Dmax.bg.threads=4 -Dsun.net.client.defaultConnectTimeout=5000 -Dsun.net.client.defaultReadTimeout=10000"
