@@ -459,7 +459,11 @@ final class NpcDialogue {
             var area=KingdomStory.here(work.player);
             facts.addProperty("region",area.name());
             facts.addProperty("folklore_only",area.story());
-            facts.addProperty("player_goal",KingdomStory.next(KingdomStory.book(work.player)));
+            var story=KingdomStory.book(work.player);
+            facts.addProperty("player_goal",KingdomStory.next(story));
+            facts.addProperty("community_renown_out_of_11",KingdomStory.reputation(story.m_128451_("side")));
+            facts.addProperty("council_host",story.m_128461_("signedAt"));
+            facts.addProperty("mca_witness",story.m_128461_("witness"));
             var assignment=KingdomStory.tasks(work.player);
             facts.addProperty("journal",assignment.substring(0,Math.min(440,assignment.length())));
         }
