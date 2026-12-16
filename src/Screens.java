@@ -114,7 +114,7 @@ abstract class FieldSkin {
     private void chroniclesField(GuiGraphics g, int x, int y, int endX, int endY, int color) {
         ResourceLocation skin = ((EditBox)(Object)this).m_93696_()
             ? KingdomSkin.FIELD_FOCUS : KingdomSkin.FIELD;
-        g.m_280411_(skin, x, y, endX-x, endY-y, 0, 0, 200, 20, 256, 256);
+        KingdomSkin.frame(g,x,y,endX-x,endY-y,skin==KingdomSkin.FIELD_FOCUS?4:1);
     }
 
     @ModifyArg(method = "m_87963_", index = 4,
@@ -140,10 +140,110 @@ abstract class TabSkin {
     private void chroniclesTab(GuiGraphics g, ResourceLocation original, int x, int y, int w, int h,
                                int l, int t, int r, int b, int sw, int sh, int u, int v) {
         var tab = (net.minecraft.client.gui.components.TabButton)(Object)this;
-        int state = !tab.f_93623_ ? 0 : tab.m_93696_() ? 4 : tab.m_274319_() ? 5 : tab.m_198029_() ? 2 : 1;
+        int state = !tab.f_93623_ ? 0 : tab.m_93696_() ? 4 : tab.m_198029_() ? 2 : tab.m_274319_() ? 5 : 1;
         if (tab.f_93623_ && tab.m_198029_() && GLFW.glfwGetMouseButton(
             Minecraft.m_91087_().m_91268_().m_85439_(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS) state = 3;
         KingdomSkin.frame(g,x+1,y+1,w-2,h-2,state);
-        if (tab.m_274319_()) g.m_280509_(x+8,y+h-3,x+w-8,y+h-2,0xFFD96249);
+        if (tab.m_274319_()) g.m_280509_(x+8,y+h-3,x+w-8,y+h-2,0xFFFFBD60);
+    }
+}
+
+@Mixin(value=net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class,remap=false)
+abstract class ContainerSkin {
+    @org.spongepowered.asm.mixin.Shadow protected int f_97735_,f_97736_,f_97726_,f_97727_;
+    @Inject(method="m_88315_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;m_7286_(Lnet/minecraft/client/gui/GuiGraphics;FII)V",shift=At.Shift.AFTER))
+    private void chroniclesPanel(GuiGraphics g,int mx,int my,float t,CallbackInfo ci){
+        int x=f_97735_,y=f_97736_,w=f_97726_,h=f_97727_;
+        Object screen=this;
+        if(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen || screen instanceof net.minecraft.client.gui.screens.inventory.CraftingScreen){
+            g.m_280411_(KingdomSkin.STONE,x,y,w,h,0,0,288,288,288,288);
+            if(screen instanceof net.minecraft.client.gui.screens.inventory.CraftingScreen)
+                g.m_280488_(Minecraft.m_91087_().f_91062_,">",104+x,34+y,0xE5BE86);
+        }else if(screen instanceof net.minecraft.client.gui.screens.inventory.MerchantScreen){
+            g.m_280509_(x,y,x+w,y+h,0xC5161016);
+        }else if(!(screen instanceof InventoryScreen))return;
+        g.m_280509_(x+5,y+2,x+w-5,y+3,0xFFC6AA96);
+        g.m_280509_(x+5,y+h-3,x+w-5,y+h-2,0xFF994348);
+    }
+    @ModifyConstant(method="m_280003_",constant=@Constant(intValue=4210752),require=0)
+    private int chroniclesLabels(int old){
+        Object s=this;
+        return s instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen || s instanceof net.minecraft.client.gui.screens.inventory.CraftingScreen?0xEFDBC0:old;
+    }
+    @Inject(method="m_280092_",at=@At("HEAD"))
+    private void chroniclesSlot(GuiGraphics g,net.minecraft.world.inventory.Slot slot,CallbackInfo ci){
+        int x=slot.f_40220_,y=slot.f_40221_;
+        g.m_280509_(x,y,x+16,y+16,0x7E100913);
+        var rim=slot instanceof net.minecraft.world.inventory.ResultSlot || slot instanceof net.minecraft.world.inventory.MerchantResultSlot ? KingdomSkin.RELIC :
+            slot.f_40218_ instanceof net.minecraft.world.entity.player.Inventory ? KingdomSkin.STEEL : KingdomSkin.RIM;
+        g.m_280411_(rim,x-1,y-1,18,18,0,0,54,54,54,54);
+    }
+    @Redirect(method="m_88315_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;m_280359_(Lnet/minecraft/client/gui/GuiGraphics;III)V"),require=0)
+    private void chroniclesHover(GuiGraphics g,int x,int y,int z){
+        g.m_280509_(x,y,x+16,y+16,0x51E83328);
+        g.m_280411_(KingdomSkin.ACTIVE,x-1,y-1,18,18,0,0,66,66,66,66);
+    }
+}
+@Mixin(value=net.minecraft.client.gui.screens.inventory.MerchantScreen.class,remap=false)
+abstract class MerchantSkin {
+    @ModifyConstant(method="m_280003_",constant=@Constant(intValue=4210752),require=0)
+    private int chroniclesMerchant(int old){return 0xFFE5C8;}
+}
+@Mixin(value=net.minecraft.client.gui.components.SubtitleOverlay.class,remap=false)
+abstract class CaptionSkin {
+    @Redirect(method="m_280227_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphics;m_280509_(IIIII)V"))
+    private void chroniclesCaptions(GuiGraphics g,int x,int y,int r,int b,int color){
+        g.m_280509_(x,y,r,b,color|0xA0000000);
+        g.m_280509_(x,y,r,y+1,0xB6948170);
+        g.m_280509_(x,y,x+1,b,0xFFB45543);
+    }
+}
+@Mixin(value=net.minecraft.client.gui.screens.LevelLoadingScreen.class,remap=false)
+abstract class LoadingSkin {
+    @org.spongepowered.asm.mixin.Shadow @org.spongepowered.asm.mixin.Final private net.minecraft.server.level.progress.StoringChunkProgressListener f_96138_;
+    @Inject(method="m_88315_",at=@At("TAIL"))
+    private void chroniclesJourney(GuiGraphics g,int mx,int my,float delta,CallbackInfo ci){
+        int w=g.m_280182_(),h=g.m_280206_(),cx=w/2,y=h/2;
+        int progress=Math.max(0,Math.min(100,f_96138_.m_9674_()));
+        KingdomSkin.background(g,0x55040409);
+        KingdomSkin.title(g,w,1);
+        long t=System.nanoTime()/1000000L;
+        if(KingdomSkin.ASH && KingdomSkin.MOTION)for(int i=0;i<12;i++){
+            int a=(int)((i*137+t/97)%w),b=h-(int)((i*67+t/(22+i))%h);
+            g.m_280509_(a,b,a+1,b+1,0x99F39165);
+        }
+        g.m_280509_(cx-108,y-2,cx+108,y+5,0xFF9A846F);
+        g.m_280509_(cx-107,y-1,cx+107,y+4,0xFF130E16);
+        g.m_280509_(cx-106,y,cx-106+progress*212/100,y+3,0xFFD54332);
+        var f=Minecraft.m_91087_().f_91062_;
+        g.m_280137_(f,"Загрузка мира  "+progress+"%",cx,y-18,0xFFD8B5);
+        String tip=switch((int)((t/7000)%3)){
+            case 0 -> "F4 открывает древо навыков.";
+            case 1 -> "Клавиша Ж открывает личный журнал.";
+            default -> "Печати Велены хранят память о пройденном пути.";
+        };
+        g.m_280137_(f,tip,cx,h-30,0xF0DAC3);
+    }
+}
+@Mixin(value=net.minecraft.client.gui.Gui.class,remap=false)
+abstract class BeltSkin {
+    @Inject(method="m_280518_",at=@At("TAIL"),require=0)
+    private void chroniclesBelt(float tick,GuiGraphics g,CallbackInfo ci){
+        var p=Minecraft.m_91087_().f_91074_;
+        if(p==null)return;
+        int x=g.m_280182_()/2-91,y=g.m_280206_()-22;
+        g.m_280411_(KingdomSkin.BELT,x,y,182,22,0,0,546,66,546,66);
+        g.m_280411_(KingdomSkin.ACTIVE,x+p.m_150109_().f_35977_*20,y,22,22,0,0,66,66,66,66);
+    }
+}
+
+
+@Mixin(value=net.minecraft.client.gui.components.AbstractSliderButton.class,remap=false)
+abstract class SliderSkin {
+    @Redirect(method="m_87963_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphics;m_280027_(Lnet/minecraft/resources/ResourceLocation;IIIIIIIIII)V"))
+    private void chroniclesSlider(GuiGraphics g,ResourceLocation tex,int x,int y,int w,int h,int a,int b,int c,int d,int u,int v) {
+        var widget=(AbstractWidget)(Object)this;
+        KingdomSkin.frame(g,x,y,w,h,!widget.f_93623_?0:w<=10?5:widget.m_93696_()?4:1);
+        if(w<=10)g.m_280509_(x+w/2-1,y+4,x+w/2+1,y+h-4,0xffe9ce96);
     }
 }
