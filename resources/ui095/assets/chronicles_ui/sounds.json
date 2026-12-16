@@ -1,0 +1,92 @@
+{
+  "border_0": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_0",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "border_1": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_1",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "border_2": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_2",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "border_3": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_3",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "border_4": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_4",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "border_5": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_5",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "border_6": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_6",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "border_7": {
+    "sounds": [
+      {
+        "name": "chronicles_ui:border_7",
+        "stream": true
+      }
+    ],
+    "subtitle": "chronicles_ui.subtitles.border"
+  },
+  "quest": {
+    "sounds": [
+      "chronicles_ui:quest"
+    ],
+    "subtitle": "chronicles_ui.subtitles.quest"
+  },
+  "relic": {
+    "sounds": [
+      "chronicles_ui:relic"
+    ],
+    "subtitle": "chronicles_ui.subtitles.relic"
+  },
+  "council": {
+    "sounds": [
+      "chronicles_ui:council"
+    ],
+    "subtitle": "chronicles_ui.subtitles.council"
+  }
+}
