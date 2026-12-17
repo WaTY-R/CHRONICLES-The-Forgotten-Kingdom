@@ -38,7 +38,8 @@ final class Zoning {
             if(!t.contains(x,d.y-1,z)||!t.contains(x,d.y+4,z)||!Blueprint.BASE.contains(inspect(l,player,x,d.y-1,z)))return "Нужна ровная площадка 17×17 в пределах поселения.";
             for(int y=d.y;y<=d.y+4;y++)if(!inspect(l,player,x,y,z).equals("minecraft:air"))return "Участок занят или защищён. Нужно пять блоков свободной высоты.";
         }
-        d.style=Math.floorMod(t.id.hashCode(),2);
+        int local=Frontier.terrain(l,center).style;
+        d.style=local<0?Math.floorMod(t.id.hashCode(),2):local;
         d.owner=player.m_20148_();d.enabled=d.designated=true;t.district=d;
         t.event(l.m_46467_(),"Разрешена застройка 17×17 вокруг "+d.x+", "+d.y+", "+d.z);
         return t.event;

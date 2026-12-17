@@ -15,6 +15,25 @@ import chronicles.civilizations.Realm.Town;
 public final class Frontier {
  public record View(String id,String name,int x,int z,int stage,int buildings,int people,int food,int materials,
                     int trades,boolean shop,boolean warehouse,int gifts,int iron,String partner,String neighbor,int nx,int nz,int shared,String house){}
+ static Province.Landscape terrain(ServerLevel level,BlockPos pos){
+    return level.m_204166_(pos).m_203543_().map(key->Province.landscape(key.m_135782_().toString())).orElse(Province.Landscape.OTHER);
+ }
+ public static String localNotes(ServerPlayer player,Province region){
+    var level=player.m_284548_();
+    if(level!=player.m_20194_().m_129783_())return "";
+    var zone=terrain(level,player.m_20183_());
+    var text=new StringBuilder("\nЗдесь · ").append(zone.climate);
+    if(zone!=Province.Landscape.OTHER)text.append("\nЗодчество · ").append(zone.building)
+        .append("\nТипичные ресурсы · ").append(zone.resources);
+    int count=0;
+    for(var town:Civilizations.data(level).realm.towns){
+        if(!region.contains(town.x,town.z))continue;
+        if(count++==0)text.append("\n§Поселения области");
+        if(count>8){text.append("\n…");break;}
+        text.append("\n").append(town.name).append(" · ").append(town.v.stage());
+    }
+    return text.toString();
+ }
  static String house(ServerLevel l,Town t){return Province.at(l.m_7328_(),t.x,t.z).faction();}
  static net.minecraft.nbt.CompoundTag supplies(ServerPlayer p,Town t){
     var root=((IForgeEntity)(Object)p).getPersistentData();

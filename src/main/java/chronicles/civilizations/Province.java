@@ -28,6 +28,31 @@ public record Province(int x,int z,int theme,String name,String story,String tra
         String suffix=(x<0?"З":"В")+Math.abs(x)+(z<0?"С":"Ю")+Math.abs(z);
         return new Province(x,z,i,lore[0]+" · "+suffix,lore[1],lore[2],lore[3]);
     }
+    public boolean contains(int px,int pz){
+        return Math.floorDiv(px,WIDTH)==x&&Math.floorDiv(pz,WIDTH)==z;
+    }
+    enum Landscape {
+        COLD("Холодный пояс","Еловые срубы","ель и снег",0,2),
+        DRY("Засушливые земли","Тёмное дерево и камень","песок и терракота",1,2),
+        FOREST("Лесной пояс","Дубовые дворы","древесина",1,0),
+        WATER("У воды","Еловые настилы","рыба",0,0),
+        OTHER("Местный климат не определён","Местные традиции","по данным разведки",-1,0);
+        final String climate,building,resources;
+        final int style,extra;
+        Landscape(String c,String b,String r,int s,int e){climate=c;building=b;resources=r;style=s;extra=e;}
+    }
+    // Vanilla biome catalogue, never infer an unknown mod biome from a substring.
+    static Landscape landscape(String id){
+        return switch(id){
+            case "minecraft:snowy_taiga","minecraft:snowy_plains","minecraft:frozen_peaks",
+                "minecraft:jagged_peaks","minecraft:ice_spikes","minecraft:grove","minecraft:snowy_slopes",
+                "minecraft:frozen_river","minecraft:frozen_ocean","minecraft:deep_frozen_ocean"->Landscape.COLD;
+            case "minecraft:desert","minecraft:badlands","minecraft:eroded_badlands","minecraft:wooded_badlands"->Landscape.DRY;
+            case "minecraft:forest","minecraft:dark_forest","minecraft:birch_forest","minecraft:flower_forest"->Landscape.FOREST;
+            case "minecraft:river","minecraft:beach","minecraft:ocean","minecraft:lukewarm_ocean","minecraft:warm_ocean"->Landscape.WATER;
+            default->Landscape.OTHER;
+        };
+    }
     public int west(){return x*WIDTH;}
     public int north(){return z*WIDTH;}
     public String key(){return x+"_"+z;}

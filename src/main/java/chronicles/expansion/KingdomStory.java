@@ -286,6 +286,7 @@ final class KingdomStory {
     var d=book(p);var s=new StringBuilder();
     if(p.m_284548_()==p.m_20194_().m_129783_()){
         var r=here(p);s.append("§").append(r.name()).append("\n").append(r.bounds()).append("\n").append(r.faction()).append(" · ").append(r.trait()).append("\n").append(r.story());
+        s.append(Frontier.localNotes(p,r));
     }
     for(var v:List.of("sights","cells")){
         var records=section(d,v);s.append(v.equals("cells")?"\n§Карта областей":"\n§Достопримечательности");
