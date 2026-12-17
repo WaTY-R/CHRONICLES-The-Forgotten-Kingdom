@@ -152,3 +152,7 @@
 
 ### fix(planner): yield after missed plots and filter impossible crossings
 Пауза после перебора свободных мест даёт шанс другим задачам даже при длинной очереди. Проверяется наличие коридора до поиска моста. Добавлена проверка выбора строителя по ремеслу.
+
+
+### docs(099): update planner permissions, requirements and home acceptance
+Проверка tools/verify.py прошла для всех 42 строк. Первая сборка 9edd79e прошла Java 17 и Mutual credit. В сценарии 50 разделены автоматический и ручной режимы. Все 53 игровых проверки открыты.
