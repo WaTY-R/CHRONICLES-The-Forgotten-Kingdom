@@ -128,6 +128,12 @@ public final class TravelScreen extends Screen{
         for(int i=0;i<labels.length;i++){
             int index=i;button(x+12+(i%cols)*tabWidth(),tabY(i),tabWidth()-2,labels[i],b->select(index));
         }
+        if(tab==0&&!page.choose()){
+            button(x+w-120,y+h-33,98,"Уровень",b->{
+                String report=section(page.overview(),"\n§Навыки F4",false).replace("§Достижения пути\n","");
+                Minecraft.m_91087_().m_91152_(new LevelScreen(this,report));
+            });
+        }
         if(council()){
             int width=(w-30)/3;
             for(int i=0;i<3;i++)if((page.mandates()&(1<<i))!=0){

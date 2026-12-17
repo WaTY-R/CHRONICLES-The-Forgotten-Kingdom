@@ -57,6 +57,8 @@ final class TravelBook {
     static void pulse(TickEvent.PlayerTickEvent e){
         if(e.phase!=TickEvent.Phase.END||!(e.player instanceof ServerPlayer p)||p.f_19797_%100!=0)return;
         var d=data(p);var level=p.m_284548_();
+        if(SkillBonus.newPeak(d,p.f_36078_))
+            p.m_5661_(Component.m_237113_("Новый рекорд уровня · "+p.f_36078_+"   Ж → Путь → Уровень"),true);
         level.m_204166_(p.m_20183_()).m_203543_().ifPresent(k->{
             var id=k.m_135782_();String name=Component.m_237115_("biome."+id.m_135827_()+"."+id.m_135815_()).getString();
             if(name.startsWith("biome."))name=id.toString();
@@ -112,15 +114,39 @@ final class TravelBook {
         }
         d.m_128356_("lastOpen",tick);
         int index=Arrays.asList(IDS).indexOf(d.m_128461_("path"));
+        int unlocked=0,masters=0;
         var skills=new StringBuilder("§Навыки F4");
         for(int i=0;i<6;i++){
             var category=SkillsAPI.getCategory(new ResourceLocation("veil_chronicles",IDS[i]));
             if(category.isEmpty()){skills.append("\n").append(BRANCH[i]).append(" — нет данных");continue;}
             var c=category.get();var names=NODE[i].split("\\|");
             skills.append("\n").append(BRANCH[i]).append(" · опыт ").append(c.getExperience().map(x->x.getTotal(p)).orElse(0)).append(" · свободно очков ").append(c.getPointsLeft(p));
-            for(int n=0;n<3;n++)if(c.getSkill(RANK[n]).map(v->v.getState(p)==Skill.State.UNLOCKED).orElse(false))
-                skills.append("\n  ◆ ").append(names[n]);
+            boolean next=true;
+            for(int n=0;n<3;n++){
+                var node=c.getSkill(RANK[n]);
+                if(node.isEmpty())break;
+                if(node.get().getState(p)==Skill.State.UNLOCKED){
+                    skills.append("\n  ◆ ").append(names[n]);
+                    unlocked++;if(n==2)masters++;
+                }else if(next){
+                    next=false;
+                    int need=n+1;
+                    skills.append("\n  → ").append(names[n]).append(" · цена ").append(need);
+                    if(c.getPointsLeft(p)<need)skills.append(" · не хватает ").append(need-c.getPointsLeft(p));
+                }
+            }
         }
+        var story=KingdomStory.book(p);
+        int chapter=Math.max(0,Math.min(7,story.m_128451_("chapter")));
+        int side=Integer.bitCount(story.m_128451_("side")&511);
+        int peak=Math.max(p.f_36078_,d.m_128451_("peak"));
+        String progress="Уровень опыта · "+p.f_36078_+"   Рекорд · "+peak+
+            "\nИзучено навыков · "+unlocked+" / 18"+
+            "\nМастерских ступеней · "+masters+" / 6"+
+            "\nПечати · "+chapter+" / 7     Поручения · "+side+" / 9"+
+            "\nБиомы · "+d.m_128469_("regions").m_128431_().size()+"     Знакомые · "+d.m_128469_("friends").m_128431_().size()+
+            "\nОчки ветвей расходуются в F4";
+        skills.insert(0,"§Достижения пути\n"+progress+"\n");
         String history="§Мой путь\n"+(index<0?"Выбери специализацию на первой вкладке.":PATHS[index]+" · день "+(1+d.m_128454_("chosen")/24000))+
             "\n§Поселения\n"+lines(d,"places")+"\n§Знакомые · последнее отношение\n"+lines(d,"friends");
         String regions="§Посещённые биомы\n"+lines(d,"regions");

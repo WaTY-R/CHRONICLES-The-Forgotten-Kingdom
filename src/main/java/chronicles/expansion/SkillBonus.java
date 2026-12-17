@@ -7,6 +7,14 @@ package chronicles.expansion;
 final class SkillBonus {
     private SkillBonus() {}
 
+    static boolean newPeak(net.minecraft.nbt.CompoundTag data,int level){
+        if(level<0)return false;
+        int old=data.m_128425_("peak",3)?data.m_128451_("peak"):-1;
+        if(level<=old)return false;
+        data.m_128405_("peak",level);
+        return old>=0;
+    }
+
     static int baseline(net.minecraft.nbt.CompoundTag data){
         return data.m_128425_("baseline",3)?data.m_128451_("baseline"):-1;
     }
