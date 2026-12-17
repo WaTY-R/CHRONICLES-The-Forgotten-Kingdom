@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "chronicles.kingdom.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "ScreenSkin",
+    "WorldSkin",
+    "SaveListSkin",
+    "TitleSkin",
+    "ButtonSkin",
+    "FieldSkin",
+    "InventorySkin",
+    "TabSkin",
+    "ContainerSkin",
+    "CaptionSkin",
+    "LoadingSkin",
+    "BeltSkin",
+    "MerchantSkin",
+    "SliderSkin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

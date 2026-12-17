@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All rights reserved"
 [[mods]]
 modId="chronicles_civilizations"
-version="0.9.0"
+version="0.9.5"
 displayName="Chronicles · Дозорный предел"
 [[dependencies.chronicles_civilizations]]
 modId="minecraft"

@@ -1,0 +1,20 @@
+modLoader="lowcodefml"
+loaderVersion="[47,48)"
+license="All rights reserved"
+[[mods]]
+modId="chronicles_kingdom"
+version="0.9.5"
+displayName="Chronicles: The Forgotten Kingdom"
+displayTest="IGNORE_ALL_VERSION"
+[[dependencies.chronicles_kingdom]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.28,48)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.chronicles_kingdom]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="CLIENT"
