@@ -1,0 +1,12 @@
+{
+  "name": "Настройки графики и шейдеров",
+  "icon": "minecraft:writable_book",
+  "category": "chronicles_expansion:settings",
+  "sortnum": 35,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "В контрольном профиле Oculus установлен, а шейдеры по умолчанию выключены. Проверенные профили производительности пока не опубликованы."
+    }
+  ]
+}

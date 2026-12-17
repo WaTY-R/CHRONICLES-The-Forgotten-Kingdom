@@ -1,0 +1,20 @@
+{
+  "name": "Добро пожаловать в Chronicles",
+  "icon": "minecraft:campfire",
+  "category": "chronicles_expansion:start",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Это путеводитель по установленной сборке. Начни с дерева навыков, освоения безопасного места и выбора первых инструментов."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "chronicles_expansion:textures/guide/knight.png"
+      ],
+      "text": "Иллюстрация из оформления Chronicles.",
+      "border": true
+    }
+  ]
+}

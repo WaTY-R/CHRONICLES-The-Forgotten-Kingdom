@@ -1,0 +1,12 @@
+{
+  "name": "Еда и отдых",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 23,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Следи за голодом, помни о насыщении и запасе еды. Найди кровать до ночи, если хочешь отдохнуть и начать развивать ветку выживания."
+    }
+  ]
+}

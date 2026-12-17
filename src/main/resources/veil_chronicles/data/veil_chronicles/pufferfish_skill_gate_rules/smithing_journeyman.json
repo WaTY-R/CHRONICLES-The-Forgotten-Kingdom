@@ -1,0 +1,17 @@
+{
+  "items": [
+    "minecraft:iron_helmet",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_leggings",
+    "minecraft:iron_boots"
+  ],
+  "gates": [
+    "equip_armor"
+  ],
+  "skills": [
+    {
+      "category": "veil_chronicles:smithing",
+      "skill": "journeyman"
+    }
+  ]
+}

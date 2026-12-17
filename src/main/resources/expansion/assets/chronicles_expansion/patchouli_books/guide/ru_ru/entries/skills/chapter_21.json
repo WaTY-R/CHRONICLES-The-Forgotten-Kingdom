@@ -1,0 +1,12 @@
+{
+  "name": "Температура и климат",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 21,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Cold Sweat учитывает климат, экипировку и окружение. Следи за индикатором температуры и пользуйся подходящими средствами, которые подсказывает мод."
+    }
+  ]
+}

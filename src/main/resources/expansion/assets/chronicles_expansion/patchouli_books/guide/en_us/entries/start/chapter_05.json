@@ -1,0 +1,12 @@
+{
+  "name": "Происхождения и расы",
+  "icon": "minecraft:campfire",
+  "category": "chronicles_expansion:start",
+  "sortnum": 5,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Экраны Origins показывают преимущества и ограничения происхождения. Человек — обычный старт. Вампиризм развивается по правилам отдельного мода."
+    }
+  ]
+}

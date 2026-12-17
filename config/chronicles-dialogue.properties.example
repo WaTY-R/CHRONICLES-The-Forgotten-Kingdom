@@ -1,0 +1,7 @@
+# Copy to config/chronicles-dialogue.properties in a private test instance.
+# Relative to the Minecraft working directory. No model or runtime bundled.
+startLocalModel=false
+messageLimit=2000
+llama=chronicles-ai/runtime/llama-server.exe
+model=chronicles-ai/qwen-1.5b.gguf
+# Set credentials only in the ignored local copy if your local endpoint requires one.

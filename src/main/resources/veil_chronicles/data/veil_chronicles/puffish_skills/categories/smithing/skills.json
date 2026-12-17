@@ -1,0 +1,18 @@
+{
+  "apprentice": {
+    "definition": "apprentice",
+    "x": 0,
+    "y": 0,
+    "root": true
+  },
+  "journeyman": {
+    "definition": "journeyman",
+    "x": 64,
+    "y": 0
+  },
+  "master": {
+    "definition": "master",
+    "x": 128,
+    "y": 0
+  }
+}

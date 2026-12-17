@@ -1,0 +1,12 @@
+{
+  "name": "Выживание",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 14,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Сон в кровати даёт опыт ветки. Два старших узла дают каждый по одному очку максимального здоровья."
+    }
+  ]
+}

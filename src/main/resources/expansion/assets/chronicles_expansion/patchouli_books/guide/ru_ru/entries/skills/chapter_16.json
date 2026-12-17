@@ -1,0 +1,12 @@
+{
+  "name": "Ограничения оружия",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 16,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Ванильные железный и алмазный мечи требуют одноимённых узлов боя. У модового оружия могут быть собственные условия."
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+package chronicles.civilizations;
+import java.util.*;
+import net.minecraft.server.level.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraftforge.common.extensions.IForgeEntity;
+import chronicles.civilizations.District.*;
+import chronicles.civilizations.Realm.Town;
+
+/** Read-only bridge. The dialogue layer receives strings, never a mutable Town. */
+public final class Frontier {
+ public record View(String id,String name,int x,int z,int stage,int buildings,int people,int food,int materials,
+                    int trades,boolean shop,boolean warehouse,int gifts,int iron,String partner,String neighbor,int nx,int nz,int shared,String house){}
+ static String house(ServerLevel l,Town t){return Province.at(l.m_7328_(),t.x,t.z).faction();}
+ static net.minecraft.nbt.CompoundTag supplies(ServerPlayer p,Town t){
+    var root=((IForgeEntity)(Object)p).getPersistentData();
+    var d=root.m_128469_("PlayerPersisted");root.m_128365_("PlayerPersisted",d);
+    String id="supply_"+t.id;var data=d.m_128469_(id);d.m_128365_(id,data);return data;
+ }
+ static void delivered(ServerPlayer p,Town t,boolean metal){
+    var a=supplies(p,t);String key=metal?"iron":"food";a.m_128405_(key,Math.min(1000000,a.m_128451_(key)+1));
+ }
+ public static boolean routeActive(ServerPlayer p,String from,String to){
+    var l=p.m_284548_();
+    if(l!=p.m_20194_().m_129783_()||from.equals(to))return false;
+    Town a=null,b=null;
+    for(var t:Civilizations.data(l).realm.towns){
+        if(t.id.toString().equals(from))a=t;
+        if(t.id.toString().equals(to))b=t;
+    }
+    return a!=null&&b!=null&&!a.closed&&!b.closed&&!Markets.blocked(a,b)&&Markets.count(a,b)>0;
+ }
+ public static View inspect(ServerPlayer p){
+    var l=p.m_284548_();if(l!=p.m_20194_().m_129783_())return null;
+    var realm=Civilizations.data(l).realm;var t=Civilizations.at(realm,p.m_20183_());if(t==null)return null;
+    var d=t.district;var v=t.v;int n=0;
+    for(var j:d.projects)if(j.state==State.COMPLETE)n++;
+    Town best=null;
+    for(var other:realm.towns)if(t!=other&&!other.closed&&!t.closed&&!Markets.blocked(t,other)&&
+        Markets.count(t,other)>0&&(best==null||t.distance(other.x,other.z)<t.distance(best.x,best.z)))best=other;
+    var a=supplies(p,t);
+    return new View(t.id.toString(),t.name,t.x,t.z,v.rank(),n,v.people,v.food,v.materials,
+        t.book.links.values().stream().mapToInt(Markets.Link::deals).sum(),Industry.ready(l,t,Kind.SHOP,"smithing_table"),
+        d.enabled&&!v.paused&&Industry.ready(l,t,Kind.STORE,"barrel"),a.m_128451_("food"),a.m_128451_("iron"),
+        best==null?"":best.id.toString(),best==null?"":best.name,best==null?0:best.x,best==null?0:best.z,best==null?0:Markets.count(t,best),house(l,t));
+ }
+ static int[] output(int ripe,int farmers,int artisans,boolean shop,boolean warehouse,int food,int materials){
+    if(!warehouse)return new int[]{0,0};
+    int meal=Math.min(Math.max(0,Village.CAP-food),Math.min(ripe/2,farmers*2));
+    int made=shop&&artisans>0&&food+meal>=6&&materials<Village.CAP?1:0;
+    return new int[]{meal-made,made};
+ }
+ // Bounded economic yield based on inspected workstations and ripe rows. Never harvest blocks or access inventories.
+ static void produce(ServerLevel l,Town t,long now){
+    var d=t.district;var v=t.v;
+    if(!d.enabled||v.paused||now<d.nextShift||!Civilizations.loaded(l,new BlockPos(d.x,d.y,d.z)))return;
+    d.nextShift=now+6000;
+    int ripe=0;
+    for(var j:d.projects)if(j.kind==Kind.FARM&&j.state==State.COMPLETE){
+        for(int a:new int[]{-2,2})for(int b=-2;b<=2;b++){
+            var pos=new BlockPos(d.cx(j.slot)+a,d.y+1,d.cz(j.slot)+b);
+            if(!l.m_46805_(pos))continue;
+            var s=l.m_8055_(pos);
+            if(s.m_60734_() instanceof SweetBerryBushBlock&&s.m_61143_(SweetBerryBushBlock.f_57244_)==3)ripe++;
+        }
+    }
+    var gain=output(ripe,v.farmers,v.artisans,Industry.ready(l,t,Kind.SHOP,"smithing_table"),
+      Industry.ready(l,t,Kind.STORE,"barrel"),v.food,v.materials);
+    v.food+=gain[0];v.materials+=gain[1];
+    if(gain[0]!=0||gain[1]!=0)t.event(now,"Смена на складе. Пища "+gain[0]+", материалы +"+gain[1]);
+ }
+}

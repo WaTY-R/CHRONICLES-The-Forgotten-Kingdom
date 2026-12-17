@@ -1,0 +1,12 @@
+{
+  "name": "Задания и журнал приключений",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 33,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Для опубликованных задач используй FTB Quests. Единого журнала с разговорами и летописью поселений пока нет."
+    }
+  ]
+}

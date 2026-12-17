@@ -1,0 +1,12 @@
+{
+  "name": "Карта и путешествия",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 29,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Antique Atlas Reborn даёт карту. Traveler’s Titles показывает название некоторых биомов и измерений."
+    }
+  ]
+}

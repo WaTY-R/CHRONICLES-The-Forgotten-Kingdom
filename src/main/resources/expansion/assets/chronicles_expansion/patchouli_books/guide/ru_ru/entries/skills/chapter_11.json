@@ -1,0 +1,12 @@
+{
+  "name": "Фермерство",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 11,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Пшеница даёт опыт развития. Второй узел ветки разрешает использовать железную мотыгу."
+    }
+  ]
+}

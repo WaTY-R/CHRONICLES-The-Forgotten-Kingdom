@@ -1,0 +1,10 @@
+{
+  "name": "Хроники",
+  "landing_text": "$(l)Хроники забытого королевства: Путеводитель искателя приключений$()$(br2)Знания для первого похода по забытому королевству.",
+  "i18n": true,
+  "use_resource_pack": true,
+  "show_progress": false,
+  "model": "patchouli:book_red",
+  "text_color": "38281c",
+  "header_color": "572320"
+}

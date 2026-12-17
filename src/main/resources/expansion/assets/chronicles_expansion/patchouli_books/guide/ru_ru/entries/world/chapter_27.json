@@ -1,0 +1,12 @@
+{
+  "name": "Деревни и цивилизации",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 27,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Мир хранит стандартные поселения и данные MCA. Автономный рост до городов и королевств ещё не входит в сборку."
+    }
+  ]
+}

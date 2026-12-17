@@ -17,3 +17,13 @@ build/
 **/chronicles-dialogue.properties
 *.class
 .idea/
+
+.chronicles/
+*.log
+__pycache__/
+*.key
+*.pem
+*.p12
+*.jks
+*.properties.local
+run/

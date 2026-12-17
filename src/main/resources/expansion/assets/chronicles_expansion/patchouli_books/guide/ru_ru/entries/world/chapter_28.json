@@ -1,0 +1,12 @@
+{
+  "name": "Экономика и караваны",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 28,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Обычная торговля жителей уже доступна. Межгородских торговых путей и караванной экономики в текущей версии нет."
+    }
+  ]
+}

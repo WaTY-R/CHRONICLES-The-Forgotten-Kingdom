@@ -1,0 +1,88 @@
+{
+  "experience_per_level": {
+    "type": "expression",
+    "data": {
+      "expression": "24 + level * 8"
+    }
+  },
+  "sources": [
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.killed:minecraft.zombie"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "14"
+          }
+        ]
+      }
+    },
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.killed:minecraft.skeleton"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "14"
+          }
+        ]
+      }
+    },
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.killed:minecraft.spider"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "14"
+          }
+        ]
+      }
+    }
+  ]
+}

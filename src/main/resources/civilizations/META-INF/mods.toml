@@ -1,0 +1,19 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All rights reserved"
+[[mods]]
+modId="chronicles_civilizations"
+version="0.9.9"
+displayName="Chronicles В· Р”РѕР·РѕСЂРЅС‹Р№ РїСЂРµРґРµР»"
+[[dependencies.chronicles_civilizations]]
+modId="minecraft"
+versionRange="[1.20.1]"
+mandatory=true
+ordering="NONE"
+side="BOTH"
+[[dependencies.chronicles_civilizations]]
+modId="forge"
+versionRange="[47.4.28,48)"
+mandatory=true
+ordering="NONE"
+side="BOTH"
