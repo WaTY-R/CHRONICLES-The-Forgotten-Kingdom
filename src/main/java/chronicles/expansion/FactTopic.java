@@ -4,6 +4,9 @@ import java.util.Locale;
 
 enum FactTopic {
     NONE, STOCK, NAME, CENSUS, STORES, BUILDINGS, ROUTES, RECORD;
+    static boolean legend(String text){
+        return text.toLowerCase(Locale.ROOT).matches("(?s).*\\b(расскажи|поведай|придумай|сочини|tell|invent)\\b.*\\b(легенд[уые]|предание|сказку|legend|folktale)\\b.*");
+    }
     static FactTopic classify(String input) {
         String q=input.toLowerCase(Locale.ROOT).replace('ё','е').replaceAll("\\s+"," ").strip();
         if(q.startsWith("запомни ")||q.startsWith("remember ")||q.startsWith("забудь ")||q.startsWith("forget "))return NONE;

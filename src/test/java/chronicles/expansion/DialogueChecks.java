@@ -19,6 +19,9 @@ public final class DialogueChecks {
         assert FactTopic.classify("Казна деревни")==FactTopic.STORES;
         assert FactTopic.classify("Запомни название моей деревни")==FactTopic.NONE;
         assert FactTopic.classify("Tell me a legend")==FactTopic.NONE;
+        assert FactTopic.legend("Расскажи короткую легенду о звёздах.");
+        assert FactTopic.legend("Tell me a legend");
+        assert !FactTopic.legend("Это легенда?");
         var config=Files.createTempFile("chronicles-test",".properties");
         var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         var workers=Executors.newCachedThreadPool();

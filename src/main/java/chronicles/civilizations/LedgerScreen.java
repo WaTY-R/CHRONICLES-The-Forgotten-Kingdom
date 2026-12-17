@@ -16,6 +16,18 @@ final class LedgerScreen extends Screen{
     final List<Line> lines=new ArrayList<>();
     int x,y,w,h,tab,offset,rows;
     static final ResourceLocation CREST=new ResourceLocation("chronicles_ui","textures/gui/crest.png");
+    private static final int[] HERALDRY={0xff9e4347,0xff556e89,0xff91744f,0xff61755b,0xff866582};
+    private static final ResourceLocation[] SIGNS=java.util.stream.Stream.of("combat","smithing","magic","farming","mining","survival","free")
+        .map(id->new ResourceLocation("chronicles_ui","textures/gui/emblems/"+id+".png")).toArray(ResourceLocation[]::new);
+    void heraldry(GuiGraphics g){
+        int seed=page.title().hashCode(),left=x+11,top=y+5;
+        int color=HERALDRY[Math.floorMod(seed,HERALDRY.length)];
+        g.m_280509_(left+3,top+2,left+21,top+19,0xff171219);
+        g.m_280509_(left+4,top+3,left+20,top+18,color);
+        for(int n=0;n<5;n++)g.m_280509_(left+4+n,top+18+n,left+20-n,top+19+n,color);
+        g.m_280411_(CREST,left,top,24,24,0,0,128,128,128,128);
+        g.m_280411_(SIGNS[Math.floorMod(seed>>>4,SIGNS.length)],left+5,top+4,14,14,0,0,96,96,96,96);
+    }
     final int[] quantities=new int[3];
     boolean stocks;
     void treasury(GuiGraphics g){
@@ -24,9 +36,10 @@ final class LedgerScreen extends Screen{
         for(int n=0;n<3;n++){
             int left=x+17+n*width,top=y+57;
             int ink=new int[]{0xffdab377,0xffb4c7d4,0xffefc46c}[n];
-            g.m_280509_(left,top,left+width-4,top+23,0xb4251e21);
+            g.m_280509_(left,top,left+width-4,top+23,0xce251e21);
+            g.m_280509_(left,top,left+width-4,top+1,ink);
             String label=new String[]{"Пища","Материалы","Казна"}[n]+"  "+quantities[n];
-            g.m_280137_(f_96547_,label,left+width/2-2,top+5,ink);
+            g.m_280137_(f_96547_,f_96547_.m_92834_(label,width-8),left+width/2-2,top+5,ink);
             g.m_280509_(left+4,top+17,left+width-8,top+19,0xff493a38);
             g.m_280509_(left+4,top+17,left+4+(int)((long)(width-12)*quantities[n]/peak),top+19,ink);
         }
@@ -71,7 +84,7 @@ final class LedgerScreen extends Screen{
     @Override public void m_88315_(GuiGraphics g,int mx,int my,float partial){
         g.m_280509_(0,0,f_96543_,f_96544_,0x99000000);
         g.m_280411_(STONE,x,y,w,h,0,0,288,288,288,288);
-        g.m_280411_(CREST,x+12,y+6,22,22,0,0,128,128,128,128);
+        heraldry(g);
         if(stocks)treasury(g);
         int start=stocks?87:61;
         g.m_280488_(f_96547_,f_96547_.m_92834_("ЛЕТОПИСЬ   /   "+page.title(),w-80),x+38,y+13,0xffefd2a0);
@@ -82,7 +95,7 @@ final class LedgerScreen extends Screen{
             var row=lines.get(offset+i);
             int ry=y+start+i*12;
             if(tab==1&&row.color()!=0&&row.color()!=0xfff0bb76){
-                g.m_280509_(x+15,ry-1,x+w-18,ry+10,0xa6262021);
+                g.m_280509_(x+15,ry-1,x+w-18,ry+10,((offset+i)&1)==0?0xa6262021:0xc0362e2b);
                 g.m_280509_(x+15,ry-1,x+16,ry+10,0xffb47751);
             }
             g.m_280648_(f_96547_,row.text(),x+19,ry,row.color());
