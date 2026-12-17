@@ -140,3 +140,7 @@
 
 ### fix(saves): isolate invalid construction and inventory records without erasing originals
 Сохраняются неизвестные поля поселения и исходные записи повреждённых участков. Пропавшее разрешение не восстанавливается автоматически. Возобновление зоны требует владельца.
+
+
+### test(civilizations): exercise five stages, permissions, restart and freight
+Расширен RealmTest. Добавлены повторный поиск, миграция, сохранение оплаченного участка, проверка встречного груза и 300 синтетических циклов на 2, 10, 32 и 100 городах.

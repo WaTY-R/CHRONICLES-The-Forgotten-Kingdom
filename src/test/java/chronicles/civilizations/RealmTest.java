@@ -59,6 +59,7 @@ public class RealmTest {
     }
     public static void main(String[] args){
         guilds();
+        PlannerChecks.run();
         var towns=new Realm();
         var source=towns.register(0,60,0,0);
         var target=towns.register(80,60,0,0);
