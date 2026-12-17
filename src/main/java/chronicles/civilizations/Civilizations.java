@@ -44,37 +44,12 @@ public final class Civilizations {
     static Town at(Realm r,BlockPos p){return r.at(p.m_123341_(),p.m_123342_(),p.m_123343_());}
     static BlockPos center(Town t){return new BlockPos(t.x,t.y,t.z);}
     static boolean loaded(ServerLevel l,BlockPos p){return l.m_46832_(p.m_7918_(-32,0,-32),p.m_7918_(32,0,32));}
-    static String job(String id){
-        return switch(id){
-            case "farmer"->"фермер";case "fisherman"->"рыбак";case "mason"->"каменщик";
-            case "librarian"->"библиотекарь";case "cleric"->"священник";case "shepherd"->"пастух";
-            case "butcher"->"мясник";case "toolsmith"->"инструментальщик";case "weaponsmith"->"кузнец";
-            case "armorer"->"бронник";case "leatherworker"->"кожевник";case "fletcher"->"лучник";
-            case "cartographer"->"картограф";case "guard"->"стражник";default->id;
-        };
-    }
     // MCA villagers inherit Villager. Only count living entities inside the circular boundary.
     static void scan(ServerLevel l,Town t){
         var residents=l.m_6443_(Villager.class,new AABB(center(t)).m_82400_(32),e->e.m_6084_());
-        var jobs=new TreeMap<String,Integer>();
-        int count=0,farm=0,craft=0;
-        for(var e:residents){
-            var b=e.m_20183_();
-            if(!t.contains(b.m_123341_(),b.m_123342_(),b.m_123343_()))continue;
-            if(++count>96)break;
-            if(e.m_6162_())continue;
-            String id=BuiltInRegistries.f_256735_.m_7981_(e.m_7141_().m_35571_()).m_135815_();
-            if(id.equals("none")||id.equals("nitwit"))continue;
-            jobs.merge(job(id),1,Integer::sum);
-            switch(id){
-                case "farmer","fisherman"->farm++;
-                case "mason","toolsmith","armorer","weaponsmith"->craft++;
-            }
-        }
         int old=t.v.people,rank=t.v.rank();
-        t.v.census(count,jobs.size(),farm,craft);
         if(t.v.registered)Households.census(data(l).realm,t,l,residents);
-        t.professions=jobs.isEmpty()?"нет":jobs.toString();
+        else People.summarize(t,Residents.snapshot(t,residents));
         if(old!=t.v.people)t.event(l.m_46467_(),"Перепись: "+t.v.people+" жителей");
         if(rank!=t.v.rank())t.event(l.m_46467_(),"Статус: "+t.v.stage());
     }
@@ -87,7 +62,7 @@ public final class Civilizations {
         Town t=c.realm.register(candidate.x,candidate.y,candidate.z,l.m_46467_());
         if(t!=null){
             t.v.census(candidate.v.people,candidate.v.jobs,candidate.v.farmers,candidate.v.artisans);
-            t.professions=candidate.professions;c.m_77762_();
+            t.children=candidate.children;t.professions=candidate.professions;c.m_77762_();
         }
         return t;
     }

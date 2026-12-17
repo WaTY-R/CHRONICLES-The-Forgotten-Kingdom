@@ -23,9 +23,39 @@ final class People {
         }
         observed.clear();observed.putAll(live);when=now;
     }
-    boolean died(UUID id){
+    static String job(String id){
+        return switch(id){
+            case "farmer"->"фермер";case "fisherman"->"рыбак";case "mason"->"каменщик";
+            case "librarian"->"библиотекарь";case "cleric"->"священник";case "shepherd"->"пастух";
+            case "butcher"->"мясник";case "toolsmith"->"инструментальщик";case "weaponsmith"->"кузнец";
+            case "armorer"->"бронник";case "leatherworker"->"кожевник";case "fletcher"->"лучник";
+            case "cartographer"->"картограф";case "guard"->"стражник";default->id;
+        };
+    }
+    static void summarize(Realm.Town t,Map<UUID,String> live){
+        var jobs=new TreeMap<String,Integer>();
+        int farm=0,craft=0,children=0;
+        for(String role:live.values()){
+            if(role.equals("child")){children++;continue;}
+            String id=role.substring(role.indexOf(':')+1);
+            if(id.equals("none")||id.equals("nitwit"))continue;
+            jobs.merge(job(id),1,Integer::sum);
+            switch(id){
+                case "farmer","fisherman"->farm++;
+                case "mason","toolsmith","armorer","weaponsmith"->craft++;
+            }
+        }
+        t.children=children;
+        t.v.census(live.size(),jobs.size(),farm,craft);
+        t.professions=jobs.isEmpty()?"нет":jobs.toString();
+    }
+    // Only a resident still in the last snapshot can change production or counters.
+    boolean remove(Realm.Town town,UUID id,boolean killed){
         if(observed.remove(id)==null)return false;
-        deaths++;return true;
+        town.members.remove(id);
+        if(killed)deaths++;else departed++;
+        summarize(town,observed);
+        return true;
     }
     void write(CompoundTag n){
         var stats=new CompoundTag();
@@ -44,7 +74,18 @@ final class People {
         kin=stats.m_128451_("family");deaths=stats.m_128451_("deaths");departed=stats.m_128451_("departed");
         adults=stats.m_128451_("grown");career=stats.m_128451_("career");
         var ids=stats.m_128469_("residents");
-        for(var s:ids.m_128431_())if(observed.size()<96)observed.put(UUID.fromString(s),ids.m_128461_(s));
+        observed.clear();
+        int invalid=0;
+        for(var s:ids.m_128431_()){
+            if(observed.size()>=96)break;
+            try{
+                var id=UUID.fromString(s);
+                if(!id.toString().equalsIgnoreCase(s)){invalid++;continue;}
+                observed.put(id,ids.m_128461_(s));
+            }catch(IllegalArgumentException badId){invalid++;}
+        }
+        if(invalid>0)System.getLogger("Chronicles").log(System.Logger.Level.WARNING,
+            "Skipped invalid census UUIDs: "+invalid);
     }
     String summary(){
         if(when<0)return "Подробная перепись ожидается.";

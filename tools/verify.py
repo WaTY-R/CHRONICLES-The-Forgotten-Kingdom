@@ -63,3 +63,8 @@ if __name__=='__main__':
             raise ValueError(name) from e
     print('Assets:',dict(counts))
     scan()
+    import check_content
+    check_content.skills()
+    check_content.gates()
+    check_content.assets()
+    check_content.compatibility()
