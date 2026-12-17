@@ -152,7 +152,7 @@ public final class Civilizations {
     }
     void commands(RegisterCommandsEvent e){
         var root=Commands.m_82127_("settlement");
-        for(String verb:new String[]{"found","status","pause","resume","list","revoke","isolate","open","delegate","supervise","cancelzone","resumezone","furnish","supply","projects","journal"}){
+        for(String verb:new String[]{"buildcore","buildoff","expand32","noexpand","found","status","pause","resume","list","revoke","isolate","open","delegate","supervise","cancelzone","resumezone","furnish","supply","projects","journal"}){
             root.then(Commands.m_82127_(verb).requires(s->verb.equals("supply")||verb.equals("status")||verb.equals("projects")||verb.equals("journal")||s.m_6761_(2))
                 .executes(c->action(c.getSource().m_81375_(),verb,0)));
         }
@@ -204,6 +204,22 @@ public final class Civilizations {
         Town t=at(r,p.m_20183_());
         if(t==null&&verb.equals("found"))t=register(l,c,p.m_20183_(),true);
         if(t==null)return tell(p,"Вне границ поселения. Для основания нужны два жителя, загруженная местность и свободный участок.");
+        if(verb.equals("buildcore")||verb.equals("buildoff")||verb.equals("expand32")||verb.equals("noexpand")){
+            var plan=t.planner;
+            if(!Zoning.owner(p,l)||plan.locked()||t.district.quarantined()||t.annex.locked()||
+               plan.owner!=null&&!p.m_20148_().equals(plan.owner)||t.district.designated&&!p.m_20148_().equals(t.district.owner))
+                return tell(p,"Нужны владелец мира и исправные записи участков.");
+            plan.owner=p.m_20148_();plan.next=0;
+            switch(verb){
+                case "buildcore"->plan.build=true;
+                case "buildoff"->{plan.stop();t.annex.active=null;}
+                case "expand32"->plan.expand=true;
+                case "noexpand"->{plan.expand=false;t.annex.active=null;}
+            }
+            plan.status="Настройки изменены";
+            t.event(l.m_46467_(),"Стройка "+(plan.build?"вкл":"выкл")+" · расширение "+(plan.expand?"до 32":"выкл"));
+            c.m_77762_();return tell(p,t.event);
+        }
         if(verb.equals("supply")){
             String s=Industry.donate(l,p,t);c.m_77762_();return tell(p,s);
         }
@@ -223,7 +239,7 @@ public final class Civilizations {
         }
         if(verb.equals("cancelzone")){
             if(!Zoning.owner(p,l)||!p.m_20148_().equals(t.district.owner))return tell(p,"Управлять участком может его владелец.");
-            t.annex.active=null;t.district.cancel();t.event(l.m_46467_(),"Застройка прекращена владельцем");c.m_77762_();
+            t.planner.stop();t.annex.active=null;t.district.cancel();t.event(l.m_46467_(),"Застройка прекращена владельцем");c.m_77762_();
         }
         if(verb.equals("revoke")&&!t.owner.isEmpty()){Worksite.suspend(t,l.m_46467_(),"Разрешение отозвано");c.m_77762_();}
         if(interval>0||verb.equals("pause")||verb.equals("resume")){

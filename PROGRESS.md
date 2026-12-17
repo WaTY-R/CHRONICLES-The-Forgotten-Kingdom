@@ -124,3 +124,7 @@
 
 ### docs: update construction, production and acceptance matrix for 0.9.9
 Инструкция docs/GUILDS_099.md описывает пять планов, основания и экономику. Синхронизированы 42 пункта и контрольные сценарии 48, 50, 51, 52. Все игровые сценарии открыты.
+
+
+### feat(civilizations): persist scoped planning consent and rank town needs
+Добавлены planner1, привязка к границам и владельцу, команды разрешения и раздел летописи. Подключение к очереди и проверка исполнения следуют отдельно.

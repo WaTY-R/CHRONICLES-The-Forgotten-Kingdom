@@ -30,7 +30,7 @@ final class Ledger {
             "\n§Запасы\nПища   "+v.food+"     Материалы   "+v.materials+"     Казна   "+v.reserve+
             "\n§Развитие\n"+(v.paused?"Остановлено":"Период   "+t.period+" тиков")+"     Циклов   "+v.cycles+"\n"+t.people.summary()+"\n"+t.event;
         overview+="\n"+t.guild.summary();
-        String sites="§Пределы застройки\nРадиус   "+District.buildRadius(t)+" блоков\n"+
+        String sites=t.planner.summary(t)+"§Пределы застройки\nРадиус   "+District.buildRadius(t)+" блоков\n"+
             (t.built>0?"Первая мастерская   "+t.built+"/22\n":"")+(d.designated?
             "Зона 17 × 17     "+d.x+", "+d.y+", "+d.z+(d.enabled?"    Активна":"    Остановлена"):"Зона пока не выделена")+"\n§Строительный журнал";
         for(var job:d.projects)sites+="\n"+job.status()+"   ·   "+d.cx(job.slot)+", "+d.cz(job.slot);

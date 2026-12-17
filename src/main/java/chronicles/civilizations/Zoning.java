@@ -30,7 +30,7 @@ final class Zoning {
     }
     static String authorize(Town t,ServerLevel l,ServerPlayer player,BlockPos center){
         if(!owner(player,l))return "Только владелец одиночного мира с правами оператора может выделить зону.";
-        if(t.district.quarantined()||t.district.designated||!t.owner.isEmpty())return "В этом поселении уже есть зона или открытое разрешение.";
+        if(t.planner.locked()||t.annex.locked()||t.district.quarantined()||t.district.designated||!t.owner.isEmpty())return "В этом поселении уже есть зона или открытое разрешение.";
         District d=new District();
         d.x=center.m_123341_();d.y=center.m_123342_();d.z=center.m_123343_();
         if(!Civilizations.loaded(l,center))return "Зона не загружена целиком.";
@@ -40,7 +40,7 @@ final class Zoning {
         }
         int local=Frontier.terrain(l,center).style;
         d.style=local<0?Math.floorMod(t.id.hashCode(),2):local;
-        d.owner=player.m_20148_();d.enabled=d.designated=true;t.district=d;
+        d.owner=player.m_20148_();t.planner.owner=d.owner;t.planner.build=true;d.enabled=d.designated=true;t.district=d;
         t.event(l.m_46467_(),"Разрешена застройка 17×17 вокруг "+d.x+", "+d.y+", "+d.z);
         return t.event;
     }
