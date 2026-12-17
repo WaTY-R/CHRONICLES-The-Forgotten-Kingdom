@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All rights reserved"
 [[mods]]
 modId="chronicles_kingdom"
-version="0.9.8"
+version="0.9.9"
 displayName="Chronicles: The Forgotten Kingdom"
 displayTest="IGNORE_ALL_VERSION"
 [[dependencies.chronicles_kingdom]]

@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All rights reserved"
 [[mods]]
 modId="chronicles_expansion"
-version="0.9.8"
+version="0.9.9"
 displayName="Chronicles Expansion"
 [[dependencies.chronicles_expansion]]
 modId="minecraft"
@@ -50,6 +50,6 @@ side="BOTH"
 [[dependencies.chronicles_expansion]]
 modId="chronicles_civilizations"
 mandatory=true
-versionRange="[0.9.8,0.10.0)"
+versionRange="[0.9.9,0.10.0)"
 ordering="AFTER"
 side="BOTH"

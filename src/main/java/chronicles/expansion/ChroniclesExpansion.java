@@ -22,6 +22,7 @@ public final class ChroniclesExpansion {
     private final MagicProgression magic = new MagicProgression();
 
     public ChroniclesExpansion() {
+        net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus().addListener(Compatibility::packs);
         var bus = MinecraftForge.EVENT_BUS;
         bus.addListener(this::onLogin);
         bus.addListener(this::onLogout);
