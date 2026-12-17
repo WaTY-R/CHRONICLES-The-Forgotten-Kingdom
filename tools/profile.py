@@ -16,6 +16,17 @@ def edit(raw,values,sep='='):
         else:text=text.rstrip('\r\n')+'\n'+line+'\n'
     return text.encode('utf8')
 
+def general_section(raw):
+    # Prism uses QSettings. Appending keys at EOF may put them under a different group.
+    sections=list(re.finditer(rb'(?m)^\[([^\]\r\n]+)\][ \t]*\r?$',raw))
+    if not sections:return b'',raw,b''
+    positions=[i for i,m in enumerate(sections) if m[1]==b'General']
+    if len(positions)!=1:raise ValueError('Нужна одна секция [General] в instance.cfg')
+    i=positions[0]
+    start=sections[i].start()
+    end=sections[i+1].start() if i+1<len(sections) else len(raw)
+    return raw[:start],raw[start:end],raw[end:]
+
 def atomic(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
@@ -39,14 +50,19 @@ def plan(root,name,ai=None):
         old=path.read_bytes() if path.exists() else None
         files[path]=(old,edit(old or b'',values,sep))
     cfg=root/'instance.cfg'
-    raw=cfg.read_text('utf8')
+    if cfg.is_symlink():raise ValueError('Ссылка на instance.cfg')
+    original=cfg.read_bytes()
+    prefix,general,suffix=general_section(original)
+    raw=general.decode('utf8')
+    if len(re.findall(r'(?m)^JvmArgs=',raw))>1:raise ValueError('Несколько строк JvmArgs')
     args=re.search(r'(?m)^JvmArgs=(.*)$',raw)
     opts=args.group(1).strip().strip('"') if args else ''
     if re.search(r'(^|\s)-Xm[xs]',opts):raise ValueError('Уберите ручные -Xmx и -Xms перед сменой профиля')
     opts=re.sub(r'(?<!\S)-Dmax\.bg\.threads=\d+\b','',opts).strip()
     if re.search(r'(?mi)^OverrideJavaArgs=false\s*$',raw):raise ValueError('Включите индивидуальные настройки Java')
-    change(cfg,dict(OverrideMemory='true',MinMemAlloc=1024,MaxMemAlloc=heap,OverrideJavaArgs='true',
-                    JvmArgs='"'+(opts+' -Dmax.bg.threads='+str(workers)).strip()+'"'))
+    values=dict(OverrideMemory='true',MinMemAlloc=1024,MaxMemAlloc=heap,OverrideJavaArgs='true',
+                    JvmArgs='"'+(opts+' -Dmax.bg.threads='+str(workers)).strip()+'"')
+    files[cfg]=(original,prefix+edit(general,values)+suffix)
     change(game/'options.txt',dict(renderDistance=p['renderDistance'],simulationDistance=p['simulationDistance'],
         graphicsMode=int(p['graphics']=='fancy'),particles=particles,
         entityDistanceScaling=min(1.5,p['npcRenderRadius']/32),biomeBlendRadius=min(5,workers-1)),':')
@@ -77,6 +93,7 @@ def apply(files,backup):
     done=[]
     try:
         for path,(old,data) in files.items():
+            if old==data:continue
             if old is not None:(backup/path.name).write_bytes(old)
             if (path.read_bytes() if path.exists() else None)!=old:raise ValueError('Настройки изменились, закройте игру')
             atomic(path,data)
