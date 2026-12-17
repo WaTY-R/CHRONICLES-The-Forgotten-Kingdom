@@ -65,7 +65,7 @@ final class KingdomStory {
     d.m_128359_("signedAt",t.name());
     token(p,d,6);Relics.deliver(p,d);
     p.f_8906_.m_9829_(new ClientboundSetTitleTextPacket(Relics.text(6,CHARTERS[choice])));
-    play(p,6);say(p,ENDINGS[choice]);
+    chime(p,"council");say(p,ENDINGS[choice]);
  }
  static final String[] SIDE={"Голодная зима","Починка ворот","Новая крыша","Обозный лист","Свидетель камня","След древних","Зов межи","Соседи","Последний дракон"};
  static final String[] SID={"bread","iron","growth","road","ruin","find","region","trust","dragon"};
@@ -85,8 +85,15 @@ final class KingdomStory {
     if(!d.m_128441_(key))d.m_128365_(key,new CompoundTag());return d.m_128469_(key);
  }
  static void say(ServerPlayer p,String s){p.m_213846_(Component.m_237113_(s));}
- static void play(ServerPlayer p,int index){
-    var event=SoundEvent.m_262824_(new ResourceLocation("chronicles_ui","border_"+index));
+ private static final java.util.Map<ServerPlayer,long[]> cues=new java.util.WeakHashMap<>();
+ static void play(ServerPlayer p,int index){chime(p,"border_"+index);}
+ static void chime(ServerPlayer p,String cue){
+    int group=cue.startsWith("border_")?0:1;
+    long[] limits=cues.computeIfAbsent(p,key->new long[2]);
+    long now=p.m_284548_().m_46467_();
+    if(limits[group]>now)return;
+    limits[group]=now+(group==0?660:50);
+    var event=SoundEvent.m_262824_(new ResourceLocation("chronicles_ui",cue));
     p.f_8906_.m_9829_(new ClientboundSoundPacket(Holder.m_205709_(event),SoundSource.AMBIENT,p.m_20185_(),p.m_20186_(),p.m_20189_(),0.40f,1f,0));
  }
  static void advancement(ServerPlayer p,String id){
@@ -100,14 +107,14 @@ final class KingdomStory {
  static void side(ServerPlayer p,CompoundTag d,int i){
     if(!finish(d,i))return;
     advancement(p,SID[i]);int xp=i==8?100:15;
-    p.m_6756_(xp);say(p,"Завершено «"+SIDE[i]+"» · опыт Minecraft +"+xp);
+    p.m_6756_(xp);chime(p,"quest");say(p,"Завершено «"+SIDE[i]+"» · опыт Minecraft +"+xp);
  }
  static void token(ServerPlayer p,CompoundTag d,int chapter){
     if(chapter<0||chapter>=7||chapter!=d.m_128451_("chapter"))return;
     if(chapter==4&&!d.m_128471_("boss"))d.m_128379_("truce",true);
     d.m_128405_("chapter",chapter+1);d.m_128405_("pending",d.m_128451_("pending")|(1<<chapter));
     advancement(p,"seal"+chapter);
-    say(p,"Глава "+(chapter+1)+" · "+MAIN[chapter]+" — "+Relics.NAME[chapter]);
+    chime(p,"relic");say(p,"Глава "+(chapter+1)+" · "+MAIN[chapter]+" — "+Relics.NAME[chapter]);
     if(chapter>=2&&chapter<6){
         say(p,chapter==4&&d.m_128471_("truce")?PEACE:PLOT[chapter]);
         say(p,next(d));
