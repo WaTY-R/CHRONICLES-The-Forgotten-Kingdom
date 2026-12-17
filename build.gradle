@@ -48,7 +48,7 @@ def checks = [
     'civilizations.VillageTest','civilizations.RealmTest','civilizations.ProvinceTest',
     'civilizations.HousingTest','civilizations.Shift090','expansion.Oath090',
     'expansion.SealChecks','expansion.CouncilChecks','expansion.SseDataReaderTest',
-    'expansion.MemoryChecks','expansion.QuestDataChecks'
+    'expansion.MemoryChecks','expansion.QuestDataChecks','expansion.DialogueChecks'
 ]
 checks.each { name ->
     def spec=tasks.register('verify'+name.tokenize('.').last(),JavaExec) {

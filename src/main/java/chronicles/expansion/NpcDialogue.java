@@ -173,16 +173,19 @@ final class NpcDialogue {
             inform(player,session,chat,DONE,fact);
             return true;
         }
-        if(message.toLowerCase(java.util.Locale.ROOT).matches("(?s).*(поселени|деревне|деревня|населени|сколько жителей|летопис|союзник|ваш город).*")){
-            String town=settlement(resolve(player,session));
-            inform(player,session,chat,DONE,town.isBlank()?"Об этой местности у меня нет записей.":"Из летописи. "+limit(town,1600));
-            return true;
-        }
-        if(message.toLowerCase(java.util.Locale.ROOT).matches("(?s).*(торгуешь|прода[ёе]шь|товар|ассортимент|что прода|обменять|сколько стоит|цены|your (stock|goods|wares)|you sell|for sale|your trade).*")){
-            String snapshot;
-            try{snapshot=NpcAdapters.trade(resolve(player,session),replyInEnglish(message));}
-            catch(RuntimeException unavailable){snapshot="Уточни предложения в окне обмена (Shift + ПКМ).";}
-            inform(player,session,chat,DONE,limit(snapshot,2000));
+        var topic=FactTopic.classify(message);
+        if(topic!=FactTopic.NONE){
+            boolean en=replyInEnglish(message);
+            String reply;
+            if(topic==FactTopic.STOCK){
+                try{reply=NpcAdapters.trade(speaker,en);}
+                catch(RuntimeException unavailable){reply=en?"Check the trade window (Shift + right click).":"Уточни предложения в окне обмена (Shift + ПКМ).";}
+            }else{
+                reply=chronicles.civilizations.Civilizations.report(speaker,topic.name(),en);
+            }
+            reply=limit(reply,1800);
+            save(player,session.npc,message,reply);
+            inform(player,session,chat,DONE,reply);
             return true;
         }
         if ((active != null && active.player == player) || queue.stream().anyMatch(work -> work.player == player)
@@ -455,7 +458,9 @@ final class NpcDialogue {
         facts.addProperty("dimension",level.m_46472_().m_135782_().m_135815_());
         level.m_204166_(npc.m_20183_()).m_203543_().ifPresent(k->facts.addProperty("biome",k.m_135782_().m_135815_()));
         String town=settlement(npc);
-        if(!town.isBlank())facts.addProperty("settlement",town);
+        facts.addProperty("settlement_name",chronicles.civilizations.Civilizations.localSettlement(npc));
+        if(!town.isBlank())facts.addProperty("settlement",limit(town,1200));
+        else facts.addProperty("settlement_status","unknown: no confirmed village, buildings or population");
         if(work.player.m_284548_()==work.player.m_20194_().m_129783_()){
             var area=KingdomStory.here(work.player);
             facts.addProperty("region",area.name());
