@@ -62,26 +62,29 @@ public final class EffectsScreen extends Screen {
         g.m_280488_(font,font.m_92834_("Цена узлов · 1 / 2 / 3 очка",209),left+8,21,0xffe5dcd4);
     }
     private Component label(int n){
+        if(n==6)return Component.m_237113_("Обучение в журнале · "+(KingdomSkin.guide?"Вкл":"Выкл"));
+        if(n==5)return Component.m_237113_("Размер субтитров · "+KingdomSkin.captionScale+"%");
+        if(n==4)return Component.m_237113_("Рамка субтитров · "+(KingdomSkin.captionFrame?"Вкл":"Выкл"));
         if(n==3)return Component.m_237113_("Фон субтитров · "+KingdomSkin.captionPercent+"%");
         boolean enabled=switch(n){case 0->KingdomSkin.FOG;case 1->KingdomSkin.ASH;default->KingdomSkin.MOTION;};
         return Component.m_237113_(LABELS[n]+(enabled?" · Вкл":" · Выкл"));
     }
     @Override protected void m_7856_(){
-        for(int i=0;i<4;i++){
+        for(int i=0;i<7;i++){
             int n=i;
             var button=Button.m_253074_(label(n),b->b.m_93666_(KingdomSkin.toggle(n)?label(n):Component.m_237113_("Ошибка сохранения")))
-                .m_252987_(f_96543_/2-105,f_96544_/2-52+i*23,210,20).m_253136_();
+                .m_252987_(f_96543_/2-105,f_96544_/2-80+i*21,210,19).m_253136_();
             if(n<3)button.f_93623_=!Boolean.getBoolean("chronicles."+new String[]{"noFog","noParticles","noMotion"}[n]);
             m_142416_(button);
         }
         m_142416_(Button.m_253074_(Component.m_237113_("Готово"),b->m_7379_())
-            .m_252987_(f_96543_/2-105,f_96544_/2+57,210,20).m_253136_());
+            .m_252987_(f_96543_/2-105,f_96544_/2+85,210,20).m_253136_());
     }
     @Override public void m_7379_(){Minecraft.m_91087_().m_91152_(previous);}
     @Override public void m_88315_(GuiGraphics g,int x,int y,float partial){
         m_280039_(g);
-        g.m_280137_(f_96547_,"Эффекты Chronicles",f_96543_/2,f_96544_/2-71,0xffedc28b);
-        g.m_280137_(f_96547_,"Для частиц нужно движение фона",f_96543_/2,f_96544_/2+42,0xffded7c8);
+        g.m_280137_(f_96547_,"Эффекты Chronicles",f_96543_/2,f_96544_/2-96,0xffedc28b);
+        g.m_280137_(f_96547_,"Для частиц нужно движение фона",f_96543_/2,f_96544_/2+70,0xffded7c8);
         super.m_88315_(g,x,y,partial);
     }
 }

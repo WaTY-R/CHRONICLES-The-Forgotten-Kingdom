@@ -201,12 +201,29 @@ abstract class MerchantSkin {
 }
 @Mixin(value=net.minecraft.client.gui.components.SubtitleOverlay.class,remap=false)
 abstract class CaptionSkin {
+    @Inject(method="m_280227_",at=@At("HEAD"))
+    private void chroniclesScale(GuiGraphics g,CallbackInfo ci){
+        var pose=g.m_280168_();
+        pose.m_85836_();
+        float scale=KingdomSkin.captionScale/100f;
+        if(scale!=1f){
+            pose.m_85837_(g.m_280182_()*(1.0-scale),g.m_280206_()*(1.0-scale),0);
+            pose.m_85841_(scale,scale,1f);
+        }
+    }
+    @Inject(method="m_280227_",at=@At("RETURN"))
+    private void chroniclesRestore(GuiGraphics g,CallbackInfo ci){
+        g.m_280168_().m_85849_();
+    }
     @Redirect(method="m_280227_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphics;m_280509_(IIIII)V"))
     private void chroniclesCaptions(GuiGraphics g,int x,int y,int r,int b,int color){
         int alpha=KingdomSkin.captionPercent*255/100;
         if(alpha==0)return;
         g.m_280509_(x,y,r,b,(color&0xffffff)|(alpha<<24));
+        if(!KingdomSkin.captionFrame)return;
         g.m_280509_(x,y,r,y+1,(alpha<<24)|0x948170);
+        g.m_280509_(x,b-1,r,b,(alpha<<24)|0x948170);
+        g.m_280509_(r-1,y,r,b,(alpha<<24)|0x948170);
         g.m_280509_(x,y,x+1,b,(alpha<<24)|0xB45543);
     }
 }

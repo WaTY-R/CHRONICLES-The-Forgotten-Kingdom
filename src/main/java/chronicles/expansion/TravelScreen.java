@@ -105,7 +105,11 @@ public final class TravelScreen extends Screen{
             case 3->page.trade();
             case 4->section(page.history(),"\n§Мой путь",true);
             case 5->section(page.history(),"\n§Мой путь",false);
-            default->page.overview();
+            default->page.overview()+(net.minecraftforge.fml.ModList.get().isLoaded("chronicles_kingdom")&&chronicles.kingdom.KingdomSkin.guide?
+                "\n§Первые шаги\nЖ — журнал. F4 — навыки. Изучи узел инструмента до его применения."+
+                "\nПоговори с жителем, узнай о работе и торговле. Знакомые записываются в «Память»."+
+                "\n«Земли» хранят открытия. Для отметок возьми атлас. При перегреве ищи прохладу, на морозе — тепло."+
+                "\nПроверяй усталость и страх с Shift. Скрыть подсказки можно в настройках эффектов.":"");
         };
         for(String s:content.split("\n")){
             boolean heading=s.startsWith("§");
