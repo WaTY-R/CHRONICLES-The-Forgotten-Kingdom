@@ -7,6 +7,10 @@ package chronicles.expansion;
 final class SkillBonus {
     private SkillBonus() {}
 
+    static int baseline(net.minecraft.nbt.CompoundTag data){
+        return data.m_128425_("baseline",3)?data.m_128451_("baseline"):-1;
+    }
+
     static int magic(int spent,boolean specialty,boolean path){
         if(spent<0||spent>=64)return 0;
         return Math.min(64-spent,(specialty?8:5)+(path?1:0));

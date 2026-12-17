@@ -33,6 +33,12 @@ public class Oath090 {
        assert SkillBonus.magic(used,(mode&2)!=0,(mode&1)!=0)==Math.min(64-used,new int[]{5,6,8,9}[mode]);
    for(int gain=1;gain<=500;gain++)for(int carry=0;carry<5;carry++)
        assert SkillBonus.eligible(100+gain,100,carry)==gain+carry;
+   var legacyXp=new net.minecraft.nbt.CompoundTag();
+   assert SkillBonus.eligible(200,SkillBonus.baseline(legacyXp),4)==0;
+   legacyXp.m_128359_("baseline","0");
+   assert SkillBonus.eligible(200,SkillBonus.baseline(legacyXp),4)==0;
+   legacyXp.m_128405_("baseline",195);
+   assert SkillBonus.eligible(200,SkillBonus.baseline(legacyXp),0)==5;
    assert SkillBonus.eligible(105,100,4)==9;
    assert SkillBonus.eligible(100,105,4)==0;
    assert SkillBonus.eligible(101,100,Integer.MAX_VALUE)==1;

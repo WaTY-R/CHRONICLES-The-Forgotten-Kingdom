@@ -27,19 +27,7 @@ final class Households {
             UUID id=e.m_20148_();
             if(!t.people.observed.containsKey(id))continue;
             remaining--;
-            if(!t.members.contains(id)){
-                for(Town previous:r.towns)if(previous!=t&&
-                    (previous.people.remove(previous,id,false)||previous.members.remove(id))){
-                    t.event(now,"Переселение из «"+previous.name+"»");
-                    previous.event(now,"Переселение в «"+t.name+"»");
-                    break;
-                }
-                if(t.members.size()>=96){
-                    var it=t.members.iterator();
-                    while(it.hasNext())if(!t.people.observed.containsKey(it.next())){it.remove();break;}
-                }
-                t.members.add(id);
-            }
+            People.claim(r,t,id,now);
             if(e.m_6162_())continue;
             if(meal&&fed<2&&bread!=null&&e.m_35311_().m_18947_(bread)==0){
                 ItemStack stack=new ItemStack(bread,3);

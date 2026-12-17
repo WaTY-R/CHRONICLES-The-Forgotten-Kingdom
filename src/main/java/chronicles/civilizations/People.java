@@ -49,6 +49,21 @@ final class People {
         t.v.census(live.size(),jobs.size(),farm,craft);
         t.professions=jobs.isEmpty()?"нет":jobs.toString();
     }
+    static void claim(Realm realm,Realm.Town town,UUID id,long now){
+        if(!town.people.observed.containsKey(id))return;
+        // A returning resident can still be listed in another town after a legacy import.
+        for(var old:realm.towns)if(old!=town &&
+                (old.people.remove(old,id,false)||old.members.remove(id))){
+            town.event(now,"Переселение из «"+old.name+"»");
+            old.event(now,"Переселение в «"+town.name+"»");
+        }
+        if(town.members.contains(id))return;
+        if(town.members.size()>=96){
+            var it=town.members.iterator();
+            while(it.hasNext())if(!town.people.observed.containsKey(it.next())){it.remove();break;}
+        }
+        town.members.add(id);
+    }
     // Only a resident still in the last snapshot can change production or counters.
     boolean remove(Realm.Town town,UUID id,boolean killed){
         if(observed.remove(id)==null)return false;
@@ -81,7 +96,9 @@ final class People {
             try{
                 var id=UUID.fromString(s);
                 if(!id.toString().equalsIgnoreCase(s)){invalid++;continue;}
-                observed.put(id,ids.m_128461_(s));
+                String role=ids.m_128461_(s);
+                if(role.isBlank()||role.length()>256){invalid++;continue;}
+                observed.put(id,role);
             }catch(IllegalArgumentException badId){invalid++;}
         }
         if(invalid>0)System.getLogger("Chronicles").log(System.Logger.Level.WARNING,

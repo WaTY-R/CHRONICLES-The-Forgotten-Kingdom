@@ -70,7 +70,7 @@ final class TravelBook {
         int path=Arrays.asList(IDS).indexOf(id);
         if(path>=0&&path<6&&!id.equals("magic")&&Fieldwork.survival(p)){
             SkillsAPI.getCategory(new ResourceLocation("veil_chronicles",id)).flatMap(Category::getExperience).ifPresent(x->{
-                int current=x.getTotal(p),last=d.m_128451_("baseline");
+                int current=x.getTotal(p),last=SkillBonus.baseline(d);
                 // High-water mark excludes pre-choice progress, refunded XP and the bonus itself.
                 if(current<=last)return;
                 int delta=SkillBonus.eligible(current,last,d.m_128451_("remainder"));
