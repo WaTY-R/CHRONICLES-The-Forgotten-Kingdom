@@ -64,6 +64,7 @@ if __name__=='__main__':
     print('Assets:',dict(counts))
     scan()
     import check_content
+    check_content.journals()
     check_content.skills()
     check_content.gates()
     check_content.assets()

@@ -140,3 +140,22 @@ if __name__ == '__main__':
     gates()
     assets()
     compatibility()
+
+def journals():
+    ledger=(JAVA/'civilizations/LedgerScreen.java').read_text('utf8')
+    labels=json.loads('['+re.search(r'labels=\{([^}]+)\}',ledger)[1]+']')
+    require(len(labels)==5 and labels[-1]=='Ремёсла',labels)
+    effects=(JAVA/'expansion/EffectsScreen.java').read_text('utf8')
+    require('i<8;i++' in effects and '2-84+i*19,210,18' in effects,'effects geometry')
+    require('n==7' in effects and 'Курсор журнала' in effects,'pointer option')
+    for width in (320,360,400,454,455,480,640,960,1280,1920):
+        w=min(452,width-16)
+        tab=(w-24)//len(labels)
+        require(tab>=56 and 12+len(labels)*tab<=w-12,'ledger tab width')
+        for height in (220,240,270,360,540,1080):
+            cy=height//2
+            bands=[(cy-99,cy-90)]+[(cy-84+i*19,cy-66+i*19) for i in range(8)]
+            bands.extend([(cy+71,cy+80),(cy+85,cy+105)])
+            require(all(0<=a<b<=height for a,b in bands),'effects clipping')
+            require(all(a[1]<b[0] for a,b in zip(bands,bands[1:])),'overlap')
+    print('PASS journal tabs and 60 synthetic settings layouts')

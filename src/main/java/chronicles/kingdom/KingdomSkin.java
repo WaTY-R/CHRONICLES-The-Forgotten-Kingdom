@@ -79,7 +79,7 @@ public final class KingdomSkin {
     public static boolean FOG=!Boolean.getBoolean("chronicles.noFog"),
         ASH=!Boolean.getBoolean("chronicles.noParticles"), MOTION=!Boolean.getBoolean("chronicles.noMotion");
     public static int captionPercent=60,captionScale=100;
-    public static boolean captionFrame=true,guide=true;
+    public static boolean captionFrame=true,guide=true,journalCursor=false;
     private static final java.nio.file.Path FX = java.nio.file.Path.of("config","chronicles-effects.properties");
     static {
         if(java.nio.file.Files.isRegularFile(FX)){
@@ -89,6 +89,7 @@ public final class KingdomSkin {
                 FOG &= !"false".equals(cfg.getProperty("fog"));
                 ASH &= !"false".equals(cfg.getProperty("particles"));
                 MOTION &= !"false".equals(cfg.getProperty("motion"));
+                journalCursor=Boolean.parseBoolean(cfg.getProperty("journalCursor","false"));
                 captionFrame=!"false".equals(cfg.getProperty("captionFrame"));
                 guide=!"false".equals(cfg.getProperty("guide"));
                 int size=Integer.parseInt(cfg.getProperty("captionScale","100"));
@@ -101,6 +102,7 @@ public final class KingdomSkin {
         }
     }
     public static boolean toggle(int option){
+        boolean pointer=option==7?!journalCursor:journalCursor;
         boolean frame=option==4?!captionFrame:captionFrame;
         int size=option==5?(captionScale==115?85:captionScale+15):captionScale;
         boolean hints=option==6?!guide:guide;
@@ -111,11 +113,11 @@ public final class KingdomSkin {
             var tmp=java.nio.file.Files.createTempFile(FX.getParent(),"effects",".tmp");
             try{
                 java.nio.file.Files.writeString(tmp,"fog="+fog+"\nparticles="+ash+"\nmotion="+motion+"\ncaptionPercent="+opacity+
-                    "\ncaptionFrame="+frame+"\ncaptionScale="+size+"\nguide="+hints+"\n");
+                    "\ncaptionFrame="+frame+"\ncaptionScale="+size+"\nguide="+hints+"\njournalCursor="+pointer+"\n");
                 java.nio.file.Files.move(tmp,FX,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }finally{java.nio.file.Files.deleteIfExists(tmp);}
             FOG=fog;ASH=ash;MOTION=motion;captionPercent=opacity;
-            captionFrame=frame;captionScale=size;guide=hints;
+            captionFrame=frame;captionScale=size;guide=hints;journalCursor=pointer;
             return true;
         }catch(java.io.IOException e){return false;}
     }
