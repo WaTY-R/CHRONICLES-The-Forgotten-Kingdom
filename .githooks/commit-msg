@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+email=$(git var GIT_AUTHOR_IDENT | sed 's/^.*<//;s/>.*//')
+exec sh .githooks/credit add "$email" "$1"
