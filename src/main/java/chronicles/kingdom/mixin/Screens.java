@@ -186,12 +186,12 @@ abstract class ContainerSkin {
             slot.f_40218_ instanceof net.minecraft.world.entity.player.Inventory ? KingdomSkin.STEEL : KingdomSkin.RIM;
         int grade=KingdomSkin.rank(slot.m_7993_());
         if(grade>=0&&grade<7)rim=KingdomSkin.RANK[grade];
-        g.m_280411_(rim,x-1,y-1,18,18,0,0,54,54,54,54);
+        g.m_280411_(rim,x-1,y-1,18,18,0,0,72,72,72,72);
     }
     @Redirect(method="m_88315_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;m_280359_(Lnet/minecraft/client/gui/GuiGraphics;III)V"),require=0)
     private void chroniclesHover(GuiGraphics g,int x,int y,int z){
         g.m_280509_(x,y,x+16,y+16,0x51E83328);
-        g.m_280411_(KingdomSkin.ACTIVE,x-1,y-1,18,18,0,0,66,66,66,66);
+        if(KingdomSkin.available(KingdomSkin.ACTIVE))g.m_280411_(KingdomSkin.ACTIVE,x-1,y-1,18,18,0,0,66,66,66,66);
     }
 }
 @Mixin(value=net.minecraft.client.gui.screens.inventory.MerchantScreen.class,remap=false)
@@ -253,6 +253,7 @@ abstract class BeltSkin {
             g.m_280509_(x+91-half,5,x+91+half,19,0xc5110b11);
             g.m_280137_(f,stats,x+91,8,0xffeed6b4);
         }
+        if(!KingdomSkin.available(KingdomSkin.BELT)||!KingdomSkin.available(KingdomSkin.ACTIVE))return;
         g.m_280411_(KingdomSkin.BELT,x,y,182,22,0,0,546,66,546,66);
         g.m_280411_(KingdomSkin.ACTIVE,x+p.m_150109_().f_35977_*20,y,22,22,0,0,66,66,66,66);
     }

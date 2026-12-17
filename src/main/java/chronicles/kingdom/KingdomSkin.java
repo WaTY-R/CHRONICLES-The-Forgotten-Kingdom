@@ -31,10 +31,26 @@ public final class KingdomSkin {
     public static final ResourceLocation FIELD_FOCUS = texture("field_focus");
     private static final ResourceLocation ATLAS = texture("frame_hd");
 
+    public static boolean available(ResourceLocation texture) {
+        return net.minecraft.client.Minecraft.m_91087_().m_91098_().m_213713_(texture).isPresent();
+    }
+
     // Preserve the two tips and one central ornament. Only the stone spans scale.
     public static void frame(GuiGraphics g, int x, int y, int w, int h, int state) {
         if (w <= 0 || h <= 0) return;
-        boolean hd = true;
+        boolean hd = available(ATLAS);
+        if (!hd && !available(BUTTON[state])) {
+            int edge = switch(state) {
+                case 0 -> 0xff504953;
+                case 2,3 -> 0xffbb3935;
+                case 4 -> 0xffbeecff;
+                case 5 -> 0xffe1b374;
+                default -> 0xff9caebe;
+            };
+            g.m_280509_(x,y,x+w,y+h,edge);
+            if(w>2 && h>2)g.m_280509_(x+1,y+1,x+w-1,y+h-1,state==3?0xff521b20:0xff201b20);
+            return;
+        }
         if (state==0) g.m_280246_(.52f,.53f,.56f,.9f);
         if (state==4) g.m_280246_(.8f,.94f,1,1);
         if (state==5) g.m_280246_(1,.82f,.55f,1);
@@ -113,9 +129,14 @@ public final class KingdomSkin {
         int w = graphics.m_280182_(), h = graphics.m_280206_();
         int iw = 1672, ih = 941;
         if (w <= 0 || h <= 0) return;
+        ResourceLocation backdrop=darkness==0x55040409 ? PANORAMA : EMBER;
+        if(!available(backdrop)){
+            backdrop=STONE;
+            iw=1536;ih=1024;
+        }
         double scale = Math.max((double)w / iw, (double)h / ih);
         int drawW = (int)Math.ceil(iw * scale), drawH = (int)Math.ceil(ih * scale);
-        graphics.m_280411_(darkness==0x55040409 ? PANORAMA : EMBER, (w - drawW) / 2, (h - drawH) / 2,
+        graphics.m_280411_(backdrop, (w - drawW) / 2, (h - drawH) / 2,
             drawW, drawH, 0, 0, iw, ih, iw, ih);
         if(darkness==0x26000000||darkness==0x55040409) weather(graphics,w,h);
         if (darkness != 0) graphics.m_280509_(0, 0, w, h, darkness);
@@ -128,6 +149,10 @@ public final class KingdomSkin {
         graphics.m_280246_(1, 1, 1, alpha);
         int top=Math.min(38,graphics.m_280206_()/10);
         graphics.m_280411_(CREST,width/2-top/2,2,top,top,0,0,128,128,128,128);
+        if(!available(LOGO)){
+            graphics.m_280137_(net.minecraft.client.Minecraft.m_91087_().f_91062_,"CHRONICLES",width/2,top+5,0xffe1b374);
+            return;
+        }
         graphics.m_280411_(LOGO, (width - w) / 2, top+2, w, h, 0, 0, 768, 116, 768, 116);
         graphics.m_280246_(1, 1, 1, 1);
     }
