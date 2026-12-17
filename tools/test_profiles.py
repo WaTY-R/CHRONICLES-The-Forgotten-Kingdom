@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (root/'instance.cfg').write_text('[General]\nJvmArgs="-XX:ActiveProcessorCount=4"\n')
     (game/'options.txt').write_text('lang:ru_ru\nrenderDistance:9\n')
     for preset,params in PRESETS.items():
+        assert 5<=params['simulationDistance']<=32
         changes=plan(root,preset)
         apply(changes,base/preset)
         options=(game/'options.txt').read_text()
