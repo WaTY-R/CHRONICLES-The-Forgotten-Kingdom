@@ -24,6 +24,17 @@ public class RealmTest {
         state.m_128469_("town0").m_128469_("census1").m_128469_("residents").m_128359_("broken","child");
         state.m_128469_("town0").m_128469_("markets1").m_128365_("bad",new CompoundTag());
         state.m_128469_("town0").m_128469_("census1").m_128469_("residents").m_128405_(worker.toString(),42);
+        for(int bad=0;bad<5;bad++){
+            var broken=state.m_6426_();
+            if(bad==4)broken.m_128405_("count",1);
+            if(bad==0)broken.m_128405_("count",257);
+            if(bad==1)broken.m_128405_("schema",3);
+            if(bad==2)broken.m_128469_("town0").m_128359_("id","invalid");
+            if(bad==3)broken.m_128469_("town1").m_128359_("x","0");
+            var locked=Realm.read(broken);
+            assert locked.towns.isEmpty()&&locked.register(10,60,0,10)==null;
+            assert locked.save(new CompoundTag()).equals(broken);
+        }
         var saved=Realm.read(state);
         assert saved.towns.get(0).closed&&!saved.towns.get(1).closed;
         source=saved.towns.get(0);

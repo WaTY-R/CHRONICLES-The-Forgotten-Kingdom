@@ -12,6 +12,7 @@ final class Realm {
     static final int MAX=256, RADIUS=32;
     final List<Town> towns=new ArrayList<>();
     final Exchange exchange=new Exchange();
+    private CompoundTag damaged;
     int cursor;
     static final String[] NAMES={"Дозорный Предел","Серебряная Заводь","Пепельный Брод","Воронья Гряда","Долина Свечей","Янтарный Двор","Седая Застава","Лунная Межа"};
     static class Town {
@@ -62,7 +63,7 @@ final class Realm {
         return null;
     }
     Town register(int x,int y,int z,long tick){
-        if(towns.size()>=MAX)return null;
+        if(damaged!=null||towns.size()>=MAX)return null;
         for(Town t:towns)if(t.distance(x,z)<=4*RADIUS*RADIUS)return null;
         Town t=new Town();
         int i=towns.size();
@@ -111,10 +112,27 @@ final class Realm {
         return t;
     }
     static Realm read(CompoundTag n){
+        try{return decode(n);}
+        catch(IllegalArgumentException bad){
+            Realm locked=new Realm();
+            locked.damaged=n.m_6426_();
+            System.getLogger("Chronicles").log(System.Logger.Level.ERROR,
+                "Settlement data locked. Restore a known good backup before continuing.",bad);
+            return locked;
+        }
+    }
+    private static Realm decode(CompoundTag n){
         Realm r=new Realm();
-        int count=Village.bound(n.m_128451_("count"),MAX);
+        int count=n.m_128451_("count");
+        if(count<0||count>MAX||n.m_128441_("town"+count)||((n.m_128441_("count")||n.m_128441_("schema")||n.m_128441_("town0"))&&!n.m_128425_("count",3))
+                ||(n.m_128441_("schema")&&(!n.m_128425_("schema",3)||n.m_128451_("schema")<0||n.m_128451_("schema")>2)))
+            throw new IllegalArgumentException("Unsupported settlement header");
         for(int i=0;i<count;i++){
-            Town t=readTown(n.m_128469_("town"+i));
+            var raw=n.m_128469_("town"+i);
+            if(n.m_128451_("schema")==2 && (!raw.m_128425_("x",3)||!raw.m_128425_("y",3)||!raw.m_128425_("z",3)
+                    ||!UUID.fromString(raw.m_128461_("id")).toString().equalsIgnoreCase(raw.m_128461_("id"))))
+                throw new IllegalArgumentException("Damaged settlement coordinates or ID");
+            Town t=readTown(raw);
             if(t.name.isEmpty()||r.towns.stream().anyMatch(other->other.id.equals(t.id)))throw new IllegalArgumentException("Damaged settlement record "+i);
             r.towns.add(t);
         }
@@ -129,6 +147,7 @@ final class Realm {
         r.exchange.read(n);return r;
     }
     CompoundTag save(CompoundTag root){
+        if(damaged!=null)return damaged.m_6426_();
         root.m_128405_("schema",2);root.m_128405_("count",towns.size());
         exchange.save(root);int i=0;
         for(Town t:towns){
