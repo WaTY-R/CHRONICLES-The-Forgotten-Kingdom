@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 """Private QA recorder for the extracted CHRONICLES handoff. No game launch."""
+import gzip
 import argparse, csv, json, sys, re, shutil, datetime
 from pathlib import Path
 from collections import Counter
@@ -14,7 +15,7 @@ def errors(path):
     counts=Counter()
     with path.open(encoding='utf8',errors='replace') as stream:
         for line in stream:
-            level=re.search(r'\b(ERROR|FATAL)\b',line)
+            level=re.match(r'^\[[^\]]+\] \[.+?/(ERROR|FATAL)\]',line)
             if not level:continue
             word=level[1]
             counts[word]+=1
@@ -49,7 +50,36 @@ def prepare(src,dst,preset):
     require(checksum(pack)==checksum(ROOT/PACK),'UI copy')
     return dict(profile=preset,pack=checksum(pack),modules=doctor.staged(ROOT/'build'))
 
-def record(instance,folder,previous=None,status=None):
+def capture_logs(game, folder, rollover=None):
+    """Keep original files. Join only a manually confirmed same-session midnight split."""
+    logs=game/'logs'
+    hashes={}
+    names=['latest.log','debug.log']
+    if rollover is not None:
+        require(re.fullmatch(r'\d{4}-\d{2}-\d{2}-\d+\.log\.gz',rollover),'Use the archive filename only')
+        names.append(rollover)
+    for name in names:
+        src=logs/name
+        require(not src.is_symlink() and src.resolve().is_relative_to(game.resolve()),'External log')
+        if name!='debug.log':require(src.is_file(),'Missing '+name)
+        if src.is_file():
+            dst=folder/name
+            with src.open('rb') as inp,dst.open('xb') as out:shutil.copyfileobj(inp,out)
+            hashes[name]=checksum(dst)
+    current=folder/'latest.log'
+    if rollover:
+        current=folder/'session.log'
+        with current.open('xb') as out:
+            with gzip.open(folder/rollover,'rb') as inp:
+                while chunk:=inp.read(1024*1024):
+                    require(out.tell()+len(chunk)<=512*1024**2,'Log archive exceeds 512 MiB')
+                    out.write(chunk)
+            out.write(b'\n')
+            with (folder/'latest.log').open('rb') as inp:shutil.copyfileobj(inp,out)
+        hashes[current.name]=checksum(current)
+    return hashes,errors(current)
+
+def record(instance,folder,previous=None,status=None,rollover=None):
     game=doctor.game(instance)
     require(not folder.resolve().is_relative_to(instance.resolve()),'Use a new folder outside the instance')
     latest=game/'logs/latest.log'
@@ -57,14 +87,7 @@ def record(instance,folder,previous=None,status=None):
     prior=json.loads((previous/'report.json').read_text('utf8')) if previous else None
     states=scenarios(status or ROOT/'GAME_QA.csv')
     folder.mkdir(parents=True,exist_ok=False)
-    hashes={}
-    for name in ('latest.log','debug.log'):
-        src=game/'logs'/name
-        if src.is_file():
-            dst=folder/name
-            shutil.copyfile(src,dst)
-            hashes[name]=checksum(dst)
-    current=errors(folder/'latest.log')
+    hashes,current=capture_logs(game,folder,rollover)
     expected=doctor.staged(ROOT/'build')
     def match(path,digest):return path.is_file() and checksum(path)==digest
     report=dict(utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -83,11 +106,12 @@ if __name__=='__main__':
     p=sub.add_parser('prepare')
     p.add_argument('profile',choices=[*doctor.profile.TUNING,*ALIASES])
     p=sub.add_parser('record')
+    p.add_argument('--rollover',help='Same-session YYYY-MM-DD-N.log.gz from logs, confirmed manually')
     p.add_argument('--previous',type=Path)
     p.add_argument('--status',type=Path)
     for cmd in sub.choices.values():
         cmd.add_argument('instance',type=Path)
         cmd.add_argument('destination',type=Path)
     a=cli.parse_args()
-    result=prepare(a.instance,a.destination,a.profile) if a.mode=='prepare' else record(a.instance,a.destination,a.previous,a.status)
+    result=prepare(a.instance,a.destination,a.profile) if a.mode=='prepare' else record(a.instance,a.destination,a.previous,a.status,a.rollover)
     print(json.dumps(result,indent=2))
