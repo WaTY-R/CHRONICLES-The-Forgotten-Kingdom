@@ -87,7 +87,7 @@ final class Zoning {
         if(site==null)site=new Annex.Site(kind,pos.m_123341_(),pos.m_123342_(),pos.m_123343_(),d.style);
         if(!d.withinPermit(p.m_20183_().m_123331_(pos))||!pos.equals(new BlockPos(site.x,site.y,site.z))||!site.affordable(t.v)||!a.space(t,site)||!clear(l,p,site))
             return "Проверь материалы, координаты, основание и свободный объём. Завершённые объекты не повторяются.";
-        a.plots.put(kind,site);a.active=site;a.manual=true;
+        a.plots.put(kind,site);a.active=site;a.manual=true;t.planner.next=0;
         t.event(l.m_46467_(),"Разрешено строительство · "+kind.label);return t.event;
     }
     private static boolean outlying(ServerLevel l,Town t,ServerPlayer p,long now){
@@ -112,7 +112,7 @@ final class Zoning {
         if(now<plan.next&&plan.next-now<=600)return false;
         plan.next=now+40;
         plan.worker=null;
-        plan.goal=plan.choose(t,now);
+        if(!plan.build)plan.goal=plan.choose(t,now);
         boolean manual=a.active!=null&&a.manual;
         if(t.v.paused||!t.owner.isEmpty()||plan.locked()||d.quarantined()||a.locked()){
             plan.status="Пауза, занятый участок или повреждение данных";return false;
@@ -125,7 +125,7 @@ final class Zoning {
         }
         var p=l.m_7654_().m_6846_().m_11259_(id);
         if(!owner(p,l)){plan.status="Не подтверждены права владельца";return false;}
-        if(!Civilizations.loaded(l,Civilizations.center(t))){plan.status="Территория выгружена";return false;}
+        if(!CivilizationPlanner.ready(t,Civilizations.loaded(l,Civilizations.center(t)))){plan.status="Территория выгружена";return false;}
         plan.extra=Frontier.terrain(l,Civilizations.center(t)).extra;
         var goal=plan.goal=plan.choose(t,now);
         if(!manual&&!plan.allows(t,id,false)){plan.status="Нет разрешения";return false;}

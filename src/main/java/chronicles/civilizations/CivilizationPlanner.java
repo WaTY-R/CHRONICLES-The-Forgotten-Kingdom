@@ -25,6 +25,9 @@ final class CivilizationPlanner {
     int slot;
     private Tag rejected;
     boolean locked(){return rejected!=null;}
+    static boolean ready(Town t,boolean loaded){
+        return loaded&&!t.v.paused&&t.v.people>=2&&t.children<t.v.people&&t.owner.isEmpty();
+    }
     boolean allows(Town t,UUID actor,boolean outside){
         var d=t.district;
         return !locked()&&build&&(!outside||expand)&&actor!=null&&actor.equals(owner)&&!t.v.paused
@@ -51,7 +54,7 @@ final class CivilizationPlanner {
         if(v.paused||v.people<=t.children||!t.owner.isEmpty()||locked()||d.quarantined()||t.annex.locked())return null;
         var job=d.active();
         if(job!=null)return new Goal(job.kind,null,"Продолжение проекта");
-        for(var s:t.annex.plots.values())if(!s.complete())return new Goal(null,s.kind,"Продолжение на прежнем участке");
+        for(var s:t.annex.plots.values())if(!s.complete()&&(expand||t.annex.active==s&&t.annex.manual))return new Goal(null,s.kind,"Продолжение на прежнем участке");
         int rank=v.rank();
         boolean hungry=v.food<target(v),housing=t.people.free<1||t.people.beds<v.people;
         boolean fish=t.people.observed.values().stream().anyMatch(r->Guild.sector(r)==4);
@@ -79,7 +82,7 @@ final class CivilizationPlanner {
         for(Goal g:options){
             if(g.kind!=null){
                 if(rank<g.kind.rank||d.projects.size()>=9||d.projects.stream().anyMatch(p->p.kind==g.kind))continue;
-            }else if(!expand||!d.designated||rank<g.design.rank||t.annex.plots.containsKey(g.design)
+            }else if(!expand||!d.designated||t.annex.plots.values().stream().anyMatch(s->!s.complete())||rank<g.design.rank||t.annex.plots.containsKey(g.design)
                     ||now<retry[1+g.design.ordinal()])continue;
             if(v.materials>=g.cost())return g;
             if(waiting==null)waiting=g;
@@ -153,6 +156,6 @@ final class CivilizationPlanner {
                    cursor[i]>=(i==0?2205:15125)||retry[i]<0)throw new IllegalArgumentException();
             }
             build=(bits&1)!=0;expand=(bits&2)!=0;
-        }catch(IllegalArgumentException bad){rejected=tag.m_128423_("planner1");stop();expand=false;}
+        }catch(IllegalArgumentException bad){rejected=tag.m_128423_("planner1").m_6426_();stop();expand=false;}
     }
 }

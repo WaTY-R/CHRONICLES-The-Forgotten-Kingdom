@@ -9,6 +9,9 @@ final class Guild {
     static final int LIMIT=32;
     static final String[] GOODS={"зерно","камень","инструменты","тюки","улов","полотно","снадобья","чертежи"};
     private final int[] stock=new int[8];
+    private net.minecraft.nbt.Tag rejected;
+    private CompoundTag source=new CompoundTag();
+    boolean locked(){return rejected!=null;}
     int cursor,shifts;
     String last="";
     static int sector(String role){
@@ -48,6 +51,7 @@ final class Guild {
     // Optional one-for-one freight on an already settled route, never a second debit of food.
     static String freight(Realm.Town a,Realm.Town b){
         Guild left=a.guild,right=b.guild;
+        if(left.locked()||right.locked())return "";
         int send=-1,receive=-1;
         for(int i=0;i<8;i++){
             int x=left.need(a.v,i),y=right.need(b.v,i);
@@ -60,7 +64,7 @@ final class Guild {
         return " · "+GOODS[send]+" ↔ "+GOODS[receive];
     }
     boolean work(Village v,CompoundTag npc,int i,long now,boolean shop,boolean river){
-        if(i<0||i>=8||v.paused||v.people==0||now<0||now>Long.MAX_VALUE-6000)return false;
+        if(locked()||i<0||i>=8||v.paused||v.people==0||now<0||now>Long.MAX_VALUE-6000)return false;
         var key="chroniclesCraft1";
         if(!available(npc,now))return false;
         var craft=npc.m_128469_(key);
@@ -90,7 +94,7 @@ final class Guild {
     }
     // One order per shift. Never consume inputs if the destination would overflow.
     boolean order(Village v){
-        if(v.paused||v.people==0||v.reserve>=Village.CAP)return false;
+        if(locked()||v.paused||v.people==0||v.reserve>=Village.CAP)return false;
         if(stock[7]>0&&stock[3]>0){stock[7]--;stock[3]--;v.reserve++;return true;}
         return false;
     }
@@ -106,19 +110,26 @@ final class Guild {
         return 2;
     }
     String summary(){
+        if(locked())return "Данные склада изолированы";
         var out=new StringBuilder("§Ремесленные смены · ").append(shifts);
         for(int i=0;i<8;i++)out.append("\n").append(GOODS[i]).append("   ").append(stock[i]).append(" / ").append(LIMIT);
         if(!last.isEmpty())out.append("\nПоследняя смена · ").append(last);
         return out.toString();
     }
     void write(CompoundTag n){
-        var data=new CompoundTag();
+        if(locked()){n.m_128365_("guild1",rejected.m_6426_());return;}
+        var data=source.m_6426_();
         for(int i=0;i<8;i++)data.m_128405_("g"+i,stock[i]);
         data.m_128405_("cursor",cursor);data.m_128405_("shifts",shifts);
         data.m_128359_("last",last);n.m_128365_("guild1",data);
     }
     void read(CompoundTag n){
+        if(!n.m_128441_("guild1"))return;
         var data=n.m_128469_("guild1");
+        for(int i=0;i<8;i++)if(!data.m_128425_("g"+i,3)||data.m_128451_("g"+i)<0||data.m_128451_("g"+i)>LIMIT){
+            rejected=n.m_128423_("guild1").m_6426_();return;
+        }
+        source=data.m_6426_();
         for(int i=0;i<8;i++)stock[i]=Village.bound(data.m_128451_("g"+i),LIMIT);
         cursor=Village.bound(data.m_128451_("cursor"),95);
         shifts=Village.bound(data.m_128451_("shifts"),1000000);

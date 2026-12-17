@@ -105,7 +105,7 @@ public final class Frontier {
         Industry.facility(l,t,Annex.Design.CASTLE,0,0,-3,"smithing_table");
     var gain=output(ripe,v.farmers,v.artisans,shop,warehouse,v.food,v.materials);
     v.food+=gain[0];v.materials+=gain[1];
-    if(warehouse&&!villagers.isEmpty()){
+    if(warehouse&&!t.guild.locked()&&!villagers.isEmpty()){
         boolean water=terrain(l,Civilizations.center(t))==Province.Landscape.WATER||
             (Industry.facility(l,t,Annex.Design.PORT,-2,1,2,"cartography_table")&&
              Industry.facility(l,t,Annex.Design.PORT,0,-1,-2,"water"));

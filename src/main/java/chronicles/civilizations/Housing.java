@@ -26,7 +26,7 @@ final class Housing {
     static String manage(ServerLevel l,ServerPlayer p,Town t,boolean resume,boolean auto){
         District d=t.district;
         var base=new BlockPos(d.x,d.y,d.z);
-        if(!d.designated||!Zoning.owner(p,l)||!p.m_20148_().equals(d.owner)||
+        if(t.planner.locked()||t.annex.locked()||!d.designated||!Zoning.owner(p,l)||!p.m_20148_().equals(d.owner)||
            (auto?!t.planner.allows(t,p.m_20148_(),false):p.m_20183_().m_123331_(base)>48*48)||
            !Civilizations.loaded(l,base))return "Нужен владелец с правами оператора рядом с загруженной зоной.";
         long now=l.m_46467_();
@@ -34,6 +34,7 @@ final class Housing {
             if(d.enabled||d.active()!=null||!t.owner.isEmpty())return "Зона уже активна или занята.";
             if(!d.resume(j->Zoning.valid(l,p,t,d,j)))
                 return "Участок изменён или защищён. Разрешение не выдано.";
+            t.planner.owner=d.owner;t.planner.build=true;t.planner.next=0;
             t.event(now,"Владелец вновь разрешил застройку");return t.event;
         }
         Project house=d.projects.stream().filter(j->j.kind==Kind.COTTAGE&&j.state==State.COMPLETE).findFirst().orElse(null);

@@ -80,7 +80,8 @@ final class Annex {
         }
     }
     final Map<Design,Site> plots=new EnumMap<>(Design.class);
-    private CompoundTag rejected;
+    private net.minecraft.nbt.Tag rejected;
+    private CompoundTag source=new CompoundTag();
     boolean locked(){return rejected!=null;}
     boolean manual;
     Site active; // Session-only approval, requiring explicit revalidation after load.
@@ -95,7 +96,7 @@ final class Annex {
         if(plots.isEmpty())return;
         var root=new CompoundTag();
         for(Site s:plots.values()){
-            var n=new CompoundTag();
+            var n=source.m_128469_(s.kind.name()).m_6426_();
             n.m_128405_("x",s.x);n.m_128405_("y",s.y);n.m_128405_("z",s.z);
             n.m_128405_("style",s.style);n.m_128405_("placed",s.placed);
             root.m_128365_(s.kind.name(),n);
@@ -104,9 +105,9 @@ final class Annex {
     }
     void read(CompoundTag tag,Town t){
         if(!tag.m_128441_("annex1"))return;
-        if(!tag.m_128425_("annex1",10))throw new IllegalArgumentException("Annex data");
+        if(!tag.m_128425_("annex1",10)){rejected=tag.m_128423_("annex1").m_6426_();return;}
         var root=tag.m_128469_("annex1");
-        try{decode(root,t);}catch(IllegalArgumentException ex){
+        try{decode(root,t);source=root.m_6426_();}catch(IllegalArgumentException ex){
             plots.clear();rejected=root.m_6426_();
             System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"Annex construction locked",ex);
         }

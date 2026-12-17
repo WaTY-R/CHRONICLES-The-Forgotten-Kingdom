@@ -13,9 +13,14 @@ final class Realm {
     final List<Town> towns=new ArrayList<>();
     final Exchange exchange=new Exchange();
     private CompoundTag damaged;
+    private final CompoundTag extra=new CompoundTag();
+    private static final Set<String> TOWN_KEYS=Set.of(("id name x y z history event professions children deals nextMeal nextTrade "+
+        "partner closed members built px py pz owner period paused last people jobs farmers artisans food materials reserve cycles "+
+        "planner1 annex1 district1 guild1 census1 markets1").split(" "));
     int cursor;
     static final String[] NAMES={"Дозорный Предел","Серебряная Заводь","Пепельный Брод","Воронья Гряда","Долина Свечей","Янтарный Двор","Седая Застава","Лунная Межа"};
     static class Town {
+        final CompoundTag extra=new CompoundTag();
         final CivilizationPlanner planner=new CivilizationPlanner();
         final Annex annex=new Annex();
         final Guild guild=new Guild();
@@ -136,6 +141,7 @@ final class Realm {
                     ||!UUID.fromString(raw.m_128461_("id")).toString().equalsIgnoreCase(raw.m_128461_("id"))))
                 throw new IllegalArgumentException("Damaged settlement coordinates or ID");
             Town t=readTown(raw);
+            for(String key:raw.m_128431_())if(!TOWN_KEYS.contains(key))t.extra.m_128365_(key,raw.m_128423_(key).m_6426_());
             if(t.name.isEmpty()||r.towns.stream().anyMatch(other->other.id.equals(t.id)))throw new IllegalArgumentException("Damaged settlement record "+i);
             r.towns.add(t);
         }
@@ -147,14 +153,17 @@ final class Realm {
             t.event(t.v.last,"Дозорный Предел перенесён из старой летописи");
             r.towns.add(t);
         }
+        for(String key:n.m_128431_())if(!key.equals("schema")&&!key.equals("count")&&!key.equals("journeys")&&
+            !key.matches("town[0-9]+"))r.extra.m_128365_(key,n.m_128423_(key).m_6426_());
         r.exchange.read(n);return r;
     }
     CompoundTag save(CompoundTag root){
         if(damaged!=null)return damaged.m_6426_();
+        for(String key:extra.m_128431_())root.m_128365_(key,extra.m_128423_(key).m_6426_());
         root.m_128405_("schema",2);root.m_128405_("count",towns.size());
         exchange.save(root);int i=0;
         for(Town t:towns){
-            Village v=t.v;CompoundTag n=new CompoundTag();
+            Village v=t.v;CompoundTag n=t.extra.m_6426_();
             t.planner.write(n,t);t.annex.write(n);t.guild.write(n);t.book.write(n);t.district.write(n);t.people.write(n);n.m_128359_("id",t.id.toString());n.m_128359_("name",t.name);
             n.m_128405_("x",t.x);n.m_128405_("y",t.y);n.m_128405_("z",t.z);
             n.m_128405_("children",t.children);n.m_128405_("deals",t.deals);
