@@ -1,0 +1,51 @@
+{
+  "status": "draft",
+  "automatic": false,
+  "profiles": {
+    "Ultra Lite": {
+      "renderDistance": 5,
+      "simulationDistance": 4,
+      "graphics": "fast",
+      "shaders": false,
+      "npcRenderRadius": 16,
+      "dialogueModel": "off",
+      "maxTownUpdatesPerTick": 1
+    },
+    "Lite": {
+      "renderDistance": 7,
+      "simulationDistance": 5,
+      "graphics": "fast",
+      "shaders": false,
+      "npcRenderRadius": 24,
+      "dialogueModel": "1.5B",
+      "maxTownUpdatesPerTick": 1
+    },
+    "Balanced": {
+      "renderDistance": 10,
+      "simulationDistance": 6,
+      "graphics": "fancy",
+      "shaders": false,
+      "npcRenderRadius": 32,
+      "dialogueModel": "1.5B",
+      "maxTownUpdatesPerTick": 2
+    },
+    "High": {
+      "renderDistance": 12,
+      "simulationDistance": 8,
+      "graphics": "fancy",
+      "shaders": true,
+      "npcRenderRadius": 48,
+      "dialogueModel": "1.5B",
+      "maxTownUpdatesPerTick": 3
+    },
+    "Ultra": {
+      "renderDistance": 16,
+      "simulationDistance": 10,
+      "graphics": "fancy",
+      "shaders": true,
+      "npcRenderRadius": 64,
+      "dialogueModel": "1.5B",
+      "maxTownUpdatesPerTick": 4
+    }
+  }
+}

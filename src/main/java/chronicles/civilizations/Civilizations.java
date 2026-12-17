@@ -151,8 +151,10 @@ public final class Civilizations {
         if(t==null)return unknown;
         String heading=(en?"Settlement: ":"Поселение — ")+t.name+". ";
         if("NAME".equals(topic))return heading.strip();
+        int count=t.v.people;
+        String noun=count%100>=11&&count%100<=14?" жителей":switch(count%10){case 1->" житель";case 2,3,4->" жителя";default->" жителей";};
         String census=(en?"Last census: ":"Последняя перепись — ")+t.v.people+
-            (en?". Occupations: ":" жителей. Занятия — ")+t.professions+". ";
+            (en?". Occupations: ":noun+". Занятия — ")+t.professions.replace("{","").replace("}","").replace("="," × ")+". ";
         if("CENSUS".equals(topic))return heading+census.strip();
         if("STORES".equals(topic))return heading+(en?"Food: ":"Пища — ")+t.v.food+
             (en?", materials: ":", материалы — ")+t.v.materials+(en?", treasury: ":", казна — ")+t.v.reserve+".";

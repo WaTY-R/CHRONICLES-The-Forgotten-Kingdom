@@ -60,8 +60,35 @@ public final class KingdomSkin {
         if(state==3)g.m_280509_(x+edge,y+3,x+w-edge,y+h-3,0x44c12f1a);
     }
     static final ResourceLocation MIST=texture("mist"), CREST=texture("crest");
-    public static final boolean FOG=!Boolean.getBoolean("chronicles.noFog"),
+    public static boolean FOG=!Boolean.getBoolean("chronicles.noFog"),
         ASH=!Boolean.getBoolean("chronicles.noParticles"), MOTION=!Boolean.getBoolean("chronicles.noMotion");
+    private static final java.nio.file.Path FX = java.nio.file.Path.of("config","chronicles-effects.properties");
+    static {
+        if(java.nio.file.Files.isRegularFile(FX)){
+            var cfg=new java.util.Properties();
+            try(var in=java.nio.file.Files.newInputStream(FX)){
+                cfg.load(in);
+                FOG &= !"false".equals(cfg.getProperty("fog"));
+                ASH &= !"false".equals(cfg.getProperty("particles"));
+                MOTION &= !"false".equals(cfg.getProperty("motion"));
+            }catch(java.io.IOException|IllegalArgumentException ex){
+                System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"Cannot read effects preferences");
+            }
+        }
+    }
+    public static boolean toggle(int option){
+        boolean fog=option==0?!FOG:FOG, ash=option==1?!ASH:ASH, motion=option==2?!MOTION:MOTION;
+        try{
+            java.nio.file.Files.createDirectories(FX.getParent());
+            var tmp=java.nio.file.Files.createTempFile(FX.getParent(),"effects",".tmp");
+            try{
+                java.nio.file.Files.writeString(tmp,"fog="+fog+"\nparticles="+ash+"\nmotion="+motion+"\n");
+                java.nio.file.Files.move(tmp,FX,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }finally{java.nio.file.Files.deleteIfExists(tmp);}
+            FOG=fog;ASH=ash;MOTION=motion;
+            return true;
+        }catch(java.io.IOException e){return false;}
+    }
     static void weather(GuiGraphics g,int w,int h) {
         double t=MOTION?System.nanoTime()*1e-9:0;
         if(FOG) {
