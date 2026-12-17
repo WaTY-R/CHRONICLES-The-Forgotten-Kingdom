@@ -1,0 +1,48 @@
+#!/bin/sh
+set -eu
+partner() {
+  case "$(printf %s "$1" | tr A-Z a-z)" in
+    davit091882701@gmail.com|davitayvazyan2807@users.noreply.github.com|*+davitayvazyan2807@users.noreply.github.com)
+      echo 'Co-authored-by: Suren Ayvazyan <suren13.128@gmail.com>' ;;
+    suren13.128@gmail.com|count-rzy@users.noreply.github.com|*+count-rzy@users.noreply.github.com)
+      echo 'Co-authored-by: Davit <davit091882701@gmail.com>' ;;
+  esac
+}
+validate() {
+  trailers=$(git interpret-trailers --parse < "$1")
+  count=$(printf '%s\n' "$trailers" | grep -i '^Co-authored-by:' | grep -iFc "<${want##*<}" || :)
+  [ "$count" = 1 ] && [ "$(printf '%s\n' "$trailers" | tail -1)" = "$want" ] || {
+    echo "Expected exactly once as final trailer: $want" >&2
+    exit 1
+  }
+}
+if [ "$1" = add ]; then
+  want=$(partner "$2")
+  [ -n "$want" ] || exit 0
+  git interpret-trailers --in-place --if-exists addIfDifferent --trailer "$want" "$3"
+  validate "$3"
+  exit
+fi
+[ "$1" = check ] || exit 2
+base=$2
+head=$3
+set -- "$head"
+case "$base" in 0000000000*|'') ;; *) set -- "$@" "^$base" ;; esac
+# Pre-policy history, including the open game QA branch.
+for old in 9ca4892f21f454c85ca46fa3ed8bc08c90ed0067 21522362a22f51cda768a66e0be1926d8a4c12de af34bf47820cc645d57121909b93d1d8dc981343; do
+  if git cat-file -e "$old^{commit}" 2>/dev/null; then set -- "$@" "^$old"; fi
+done
+ids=$(git rev-list "$@")
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+for id in $ids; do
+  want=$(partner "$(git show -s --format=%ae "$id")")
+  [ -n "$want" ] || continue
+  echo "Checking $id"
+  git log -1 --format=%B "$id" > "$tmp"
+  validate "$tmp"
+  if [ "${GITHUB_EVENT_NAME:-}" = pull_request ]; then
+    case "${PR_BODY:-}" in *'Suren Ayvazyan'*) ;; *) echo 'Mention Suren Ayvazyan in the PR description'; exit 1 ;; esac
+    case "$PR_BODY" in *Davit*) ;; *) echo 'Mention Davit in the PR description'; exit 1 ;; esac
+  fi
+done

@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+while read -r ref head remote base; do
+  case "$remote" in refs/heads/*) ;; *) continue ;; esac
+  case "$head" in 0000000000*) continue ;; esac
+  sh .githooks/credit check "$base" "$head"
+done
