@@ -176,6 +176,11 @@ final class NpcDialogue {
             return false;
         }
         lastInput.put(player.m_20148_(),now);
+        // Keep scripted answers and memory edits ordered with in-flight generations.
+        if((active!=null&&active.player==player)||queue.stream().anyMatch(work->work.player==player)){
+            inform(player,session,chat,FAILED,"Сначала дождись ответа или отмени текущий запрос.");
+            return false;
+        }
         String fact=directAnswer(player,speaker,message);
         if(fact!=null){
             save(player,session.npc,message,fact);
@@ -203,8 +208,7 @@ final class NpcDialogue {
             inform(player,session,chat,DONE,reply);
             return true;
         }
-        if ((active != null && active.player == player) || queue.stream().anyMatch(work -> work.player == player)
-            || queue.size() >= 4) {
+        if (queue.size() >= 4) {
             inform(player, session, chat, FAILED, "Очередь занята. Дождись завершения запроса.");
             return false;
         }

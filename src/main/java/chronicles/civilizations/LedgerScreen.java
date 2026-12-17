@@ -105,7 +105,9 @@ final class LedgerScreen extends Screen{
             g.m_280648_(f_96547_,row.text(),x+19,ry,row.color());
         }
         if(lines.size()>rows){
-            int length=rows*12;int size=Math.max(6,length*rows/lines.size());
+            int length=rows*12;
+            g.m_280509_(x+w-14,y+start,x+w-10,y+start+length,0x99312a2a);
+            int size=Math.max(6,length*rows/lines.size());
             int thumb=y+start+(length-size)*offset/(lines.size()-rows);
             g.m_280509_(x+w-13,thumb,x+w-11,thumb+size,0xffd1996a);
         }

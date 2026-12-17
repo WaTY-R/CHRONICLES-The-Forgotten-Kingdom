@@ -161,7 +161,9 @@ public final class TravelScreen extends Screen{
             var row=lines.get(offset+i);g.m_280648_(f_96547_,row.text(),x+18,y+start+i*12,row.color());
         }
         if(lines.size()>rows){
-            int length=rows*12;int size=Math.max(6,length*rows/lines.size());
+            int length=rows*12;
+            g.m_280509_(x+w-14,y+this.start,x+w-10,y+this.start+length,0x99312a2a);
+            int size=Math.max(6,length*rows/lines.size());
             int start=y+this.start+(length-size)*offset/(lines.size()-rows);
             g.m_280509_(x+w-13,start,x+w-11,start+size,0xffd1996a);
         }

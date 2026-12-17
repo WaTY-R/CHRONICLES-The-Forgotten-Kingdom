@@ -249,6 +249,8 @@ abstract class BeltSkin {
         if((p.m_6144_()||Boolean.getBoolean("chronicles.extendedHUD"))&&Minecraft.m_91087_().f_91080_==null){
             var f=Minecraft.m_91087_().f_91062_;
             String stats="Здоровье "+(int)Math.ceil(p.m_21223_())+"/"+(int)p.m_21233_()+"   Броня "+p.m_21230_()+"   Еда "+p.m_36324_().m_38702_();
+            if(f.m_92895_(stats)>g.m_280182_()-12)
+                stats="HP "+(int)Math.ceil(p.m_21223_())+"/"+(int)p.m_21233_()+"  Броня "+p.m_21230_()+"  Еда "+p.m_36324_().m_38702_();
             int half=f.m_92895_(stats)/2+5;
             g.m_280509_(x+91-half,5,x+91+half,19,0xc5110b11);
             g.m_280137_(f,stats,x+91,8,0xffeed6b4);
