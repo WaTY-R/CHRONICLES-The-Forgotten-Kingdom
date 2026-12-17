@@ -34,6 +34,19 @@ public final class Frontier {
     }
     return text.toString();
  }
+ public static String training(net.minecraft.world.entity.LivingEntity npc,String role,boolean english){
+    if(role==null||!(npc instanceof net.minecraft.world.entity.npc.Villager villager)||villager.m_6162_())return "";
+    int i=Guild.sector(role);
+    if(i<0)return "";
+    int xp=Guild.practice(((IForgeEntity)(Object)npc).getPersistentData(),i);
+    if(xp==0)return "";
+    String title=switch(Guild.tier(xp)){
+        case 2->english?"master":"мастер";
+        case 1->english?"journeyman":"подмастерье";
+        default->english?"apprentice":"ученик";
+    };
+    return " · "+title+" ("+xp+"/60)";
+ }
  static String house(ServerLevel l,Town t){return Province.at(l.m_7328_(),t.x,t.z).faction();}
  static net.minecraft.nbt.CompoundTag supplies(ServerPlayer p,Town t){
     var root=((IForgeEntity)(Object)p).getPersistentData();

@@ -15,7 +15,7 @@ import java.util.*;
 final class LedgerScreen extends Screen{
     static final ResourceLocation STONE=new ResourceLocation("chronicles_ui","textures/gui/obsidian.png");
     final Ledger.Page page;
-    final String[] labels={"Поселение","Здания","Торговля","История"};
+    final String[] labels={"Поселение","Здания","Торговля","История","Ремёсла"};
     record Line(FormattedCharSequence text,int color){}
     final List<Line> lines=new ArrayList<>();
     int x,y,w,h,tab,offset,rows;
@@ -56,6 +56,14 @@ final class LedgerScreen extends Screen{
     void select(int i){
         tab=i;offset=0;lines.clear();
         String content=switch(tab){case 1->page.sites();case 2->page.trade();case 3->page.history();default->page.overview();};
+        int guild=page.overview().lastIndexOf("\n§Ремесленные смены");
+        if(tab==0&&guild>=0)content=page.overview().substring(0,guild);
+        if(tab==4)content=guild<0?"Нет сведений о складе.":page.overview().substring(guild+1)+
+            "\n§Заказ общины\nТюк и чертёж дают единицу казны."+
+            "\nКамень → инструменты (кузница). Полотно или инструменты → тюки."+
+            "\nУлов или зерно → снадобья → чертежи."+
+            "\n§Условия\nНужны склад, взрослый работник и запас ресурсов. Одна попытка смены за 6000 тиков или реже."+
+            "\nПодмастерье · 10 смен. Мастер · 30 смен. Навык сохраняется за жителем.";
         var matcher=java.util.regex.Pattern.compile("Пища +([0-9]{1,9}) +Материалы +([0-9]{1,9}) +Казна +([0-9]{1,9})").matcher(content);
         stocks=tab==0&&matcher.find();
         if(stocks){
@@ -76,12 +84,33 @@ final class LedgerScreen extends Screen{
     @Override protected void m_7856_(){
         w=Math.min(452,f_96543_-16);h=Math.min(312,f_96544_-16);
         x=(f_96543_-w)/2;y=(f_96544_-h)/2;rows=Math.max(1,(h-90)/12);
-        for(int i=0;i<4;i++){
-            int index=i;button(x+12+i*((w-24)/4),y+31,(w-24)/4-2,labels[i],b->select(index));
+        for(int i=0;i<labels.length;i++){
+            int index=i;button(x+12+i*((w-24)/labels.length),y+31,(w-24)/labels.length-2,f_96547_.m_92834_(labels[i],(w-24)/labels.length-10),b->select(index));
         }
         button(x+w-32,y+8,20,"×",b->m_7379_());select(tab);
     }
     @Override public boolean m_7043_(){return false;}
+    @Override public boolean m_6375_(double mx,double my,int button){
+        int top=y+(stocks?87:61),length=rows*12;
+        if(button==0&&lines.size()>rows&&mx>=x+w-18&&mx<x+w-6&&my>=top&&my<top+length){
+            int end=lines.size()-rows;
+            int thumb=Math.max(6,length*rows/lines.size());
+            offset=Math.max(0,Math.min(end,(int)Math.round((my-top-thumb/2.0)*end/Math.max(1,length-thumb))));
+            return true;
+        }
+        return super.m_6375_(mx,my,button);
+    }
+    @Override public boolean m_7933_(int key,int scan,int mods){
+        int end=Math.max(0,lines.size()-rows);
+        switch(key){
+            case 266->offset=Math.max(0,offset-rows);
+            case 267->offset=Math.min(end,offset+rows);
+            case 268->offset=0;
+            case 269->offset=end;
+            default->{return super.m_7933_(key,scan,mods);}
+        }
+        return true;
+    }
     @Override public boolean m_6050_(double mx,double my,double steps){
         offset=Math.max(0,Math.min(lines.size()-rows,offset-(int)Math.signum(steps)*3));return true;
     }
@@ -93,8 +122,8 @@ final class LedgerScreen extends Screen{
         int start=stocks?87:61;
         g.m_280488_(f_96547_,f_96547_.m_92834_("ЛЕТОПИСЬ   /   "+page.title(),w-80),x+38,y+13,0xffefd2a0);
         super.m_88315_(g,mx,my,partial);
-        int bx=x+12+tab*((w-24)/4);
-        g.m_280509_(bx+3,y+49,bx+(w-24)/4-5,y+51,0xffcb4345);
+        int bx=x+12+tab*((w-24)/labels.length);
+        g.m_280509_(bx+3,y+49,bx+(w-24)/labels.length-5,y+51,0xffcb4345);
         for(int i=0;i<rows&&offset+i<lines.size();i++){
             var row=lines.get(offset+i);
             int ry=y+start+i*12;

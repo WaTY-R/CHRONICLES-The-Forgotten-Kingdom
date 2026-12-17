@@ -62,12 +62,12 @@ public final class EffectsScreen extends Screen {
         g.m_280488_(font,font.m_92834_("Цена узлов · 1 / 2 / 3 очка",209),left+8,21,0xffe5dcd4);
     }
     private Component label(int n){
-        if(n==6)return Component.m_237113_("Обучение в журнале · "+(KingdomSkin.guide?"Вкл":"Выкл"));
+        if(n==6)return Component.m_237113_((KingdomSkin.guide?"[✓] ":"[ ] ")+"Обучение в журнале");
         if(n==5)return Component.m_237113_("Размер субтитров · "+KingdomSkin.captionScale+"%");
-        if(n==4)return Component.m_237113_("Рамка субтитров · "+(KingdomSkin.captionFrame?"Вкл":"Выкл"));
+        if(n==4)return Component.m_237113_((KingdomSkin.captionFrame?"[✓] ":"[ ] ")+"Рамка субтитров");
         if(n==3)return Component.m_237113_("Фон субтитров · "+KingdomSkin.captionPercent+"%");
         boolean enabled=switch(n){case 0->KingdomSkin.FOG;case 1->KingdomSkin.ASH;default->KingdomSkin.MOTION;};
-        return Component.m_237113_(LABELS[n]+(enabled?" · Вкл":" · Выкл"));
+        return Component.m_237113_((enabled?"[✓] ":"[ ] ")+LABELS[n]);
     }
     @Override protected void m_7856_(){
         for(int i=0;i<7;i++){

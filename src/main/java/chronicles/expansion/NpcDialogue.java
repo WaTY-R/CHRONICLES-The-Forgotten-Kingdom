@@ -113,7 +113,7 @@ final class NpcDialogue {
             data.addProperty("relationship", (hearts >= 50 ? "дружелюбное" : hearts <= -20 ? "настороженное" : "нейтральное")
                 + " · " + hearts);
         }
-        TravelBook.note(TravelBook.data(player),"friends",npc.m_20148_().toString(),displayName(npc)+" · "+profession(npc)
+        TravelBook.note(TravelBook.data(player),"friends",npc.m_20148_().toString(),displayName(npc)+" · "+jobTitle(profession(npc),false)+training(npc,profession(npc),false)
             +(data.has("relationship")?" · "+data.get("relationship").getAsString():""));
         data.addProperty("settlement", chronicles.civilizations.Civilizations.localSettlement(npc));
         data.addProperty("limit", model.limit());
@@ -242,7 +242,7 @@ final class NpcDialogue {
         String name=npc.m_7770_()==null?"":limit(npc.m_7770_().getString(),64).strip();
         String intro=name.isBlank()?"":(en?"My name is ":"Меня зовут ")+name+". ";
         if(id.equals("chronicles:piglin"))return intro+(en?"I'm a piglin. I value gold.":"Я пиглин. Золото у нас в почёте.");
-        return intro+(en?"I'm a ":"Я ")+jobTitle(id,en)+".";
+        return intro+(en?"I'm a ":"Я ")+jobTitle(id,en)+training(npc,id,en)+".";
     }
 
     boolean cancel(ServerPlayer player, boolean chat) {
@@ -412,7 +412,12 @@ final class NpcDialogue {
             .replace("minecraft:none", jobTitle("minecraft:none", en));
     }
 
+    private static String training(LivingEntity npc,String job,boolean english){
+        return net.minecraftforge.fml.ModList.get().isLoaded("chronicles_civilizations")
+            ?chronicles.civilizations.Frontier.training(npc,job,english):"";
+    }
     private static String jobTitle(String job, boolean english) {
+        if(job==null)return english?"villager":"местный житель";
         String[] pair = switch (job) {
             case "chronicles:piglin" -> new String[]{"пиглин","piglin"};
             case "chronicles:trader" -> new String[]{"странствующий торговец","wandering trader"};

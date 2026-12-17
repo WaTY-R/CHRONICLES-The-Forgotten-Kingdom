@@ -156,6 +156,27 @@ public final class TravelScreen extends Screen{
         button(x+w-32,y+8,20,"×",b->m_7379_());
     }
     @Override public boolean m_7043_(){return false;}
+    @Override public boolean m_6375_(double mx,double my,int button){
+        int top=y+start,length=rows*12;
+        if(button==0&&lines.size()>rows&&mx>=x+w-18&&mx<x+w-6&&my>=top&&my<top+length){
+            int end=lines.size()-rows;
+            int thumb=Math.max(6,length*rows/lines.size());
+            offset=Math.max(0,Math.min(end,(int)Math.round((my-top-thumb/2.0)*end/Math.max(1,length-thumb))));
+            return true;
+        }
+        return super.m_6375_(mx,my,button);
+    }
+    @Override public boolean m_7933_(int key,int scan,int mods){
+        int end=Math.max(0,lines.size()-rows);
+        switch(key){
+            case 266->offset=Math.max(0,offset-rows);
+            case 267->offset=Math.min(end,offset+rows);
+            case 268->offset=0;
+            case 269->offset=end;
+            default->{return super.m_7933_(key,scan,mods);}
+        }
+        return true;
+    }
     @Override public boolean m_6050_(double mx,double my,double steps){
         offset=Math.max(0,Math.min(lines.size()-rows,offset-(int)Math.signum(steps)*3));return true;
     }
