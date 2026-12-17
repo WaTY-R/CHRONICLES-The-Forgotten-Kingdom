@@ -61,3 +61,6 @@ with tempfile.TemporaryDirectory() as tmp:
         except ValueError:pass
         else:raise AssertionError('Ambiguous or incompatible JVM options')
     print('PASS 5 presets, grouped settings, worker limits, AI off, no-op, rollback, invalid JVM settings')
+
+import subprocess,sys
+subprocess.run([sys.executable,str(Path(__file__).with_name("test_doctor.py"))],check=True)
