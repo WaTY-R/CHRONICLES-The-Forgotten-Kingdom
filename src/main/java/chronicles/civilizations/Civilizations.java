@@ -156,6 +156,19 @@ public final class Civilizations {
             root.then(Commands.m_82127_(verb).requires(s->verb.equals("supply")||verb.equals("status")||verb.equals("projects")||verb.equals("journal")||s.m_6761_(2))
                 .executes(c->action(c.getSource().m_81375_(),verb,0)));
         }
+        for(var design:Annex.Design.values()){
+            root.then(Commands.m_82127_(design.name().toLowerCase(Locale.ROOT)).requires(s->s.m_6761_(2))
+                .then(Commands.m_82129_("dx",IntegerArgumentType.integer(-30,30))
+                .then(Commands.m_82129_("dz",IntegerArgumentType.integer(-30,30)).executes(ctx->{
+                    var player=ctx.getSource().m_81375_();var level=player.m_284548_();
+                    if(level!=player.m_20194_().m_129783_())return tell(player,"Только в обычном мире.");
+                    var registry=data(level);var town=at(registry.realm,player.m_20183_());
+                    if(town==null)return tell(player,"Вне поселения.");
+                    var plot=player.m_20183_().m_7918_(IntegerArgumentType.getInteger(ctx,"dx"),0,IntegerArgumentType.getInteger(ctx,"dz"));
+                    String result=Zoning.authorizeAnnex(level,town,player,design,plot);
+                    registry.m_77762_();return tell(player,result);
+                }))));
+        }
         for(String permit:new String[]{"permit","zone"})root.then(Commands.m_82127_(permit).requires(s->s.m_6761_(2))
             .then(Commands.m_82129_("dx",IntegerArgumentType.integer(-30,30))
             .then(Commands.m_82129_("dz",IntegerArgumentType.integer(-30,30)).executes(c->{
@@ -210,7 +223,7 @@ public final class Civilizations {
         }
         if(verb.equals("cancelzone")){
             if(!Zoning.owner(p,l)||!p.m_20148_().equals(t.district.owner))return tell(p,"Управлять участком может его владелец.");
-            t.district.cancel();t.event(l.m_46467_(),"Застройка прекращена владельцем");c.m_77762_();
+            t.annex.active=null;t.district.cancel();t.event(l.m_46467_(),"Застройка прекращена владельцем");c.m_77762_();
         }
         if(verb.equals("revoke")&&!t.owner.isEmpty()){Worksite.suspend(t,l.m_46467_(),"Разрешение отозвано");c.m_77762_();}
         if(interval>0||verb.equals("pause")||verb.equals("resume")){

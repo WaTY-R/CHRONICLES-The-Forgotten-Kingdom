@@ -47,11 +47,13 @@ final class Guild {
         int food=input<0?1:0;
         int materials=i==5?1:0;
         if(v.food<3*v.people+6+food||v.materials<2*v.people+materials)return false;
-        int amount=1+(rank>0&&(shifts+1)%(rank==1?5:3)==0?1:0);
-        if(stock[i]+amount>LIMIT)return false;
+        if(stock[i]>=LIMIT)return false;
+        int progress=rank==0?0:Village.bound(craft.m_128451_("bonus"+i),4)+1;
+        int amount=progress>=(rank==1?5:3)&&stock[i]+2<=LIMIT?2:1;
         if(input>=0)stock[input]--;
         v.food-=food;v.materials-=materials;stock[i]+=amount;
         int learned=Math.min(60,xp+1);
+        craft.m_128405_("bonus"+i,amount==2?0:Math.min(4,progress));
         craft.m_128405_("xp"+i,learned);craft.m_128356_("next",now+6000);npc.m_128365_(key,craft);
         shifts=Math.min(1000000,shifts+1);
         last=GOODS[i]+" +"+amount+" · "+new String[]{"ученик","подмастерье","мастер"}[tier(learned)]+" · "+learned+"/60";
