@@ -23,6 +23,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 tools/verify.py
+      - run: python3 tools/test_profiles.py
+      - run: python3 tools/fetch_mod.py
       - run: ./gradlew clean build --console=plain
       - uses: actions/upload-artifact@v4
         with:

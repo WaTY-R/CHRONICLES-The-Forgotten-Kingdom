@@ -17,6 +17,12 @@ public final class EffectsScreen extends Screen {
     private final Screen previous;
     private static final String[] LABELS={"Туман меню","Частицы","Движение фона"};
     EffectsScreen(Screen parent){super(Component.m_237113_("Эффекты Chronicles"));previous=parent;}
+    @SubscribeEvent public static void distantNpc(net.minecraftforge.client.event.RenderLivingEvent.Pre<?,?> event){
+        int radius=chronicles.civilizations.SimulationBudget.radius();
+        if(radius==0 || !(event.getEntity() instanceof net.minecraft.world.entity.npc.Villager v))return;
+        var mc=Minecraft.m_91087_();
+        if(mc.f_91080_==null && mc.f_91074_!=null && mc.f_91074_.m_20280_(v)>radius*radius)event.setCanceled(true);
+    }
     @SubscribeEvent public static void menu(ScreenEvent.Init.Post event){
         if(event.getScreen() instanceof OptionsScreen options && net.minecraftforge.fml.ModList.get().isLoaded("chronicles_kingdom")){
             event.addListener(Button.m_253074_(Component.m_237113_("Эффекты"),b->

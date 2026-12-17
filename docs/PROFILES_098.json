@@ -4,7 +4,7 @@
   "profiles": {
     "Ultra Lite": {
       "renderDistance": 5,
-      "simulationDistance": 4,
+      "simulationDistance": 5,
       "graphics": "fast",
       "shaders": false,
       "npcRenderRadius": 16,

@@ -34,6 +34,7 @@ final class NpcDialogue {
     private static final int MAX_NPCS = 24;
     private static final String[] TRAITS = {"сдержанный", "любознательный", "деловитый", "осмотрительный", "доброжелательный"};
     private final LocalDialogueModel model = new LocalDialogueModel();
+    private final Map<UUID,Long> lastInput=new HashMap<>();
     private final Map<UUID, Session> sessions = new HashMap<>();
     private final ArrayDeque<Work> queue = new ArrayDeque<>();
     private final java.util.concurrent.ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
@@ -56,6 +57,7 @@ final class NpcDialogue {
         if (active != null) active.request.cancel();
         queue.clear();
         sessions.clear();
+        lastInput.clear();
         model.stop();
     }
 
@@ -167,6 +169,13 @@ final class NpcDialogue {
             inform(player, session, chat, FAILED, "Собеседник отошёл или недоступен.");
             return false;
         }
+        long now=System.nanoTime();
+        Long last=lastInput.get(player.m_20148_());
+        if(last!=null && now-last<200_000_000L){
+            inform(player,session,chat,FAILED,"Подожди немного перед следующим сообщением.");
+            return false;
+        }
+        lastInput.put(player.m_20148_(),now);
         String fact=directAnswer(player,speaker,message);
         if(fact!=null){
             save(player,session.npc,message,fact);
@@ -188,6 +197,12 @@ final class NpcDialogue {
             inform(player,session,chat,DONE,reply);
             return true;
         }
+        if(model.scripted()){
+            String reply=story(player,session,message);
+            save(player,session.npc,message,reply);
+            inform(player,session,chat,DONE,reply);
+            return true;
+        }
         if ((active != null && active.player == player) || queue.stream().anyMatch(work -> work.player == player)
             || queue.size() >= 4) {
             inform(player, session, chat, FAILED, "Очередь занята. Дождись завершения запроса.");
@@ -200,6 +215,13 @@ final class NpcDialogue {
     }
 
     // Use only the current pair's explicit note. Never infer a personal fact from town statistics.
+    private static String story(ServerPlayer player, Session session,String message){
+        boolean en=replyInEnglish(message);
+        String next=en?"Check your personal journal.":"Загляни в личный журнал.";
+        if(player.m_284548_()==player.m_20194_().m_129783_())
+            next=KingdomStory.next(KingdomStory.book(player));
+        return Stories.speak(message,en,session.level.m_46461_(),session.level.m_46471_(),next);
+    }
     private static String directAnswer(ServerPlayer player,LivingEntity npc,String text){
         String q=text.toLowerCase(java.util.Locale.ROOT).replaceAll("[?!.,…\\s]+"," ").strip();
         if(q.startsWith("запомни ")||q.startsWith("remember "))return null;
@@ -236,6 +258,7 @@ final class NpcDialogue {
 
     void close(ServerPlayer player) {
         sessions.remove(player.m_20148_());
+        lastInput.remove(player.m_20148_());
         cancel(player, false);
     }
 
@@ -301,11 +324,8 @@ final class NpcDialogue {
                 work.deadline < System.nanoTime() ? "Время ожидания истекло." : "Генерация отменена.");
         } else if (text == null) {
             boolean en=replyInEnglish(work.text);
-            String local=work.session.level.m_46471_() ?
-                (en?"The rain has washed away the tracks. Let's wait under cover.":"Дождь смыл следы на тропе. Переждём под крышей.") :
-                work.session.level.m_46461_() ?
-                (en?"The road calls. Let us speak when the bells fall silent.":"Меня зовёт дорога. Поговорим, когда смолкнут колокола.") :
-                (en?"Keep your lantern close. These paths are strange after dusk.":"Не гаси фонарь. С сумерками здесь меняются даже знакомые тропы.");
+            String local=story(work.player,work.session,work.text);
+            save(work.player,work.session.npc,work.text,local);
             inform(work.player,work.session,work.useChat,DONE,local+(en?" [Offline]":" [Без ИИ]"));
         } else {
             text = limit(cleanReply(text),3000);
