@@ -473,6 +473,7 @@ final class NpcDialogue {
             var assignment=KingdomStory.tasks(work.player);
             facts.addProperty("journal",assignment.substring(0,Math.min(440,assignment.length())));
         }
+        String role=instructions;
         instructions+=english?" Describe legends explicitly as folklore. Only the settlement record is evidence of population and events. ":" Не выдумывай свой возраст и профессию. Называй выдуманные истории легендами. Численность, события и союзы бери строго из летописи. ";
         if (npc instanceof VillagerEntityMCA mca)
             facts.addProperty("hearts", mca.getVillagerBrain().getMemoriesForPlayer(work.player).getHearts());
@@ -482,6 +483,16 @@ final class NpcDialogue {
         instructions += english
             ? " Do not claim to stock specific goods or know prices. Refer shoppers to the trade window. "
             : " Не перечисляй товары и цены, их видно в окне торговли. Не повторяй ошибки из прошлых ответов. ";
+        if(FactTopic.legend(work.text)){
+            // Keep the role and safety constraints but omit unrelated recent trades and census data.
+            String fiction = english
+                ? " Tell a short fictional folktale on the requested topic. Begin with 'Legend tells'. Do not describe the actual settlement or invent rewards."
+                : " Сочини короткое предание на заданную тему. Начни словами «По легенде». Это вымысел. Не пересказывай дела поселения, не давай заданий.";
+            messages.add(message("system",role+fiction));
+            messages.add(message("user",work.text));
+            body.add("messages",messages);
+            return body;
+        }
         messages.add(message("system", instructions + facts));
         var data=persisted(work.player).m_128469_("PlayerPersisted").m_128469_("ChroniclesDialogue");
         String note=DialogueMemory.read(data,work.session.npc.toString()).context();
