@@ -7,6 +7,11 @@ package chronicles.expansion;
 final class SkillBonus {
     private SkillBonus() {}
 
+    static int magic(int spent,boolean specialty,boolean path){
+        if(spent<0||spent>=64)return 0;
+        return Math.min(64-spent,(specialty?8:5)+(path?1:0));
+    }
+
     // A corrupt counter must not mint XP. Rebase at the next valid observation.
     static int eligible(int current, int baseline, int remainder) {
         if (baseline < 0 || current <= baseline) return 0;

@@ -171,14 +171,18 @@ final class KingdomStory {
         }
     }
  }
+ static boolean delivered(CompoundTag job,String key,int total){
+    // The counters are per player and town, also before the first journal poll.
+    return total>(job.m_128441_(key)?Math.max(0,job.m_128451_(key)):0);
+ }
  static void contract(ServerPlayer p,CompoundTag d,Frontier.View t){
     var places=section(d,"towns");
     if(!places.m_128441_(t.id()))places.m_128359_(t.id(),t.name()+" · "+t.house());
     var jobs=section(d,"work");var job=section(jobs,t.id());
     if(!job.m_128441_("build"))job.m_128405_("build",t.buildings());
     if(t.buildings()>job.m_128451_("build"))side(p,d,2);
-    if(job.m_128441_("food")&&t.gifts()>job.m_128451_("food"))side(p,d,0);
-    if(job.m_128441_("ore")&&t.iron()>job.m_128451_("ore"))side(p,d,1);
+    if(delivered(job,"food",t.gifts()))side(p,d,0);
+    if(delivered(job,"ore",t.iron()))side(p,d,1);
     if(t.warehouse()&&t.food()<t.people()*3&&!job.m_128441_("food"))job.m_128405_("food",t.gifts());
     if(t.warehouse()&&t.materials()<10&&!job.m_128441_("ore"))job.m_128405_("ore",t.iron());
     if(t.gifts()+t.iron()>0)d.m_128379_("helped",true);
@@ -237,7 +241,7 @@ final class KingdomStory {
         }
     }
     int ch=d.m_128451_("chapter");
-    if(ch<6&&met(ch,section(d,"cells").m_128431_().size(),section(d,"towns").m_128431_().size(),
+    if(ch>=0&&ch<6&&met(ch,section(d,"cells").m_128431_().size(),section(d,"towns").m_128431_().size(),
         (d.m_128451_("side")&16)!=0,d.m_128471_("boss")||peace(d),aid(d)))token(p,d,ch);
     if(d.m_128451_("chapter")==6&&aid(d)&&!d.m_128471_("invitation")&&town!=null){
         say(p,"Совет созван. Открой Ж → Кампания и утверди устав королевства.");

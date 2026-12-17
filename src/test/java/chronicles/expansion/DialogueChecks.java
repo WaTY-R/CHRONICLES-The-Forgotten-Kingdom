@@ -25,6 +25,9 @@ public final class DialogueChecks {
         assert Stories.speak("Расскажи легенду",false,true,false,"x").contains("небо");
         assert Stories.speak("Что делать?",false,true,false,"next").contains("next");
         assert Stories.speak("Как взять кирку?",false,false,true,"").contains("F4");
+        assert FactTopic.classify("Какие новости?")==FactTopic.RECORD;
+        assert Stories.speak("Как помочь?",false,true,false,"").contains("settlement supply");
+        assert Stories.speak("Где печати?",false,true,false,"goal").contains("goal");
         var config=Files.createTempFile("chronicles-test",".properties");
         var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         var workers=Executors.newCachedThreadPool();
@@ -81,7 +84,10 @@ public final class DialogueChecks {
             var request=new LocalDialogueModel.Request();
             var result=workers.submit(()->model.stream(request,payload,x->{}));
             assert entered.await(3,TimeUnit.SECONDS);
+            mode.set(0);
+            var other=workers.submit(()->model.stream(new LocalDialogueModel.Request(),new JsonObject(),x->{}));
             request.cancel();
+            assert other.get(3,TimeUnit.SECONDS).equals("Привет");
             try{result.get(3,TimeUnit.SECONDS);throw new AssertionError("cancel ignored");}
             catch(ExecutionException e){assert e.getCause() instanceof IOException || e.getCause() instanceof CancellationException;}
             mode.set(0);

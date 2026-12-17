@@ -596,12 +596,23 @@ final class NpcDialogue {
         else{
             previous.add(message("user",question));
             previous.add(message("assistant",answer));
-            while(previous.size()>HISTORY_TURNS*2 || previous.toString().length()>18000)memory.compress(previous);
+            while(previous.size()>HISTORY_TURNS*2)memory.compress(previous);
+        }
+        String encoded=previous.toString();
+        while(encoded.length()>18000){
+            memory.compress(previous);
+            encoded=previous.toString();
         }
         memory.write(data,key);
         String[] order = data.m_128461_("_order").split(",");
         var keys = new ArrayDeque<String>();
-        for (String old : order) if (!old.isBlank() && !old.equals(key)) keys.addLast(old);
+        for (String old : order) {
+            if(old.equals(key)||old.length()!=36)continue;
+            try{if(!UUID.fromString(old).toString().equals(old))continue;}
+            catch(IllegalArgumentException bad){continue;}
+            keys.remove(old);
+            keys.addLast(old);
+        }
         keys.addLast(key);
         while (keys.size() > MAX_NPCS) {
             String removed = keys.removeFirst();
@@ -610,7 +621,7 @@ final class NpcDialogue {
             data.m_128473_("journal_" + removed);
         }
         data.m_128359_("_order", String.join(",", keys));
-        data.m_128359_(key, previous.toString());
+        data.m_128359_(key, encoded);
         profile.m_128365_("ChroniclesDialogue", data);
         persistent.m_128365_("PlayerPersisted", profile);
     }
