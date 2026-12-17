@@ -1,0 +1,12 @@
+{
+  "name": "Состояния персонажа",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 22,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Активные эффекты видны в инвентаре. Авторские системы усталости, страха и кровотечения в текущей версии отсутствуют."
+    }
+  ]
+}

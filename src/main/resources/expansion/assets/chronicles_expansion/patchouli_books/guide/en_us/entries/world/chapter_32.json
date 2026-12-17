@@ -1,0 +1,20 @@
+{
+  "name": "Боссы и фантастические существа",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 32,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "В Ice and Fire есть горгона и её храм. Встречи с существами других модов зависят от биома и структуры."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "chronicles_expansion:textures/guide/moon.png"
+      ],
+      "text": "Иллюстрация из оформления Chronicles.",
+      "border": true
+    }
+  ]
+}

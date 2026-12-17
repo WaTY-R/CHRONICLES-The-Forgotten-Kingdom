@@ -1,0 +1,12 @@
+{
+  "name": "Редкость предметов",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 19,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Apotheosis добавляет аффиксы и редкость экипировки. Сравнивай характеристики в подсказках. Семь фирменных градаций Chronicles ещё не выпущены."
+    }
+  ]
+}

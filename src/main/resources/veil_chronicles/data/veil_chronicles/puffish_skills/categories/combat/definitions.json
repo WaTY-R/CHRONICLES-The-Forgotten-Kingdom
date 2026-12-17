@@ -1,0 +1,112 @@
+{
+  "apprentice": {
+    "title": {
+      "translate": "veil_chronicles.combat.apprentice",
+      "fallback": "Начальная стойка"
+    },
+    "description": {
+      "translate": "veil_chronicles.combat.apprentice.desc",
+      "fallback": "Сопротивление отбрасыванию +0,05. Побеждай зомби, скелетов и пауков."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:stone_sword"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/combat_available.png",
+        "locked": "veil_chronicles:textures/frames/combat_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/combat_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/combat_affordable.png"
+      }
+    },
+    "cost": 1,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/combat_apprentice"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.knockback_resistance",
+          "value": 0.05,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "journeyman": {
+    "title": {
+      "translate": "veil_chronicles.combat.journeyman",
+      "fallback": "Железные клинки"
+    },
+    "description": {
+      "translate": "veil_chronicles.combat.journeyman.desc",
+      "fallback": "Позволяет сражаться железным мечом."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_sword"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/combat_available.png",
+        "locked": "veil_chronicles:textures/frames/combat_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/combat_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/combat_affordable.png"
+      }
+    },
+    "cost": 2,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/combat_journeyman"
+        }
+      }
+    ]
+  },
+  "master": {
+    "title": {
+      "translate": "veil_chronicles.combat.master",
+      "fallback": "Алмазные клинки"
+    },
+    "description": {
+      "translate": "veil_chronicles.combat.master.desc",
+      "fallback": "Позволяет сражаться алмазным мечом."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:diamond_sword"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/combat_available.png",
+        "locked": "veil_chronicles:textures/frames/combat_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/combat_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/combat_affordable.png"
+      }
+    },
+    "cost": 3,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/combat_master"
+        }
+      }
+    ]
+  }
+}

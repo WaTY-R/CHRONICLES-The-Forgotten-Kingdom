@@ -1,0 +1,12 @@
+{
+  "name": "Шахтёрство",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 9,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Каменная, железная и алмазная кирки открываются последовательно. Опыт за обычный камень начисляется отдельно от очков других веток."
+    }
+  ]
+}

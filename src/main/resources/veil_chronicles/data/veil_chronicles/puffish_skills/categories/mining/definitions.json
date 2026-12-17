@@ -1,0 +1,104 @@
+{
+  "apprentice": {
+    "title": {
+      "translate": "veil_chronicles.mining.apprentice",
+      "fallback": "Каменные инструменты"
+    },
+    "description": {
+      "translate": "veil_chronicles.mining.apprentice.desc",
+      "fallback": "Позволяет добывать каменной киркой. Добудь камень деревянной киркой."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:stone_pickaxe"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/mining_available.png",
+        "locked": "veil_chronicles:textures/frames/mining_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/mining_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/mining_affordable.png"
+      }
+    },
+    "cost": 1,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/mining_apprentice"
+        }
+      }
+    ]
+  },
+  "journeyman": {
+    "title": {
+      "translate": "veil_chronicles.mining.journeyman",
+      "fallback": "Железные инструменты"
+    },
+    "description": {
+      "translate": "veil_chronicles.mining.journeyman.desc",
+      "fallback": "Позволяет добывать железной киркой."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_pickaxe"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/mining_available.png",
+        "locked": "veil_chronicles:textures/frames/mining_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/mining_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/mining_affordable.png"
+      }
+    },
+    "cost": 2,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/mining_journeyman"
+        }
+      }
+    ]
+  },
+  "master": {
+    "title": {
+      "translate": "veil_chronicles.mining.master",
+      "fallback": "Глубинная добыча"
+    },
+    "description": {
+      "translate": "veil_chronicles.mining.master.desc",
+      "fallback": "Позволяет добывать алмазной киркой."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:diamond_pickaxe"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/mining_available.png",
+        "locked": "veil_chronicles:textures/frames/mining_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/mining_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/mining_affordable.png"
+      }
+    },
+    "cost": 3,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/mining_master"
+        }
+      }
+    ]
+  }
+}

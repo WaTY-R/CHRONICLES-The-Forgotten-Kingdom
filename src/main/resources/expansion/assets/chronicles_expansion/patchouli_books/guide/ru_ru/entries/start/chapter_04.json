@@ -1,0 +1,12 @@
+{
+  "name": "Создание персонажа",
+  "icon": "minecraft:campfire",
+  "category": "chronicles_expansion:start",
+  "sortnum": 4,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "При первом входе MCA предлагает настроить персонажа, а Origins — выбрать происхождение. Доступные параметры и места старта зависят от мира."
+    }
+  ]
+}

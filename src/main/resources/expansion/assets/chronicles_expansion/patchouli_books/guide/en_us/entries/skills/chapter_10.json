@@ -1,0 +1,12 @@
+{
+  "name": "Боевая система Epic Fight",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 10,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Переключи боевой режим и проверь подсказки конкретного оружия. Некоторые движения и особые атаки зависят от оружия и установленных дополнений."
+    }
+  ]
+}

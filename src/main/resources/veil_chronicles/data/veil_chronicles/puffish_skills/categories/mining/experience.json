@@ -1,0 +1,114 @@
+{
+  "experience_per_level": {
+    "type": "expression",
+    "data": {
+      "expression": "24 + level * 8"
+    }
+  },
+  "sources": [
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.mined:minecraft.stone"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "4"
+          }
+        ]
+      }
+    },
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.mined:minecraft.deepslate"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "4"
+          }
+        ]
+      }
+    },
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.mined:minecraft.coal_ore"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "4"
+          }
+        ]
+      }
+    },
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.mined:minecraft.iron_ore"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "4"
+          }
+        ]
+      }
+    }
+  ]
+}

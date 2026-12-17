@@ -1,0 +1,12 @@
+{
+  "name": "Настройки искусственного интеллекта",
+  "icon": "minecraft:writable_book",
+  "category": "chronicles_expansion:settings",
+  "sortnum": 36,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Чат использует llama.cpp на этом компьютере. Длина реплики и автозапуск задаются в chronicles-dialogue.properties. Кнопка «Стоп» закрывает поток текущей генерации."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+modLoader="lowcodefml"
+loaderVersion="[47,48)"
+license="MIT"
+[[mods]]
+modId="veil_chronicles"
+version="1.0.1"
+displayName="Veil Chronicles"

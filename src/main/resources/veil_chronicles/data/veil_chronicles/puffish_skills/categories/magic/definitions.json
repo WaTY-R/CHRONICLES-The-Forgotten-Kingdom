@@ -1,0 +1,120 @@
+{
+  "apprentice": {
+    "title": {
+      "translate": "veil_chronicles.magic.apprentice",
+      "fallback": "Тайные письмена"
+    },
+    "description": {
+      "translate": "veil_chronicles.magic.apprentice.desc",
+      "fallback": "Заклинания II–III уровней и выбор школы. Примени заклинание I уровня из книги или свитка."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:book"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/magic_available.png",
+        "locked": "veil_chronicles:textures/frames/magic_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/magic_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/magic_affordable.png"
+      }
+    },
+    "cost": 1,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/magic_apprentice"
+        }
+      }
+    ]
+  },
+  "journeyman": {
+    "title": {
+      "translate": "veil_chronicles.magic.journeyman",
+      "fallback": "Сила заклинателя"
+    },
+    "description": {
+      "translate": "veil_chronicles.magic.journeyman.desc",
+      "fallback": "Заклинания IV–VI уровней. Здоровье +1."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:enchanted_book"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/magic_available.png",
+        "locked": "veil_chronicles:textures/frames/magic_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/magic_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/magic_affordable.png"
+      }
+    },
+    "cost": 2,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/magic_journeyman"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "master": {
+    "title": {
+      "translate": "veil_chronicles.magic.master",
+      "fallback": "Хранитель рун"
+    },
+    "description": {
+      "translate": "veil_chronicles.magic.master.desc",
+      "fallback": "Заклинания от VII уровня. Здоровье +1."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:amethyst_shard"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/magic_available.png",
+        "locked": "veil_chronicles:textures/frames/magic_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/magic_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/magic_affordable.png"
+      }
+    },
+    "cost": 3,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/magic_master"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  }
+}

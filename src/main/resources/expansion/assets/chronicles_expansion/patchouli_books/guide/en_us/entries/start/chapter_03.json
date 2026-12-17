@@ -1,0 +1,16 @@
+{
+  "name": "Первые минуты выживания",
+  "icon": "minecraft:campfire",
+  "category": "chronicles_expansion:start",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Собери древесину. Верстак, палки и доски позволят изготовить деревянную кирку. Обычный камень служит первым источником шахтёрского опыта."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "minecraft:wooden_pickaxe"
+    }
+  ]
+}
