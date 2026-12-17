@@ -17,7 +17,8 @@
     "LoadingSkin",
     "BeltSkin",
     "MerchantSkin",
-    "SliderSkin"
+    "SliderSkin",
+    "JerWorkstations"
   ],
   "injectors": {
     "defaultRequire": 1
