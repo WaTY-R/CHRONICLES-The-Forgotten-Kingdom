@@ -47,7 +47,7 @@ final class Zoning {
         return d.fits(t,job.slot)&&District.test(job,d.cx(job.slot),d.y,d.cz(job.slot),(x,y,z)->inspect(l,p,x,y,z));
     }
     static boolean blocked(Town t,Project job,long now){
-        job.state=State.BLOCKED;t.district.enabled=false;
+        job.state=State.BLOCKED;t.district.suspend();
         t.event(now,"Работы остановлены из-за изменения или защиты участка. "+job.status());
         return true;
     }
@@ -56,7 +56,7 @@ final class Zoning {
         if(!d.enabled||t.v.paused||t.v.people<2||!t.owner.isEmpty())return false;
         var p=l.m_7654_().m_6846_().m_11259_(d.owner);
         var base=new BlockPos(d.x,d.y,d.z);
-        if(!owner(p,l)||p.m_20183_().m_123331_(base)>48*48||!Civilizations.loaded(l,base))return false;
+        if(!owner(p,l)||!d.withinPermit(p.m_20183_().m_123331_(base))||!Civilizations.loaded(l,base))return false;
         var job=d.active();
         if(job==null){
             if(d.projects.size()>=9||now<d.nextAttempt)return false;

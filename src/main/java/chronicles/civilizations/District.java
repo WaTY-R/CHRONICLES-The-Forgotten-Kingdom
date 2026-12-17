@@ -71,6 +71,18 @@ final class District {
     int x,y,z,style,cursor;
     long nextAttempt,nextHarvest,nextShift;
     boolean designated,enabled,furnished;
+    // Session consent never survives a reload or a blocked/cancelled project.
+    private boolean delegated;
+    boolean delegate(UUID actor,boolean on,double distanceSquared){
+        if(!designated||!enabled||quarantined()||actor==null||!actor.equals(owner)||
+           !(distanceSquared>=0&&distanceSquared<=48*48))return false;
+        delegated=on;
+        return true;
+    }
+    boolean withinPermit(double distanceSquared){
+        return enabled&&designated&&distanceSquared>=0&&distanceSquared<=(delegated?128*128:48*48);
+    }
+    void suspend(){delegated=false;enabled=false;}
     private CompoundTag damaged;
     boolean quarantined(){return damaged!=null;}
     boolean resume(java.util.function.Predicate<Project> safe){
@@ -96,13 +108,13 @@ final class District {
         return true;
     }
     Project active(){for(var p:projects)if(p.state==State.BUILDING)return p;return null;}
-    void cancel(){enabled=false;Project p=active();if(p!=null)p.state=State.CANCELLED;}
+    void cancel(){suspend();Project p=active();if(p!=null)p.state=State.CANCELLED;}
     String summary(){
         if(quarantined())return "Данные застройки повреждены. Восстановите резервную копию.";
         if(!designated)return "Зона не выделена";
         var parts=new StringJoiner(", ");
         for(var p:projects)parts.add(p.status());
-        return (enabled?"Развитие разрешено":"Развитие остановлено")+", участков "+projects.size()+"/9. "+(furnished?"Установлены две кровати. ":"")+parts;
+        return (enabled?(delegated?"Застройка до 128 блоков до выхода":"Развитие разрешено"):"Развитие остановлено")+", участков "+projects.size()+"/9. "+(furnished?"Установлены две кровати. ":"")+parts;
     }
     static boolean test(Project p,int x,int y,int z,Blueprint.Inspector site){
         String[][][] expected=new String[5][5][5];

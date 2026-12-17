@@ -5,8 +5,16 @@ import chronicles.civilizations.District.*;
 public class HousingTest{
  public static void main(String[] args){
     District d=new District();d.owner=UUID.randomUUID();d.designated=d.enabled=true;
+    assert d.withinPermit(48*48)&&!d.withinPermit(49*49);
+    assert !d.delegate(UUID.randomUUID(),true,0)&&!d.delegate(d.owner,true,49*49);
+    assert d.delegate(d.owner,true,0)&&d.withinPermit(128*128)&&!d.withinPermit(129*129);
+    var permit=new CompoundTag();d.write(permit);
+    assert !District.read(permit).withinPermit(49*49);
+    assert d.delegate(d.owner,false,0)&&!d.withinPermit(49*49);
+    assert d.delegate(d.owner,true,1);
     Project p=new Project(Kind.COTTAGE,4,0);d.projects.add(p);p.placed=41;
     d.cancel();CompoundTag n=new CompoundTag();d.write(n);District copy=District.read(n);
+    assert !d.withinPermit(1)&&!d.delegate(d.owner,true,0);
     assert !copy.enabled&&copy.projects.get(0).state==State.CANCELLED&&copy.projects.get(0).placed==41;
     assert !copy.resume(j->false)&&!copy.enabled;
     assert copy.resume(j->true)&&copy.active().placed==41&&!copy.resume(j->true);

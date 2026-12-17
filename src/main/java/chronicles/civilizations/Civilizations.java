@@ -152,7 +152,7 @@ public final class Civilizations {
     }
     void commands(RegisterCommandsEvent e){
         var root=Commands.m_82127_("settlement");
-        for(String verb:new String[]{"found","status","pause","resume","list","revoke","isolate","open","cancelzone","resumezone","furnish","supply","projects","journal"}){
+        for(String verb:new String[]{"found","status","pause","resume","list","revoke","isolate","open","delegate","supervise","cancelzone","resumezone","furnish","supply","projects","journal"}){
             root.then(Commands.m_82127_(verb).requires(s->verb.equals("supply")||verb.equals("status")||verb.equals("projects")||verb.equals("journal")||s.m_6761_(2))
                 .executes(c->action(c.getSource().m_81375_(),verb,0)));
         }
@@ -200,6 +200,13 @@ public final class Civilizations {
         if(verb.equals("journal"))return Ledger.show(p,r,t);if(verb.equals("projects"))return tell(p,"Радиус застройки "+District.buildRadius(t)+". "+t.district.summary());
         if(verb.equals("resumezone")||verb.equals("furnish")){
             String s=Housing.manage(l,p,t,verb.equals("resumezone"));c.m_77762_();return tell(p,s);
+        }
+        if(verb.equals("delegate")||verb.equals("supervise")){
+            District d=t.district;
+            var base=new BlockPos(d.x,d.y,d.z);
+            if(!Zoning.owner(p,l)||!d.delegate(p.m_20148_(),verb.equals("delegate"),p.m_20183_().m_123331_(base)))
+                return tell(p,"Нужна активная зона и её владелец рядом.");
+            return tell(p,d.summary());
         }
         if(verb.equals("cancelzone")){
             if(!Zoning.owner(p,l)||!p.m_20148_().equals(t.district.owner))return tell(p,"Управлять участком может его владелец.");
