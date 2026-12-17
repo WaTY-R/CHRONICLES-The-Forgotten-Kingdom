@@ -1,7 +1,54 @@
 package chronicles.civilizations;
 import net.minecraft.nbt.CompoundTag;
 public class RealmTest {
+    static void guilds(){
+        var realm=new Realm();
+        var a=realm.register(0,60,0,0);var b=realm.register(100,60,0,0);
+        a.v.census(6,4,2,2);b.v.census(5,2,1,1);
+        a.v.food=1000;a.v.materials=200;b.v.food=8;
+        var g=a.guild;
+        assert g.price(a.v,b.v)==2;
+        var worker=new CompoundTag();
+        assert !g.work(a.v,worker,2,0,true,true);
+        assert !g.work(a.v,worker,4,0,true,false);
+        assert g.work(a.v,worker,1,0,true,true);
+        assert !g.work(a.v,worker.m_6426_(),2,5999,true,true);
+        assert !g.work(a.v,worker,2,6000,false,true);
+        assert g.work(a.v,worker,2,6000,true,true)&&g.units(1)==0;
+        assert Guild.practice(worker,1)==1&&Guild.practice(worker,2)==1;
+        long time=12000;
+        for(int i:new int[]{0,3,4,5,6,7}){
+            assert g.work(a.v,worker,i,time,true,true);
+            time+=6000;
+        }
+        assert g.order(a.v)&&!g.order(a.v)&&a.v.reserve==1;
+        var saved=Realm.read(realm.save(new CompoundTag())).towns.get(0);
+        assert saved.guild.shifts==8&&saved.guild.units(5)==1;
+        assert g.price(a.v,b.v)==1&&Exchange.barter(a,b,time)&&b.v.food==7;
+        assert !Exchange.barter(a,b,time);
+        a.v.materials=15;b.v.food=30;
+        assert g.price(a.v,b.v)==3&&Exchange.barter(a,b,time+6000)&&b.v.food==27;
+        for(int i=0;i<70;i++){
+            time+=6000;
+            assert g.work(a.v,worker,1,time,true,true);
+            assert g.work(a.v,worker,2,time+6000,true,true);
+            time+=12000;
+            assert g.work(a.v,worker,3,time,true,true);
+            time+=6000;
+            if(g.units(0)==0)assert g.work(a.v,worker,0,time,true,true);
+            time+=6000;
+            assert g.work(a.v,worker,6,time,true,true);
+            time+=6000;
+            assert g.work(a.v,worker,7,time,true,true);
+            assert g.order(a.v);
+            for(int j=0;j<8;j++)assert g.units(j)>=0&&g.units(j)<=Guild.LIMIT;
+            a.v.materials=200;
+        }
+        assert Guild.practice(worker,1)==60&&Guild.tier(60)==2;
+        System.out.println("PASS guild shifts, NPC cooldown, goods, reserve, tier, persistence and arrival prices");
+    }
     public static void main(String[] args){
+        guilds();
         var towns=new Realm();
         var source=towns.register(0,60,0,0);
         var target=towns.register(80,60,0,0);

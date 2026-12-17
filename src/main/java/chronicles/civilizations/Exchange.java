@@ -56,8 +56,9 @@ final class Exchange {
         // The richer workshop exports materials. Both settlements retain emergency stocks.
         Town exporter=a.v.materials>=b.v.materials?a:b;
         Town importer=exporter==a?b:a;
+        int price=exporter.guild.price(exporter.v,importer.v);
         if(exporter.v.materials<importer.v.materials+2||exporter.v.materials<=2||
-           importer.v.food<importer.v.people+2||exporter.v.food>Village.CAP-2||importer.v.materials>=Village.CAP)return false;
+           importer.v.food<importer.v.people+price||exporter.v.food>Village.CAP-price||importer.v.materials>=Village.CAP)return false;
         return true;
     }
     static boolean barter(Town a,Town b,long now){
@@ -65,12 +66,13 @@ final class Exchange {
         Town exporter=a.v.materials>=b.v.materials?a:b;
         Town importer=exporter==a?b:a;
         exporter.v.materials--;importer.v.materials++;
-        importer.v.food-=2;exporter.v.food+=2;
+        int price=exporter.guild.price(exporter.v,importer.v);
+        importer.v.food-=price;exporter.v.food+=price;
         int deals=Math.min(10000,Markets.count(a,b)+1);
-        Markets.record(exporter,importer,deals,now,true);
-        Markets.record(importer,exporter,deals,now,false);
-        exporter.event(now,"Обмен с «"+importer.name+"»: −1 материал, +2 пищи");
-        importer.event(now,"Обмен с «"+exporter.name+"»: +1 материал, −2 пищи");
+        Markets.record(exporter,importer,deals,now,true,price);
+        Markets.record(importer,exporter,deals,now,false,price);
+        exporter.event(now,"Обмен с «"+importer.name+"»: −1 материал, +"+price+" пищи");
+        importer.event(now,"Обмен с «"+exporter.name+"»: +1 материал, −"+price+" пищи");
         return true;
     }
     boolean depart(UUID id,Town a,Town b,long now,boolean accepted){

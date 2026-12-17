@@ -100,3 +100,7 @@
 
 ### docs: reconcile the original specification and isolate in-game QA
 Проверены 914 строк оригинала и обе версии матрицы. verify.py сверяет 42 строки CSV с Markdown и непрерывность диапазонов. В qa_session.py названия Performance и Cinematic выбирают существующие крайние профили. 53 сценария остаются открытыми.
+
+
+### feat: run warehouse crafts with resident practice and stock-based barter
+Ремесло записывается в отдельное поле NPC, не изменяет дерево MCA. За активную смену выбирается до одного работника, срок повторной работы 6000 тиков. Учёт продукции склада и цена 1–3 пищи за материал проверяются в RealmTest. Игровая проверка открыта.

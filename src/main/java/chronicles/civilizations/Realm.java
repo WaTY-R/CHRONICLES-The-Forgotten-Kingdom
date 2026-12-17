@@ -16,6 +16,7 @@ final class Realm {
     int cursor;
     static final String[] NAMES={"Дозорный Предел","Серебряная Заводь","Пепельный Брод","Воронья Гряда","Долина Свечей","Янтарный Двор","Седая Застава","Лунная Межа"};
     static class Town {
+        final Guild guild=new Guild();
         final Markets book=new Markets();
         final People people=new People();
         District district=new District();
@@ -92,7 +93,7 @@ final class Realm {
         t.children=Village.bound(n.m_128451_("children"),96);t.deals=Village.bound(n.m_128451_("deals"),10000);
         t.nextMeal=n.m_128454_("nextMeal");t.nextTrade=n.m_128454_("nextTrade");
         t.partner=n.m_128461_("partner");t.closed=n.m_128471_("closed");
-        t.book.read(n,t);
+        t.book.read(n,t);t.guild.read(n);
         for(String member:n.m_128461_("members").split(",")){
             if(t.members.size()>=96)break;
             if(!member.isEmpty())try{t.members.add(UUID.fromString(member));}catch(IllegalArgumentException invalid){}
@@ -152,7 +153,7 @@ final class Realm {
         exchange.save(root);int i=0;
         for(Town t:towns){
             Village v=t.v;CompoundTag n=new CompoundTag();
-            t.book.write(n);t.district.write(n);t.people.write(n);n.m_128359_("id",t.id.toString());n.m_128359_("name",t.name);
+            t.guild.write(n);t.book.write(n);t.district.write(n);t.people.write(n);n.m_128359_("id",t.id.toString());n.m_128359_("name",t.name);
             n.m_128405_("x",t.x);n.m_128405_("y",t.y);n.m_128405_("z",t.z);
             n.m_128405_("children",t.children);n.m_128405_("deals",t.deals);
             n.m_128356_("nextMeal",t.nextMeal);n.m_128356_("nextTrade",t.nextTrade);

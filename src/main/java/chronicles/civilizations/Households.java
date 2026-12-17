@@ -40,6 +40,6 @@ final class Households {
         if(t.people.adults>oldAdults)t.event(now,"Повзрослело жителей: "+(t.people.adults-oldAdults));
         if(t.people.kin>oldKin)t.event(now,"Замечены новые родственные связи MCA");
         if(t.children>oldChildren)t.event(now,"В переписи появились дети: "+(t.children-oldChildren));
-        Frontier.produce(l,t,now);
+        Frontier.produce(l,t,now,villagers);
     }
 }

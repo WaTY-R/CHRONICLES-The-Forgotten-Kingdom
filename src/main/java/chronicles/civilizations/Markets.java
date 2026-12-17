@@ -26,12 +26,12 @@ final class Markets {
         here.book.links.put(neighbor.id,new Link(old.deals,old.ready,on,old.history));
         here.event(now,(on?"Введено эмбарго":"Снято эмбарго")+" · "+neighbor.name);
     }
-    static void record(Town town,Town other,int deals,long now,boolean sold){
+    static void record(Town town,Town other,int deals,long now,boolean sold,int price){
         Link last=town.book.with(other);
         var entries=new ArrayDeque<String>();
         if(!last.history.isBlank())entries.addAll(Arrays.asList(last.history.split(" / ")));
         while(entries.size()>=4)entries.removeFirst();
-        entries.addLast("Тик "+now+(sold?"  −1 мат., +2 пищи":"  +1 мат., −2 пищи"));
+        entries.addLast("Тик "+now+(sold?"  −1 мат., +"+price+" пищи":"  +1 мат., −"+price+" пищи"));
         town.book.links.put(other.id,new Link(deals,now+6000,last.embargo,String.join(" / ",entries)));
         // Mirror the last counters for previous read-only tools. Not used for decisions.
         town.deals=deals;town.nextTrade=now+6000;town.partner=other.id.toString();
@@ -42,17 +42,7 @@ final class Markets {
         if(!t.people.observed.isEmpty()){
             int[] jobs=new int[8];
             for(String role:t.people.observed.values()){
-                int k=switch(role.substring(role.indexOf(':')+1)){
-                    case "farmer","butcher"->0;
-                    case "mason"->1;
-                    case "armorer","toolsmith","weaponsmith"->2;
-                    case "fletcher","leatherworker"->3;
-                    case "fisherman"->4;
-                    case "shepherd"->5;
-                    case "cleric"->6;
-                    case "cartographer","librarian"->7;
-                    default->-1;
-                };
+                int k=Guild.sector(role);
                 if(k>=0)jobs[k]++;
             }
             int best=0;boolean tie=false;

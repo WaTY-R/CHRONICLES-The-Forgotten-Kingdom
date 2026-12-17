@@ -74,7 +74,7 @@ public final class Frontier {
     return new int[]{meal-made,made};
  }
  // Bounded economic yield based on inspected workstations and ripe rows. Never harvest blocks or access inventories.
- static void produce(ServerLevel l,Town t,long now){
+ static void produce(ServerLevel l,Town t,long now,List<net.minecraft.world.entity.npc.Villager> villagers){
     var d=t.district;var v=t.v;
     if(!d.enabled||v.paused||now<d.nextShift||!Civilizations.loaded(l,new BlockPos(d.x,d.y,d.z)))return;
     d.nextShift=now+6000;
@@ -87,9 +87,26 @@ public final class Frontier {
             if(s.m_60734_() instanceof SweetBerryBushBlock&&s.m_61143_(SweetBerryBushBlock.f_57244_)==3)ripe++;
         }
     }
-    var gain=output(ripe,v.farmers,v.artisans,Industry.ready(l,t,Kind.SHOP,"smithing_table"),
-      Industry.ready(l,t,Kind.STORE,"barrel"),v.food,v.materials);
+    boolean warehouse=Industry.ready(l,t,Kind.STORE,"barrel");
+    boolean shop=Industry.ready(l,t,Kind.SHOP,"smithing_table");
+    var gain=output(ripe,v.farmers,v.artisans,shop,warehouse,v.food,v.materials);
     v.food+=gain[0];v.materials+=gain[1];
+    if(warehouse&&!villagers.isEmpty()){
+        boolean water=terrain(l,Civilizations.center(t))==Province.Landscape.WATER;
+        int size=villagers.size();
+        for(int i=0;i<Math.min(96,size);i++){
+            int index=(t.guild.cursor+i)%size;
+            var npc=villagers.get(index);
+            String role=t.people.observed.get(npc.m_20148_());
+            if(role==null||npc.m_6162_()||!npc.m_6084_())continue;
+            int sector=Guild.sector(role);
+            if(sector>=0&&t.guild.work(v,((IForgeEntity)(Object)npc).getPersistentData(),sector,now,shop,water)){
+                t.guild.cursor=(index+1)%size;
+                break;
+            }
+        }
+        if(t.guild.order(v))t.event(now,"Склад выполнил заказ · казна +1");
+    }
     if(gain[0]!=0||gain[1]!=0)t.event(now,"Смена на складе. Пища "+gain[0]+", материалы +"+gain[1]);
  }
 }
