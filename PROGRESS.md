@@ -128,3 +128,7 @@
 
 ### feat(civilizations): persist scoped planning consent and rank town needs
 Добавлены planner1, привязка к границам и владельцу, команды разрешения и раздел летописи. Подключение к очереди и проверка исполнения следуют отдельно.
+
+
+### feat(civilizations): schedule bounded sites and live builders under owner consent
+Одна проверка площадки либо шаг стройки за очередь. Повторное использование District, Annex и Housing, проверка взрослого работника, доступности чанков и разрешения. Реальная работа Forge и MCA ожидает игры.

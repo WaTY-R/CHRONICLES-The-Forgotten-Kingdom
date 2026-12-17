@@ -101,7 +101,7 @@ public final class Civilizations {
         Town t=c.realm.due(now,SimulationBudget.LIVE.townChecks());
         if(t==null)return;
         BlockPos b=center(t);
-        if(l.m_6907_().stream().anyMatch(p->p.m_20183_().m_123331_(b)<6400)&&loaded(l,b))scan(l,t);
+        if((t.planner.build||l.m_6907_().stream().anyMatch(p->p.m_20183_().m_123331_(b)<6400))&&loaded(l,b))scan(l,t);
         if(t.step(now))c.m_77762_();
     }
     static String facts(ServerLevel l,Realm r,Town t){

@@ -82,6 +82,7 @@ final class Annex {
     final Map<Design,Site> plots=new EnumMap<>(Design.class);
     private CompoundTag rejected;
     boolean locked(){return rejected!=null;}
+    boolean manual;
     Site active; // Session-only approval, requiring explicit revalidation after load.
     boolean space(Town t,Site s){
         District d=t.district;

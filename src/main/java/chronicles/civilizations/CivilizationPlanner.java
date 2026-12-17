@@ -19,7 +19,7 @@ final class CivilizationPlanner {
     String status="Ожидается оценка",assignment="";
     Goal goal;
     int extra;
-    long next;
+    long next,furniture;
     final int[] cursor=new int[6]; // district, then the five revision-one designs
     final long[] retry=new long[6];
     int slot;
@@ -93,7 +93,11 @@ final class CivilizationPlanner {
         int side=k==null?21:55,n=side*side;
         int turn=cursor[i]++;
         int column=Math.floorMod(seed+31L*t.x+17L*t.z+turn*167L,n);
-        int dy=switch(turn/n){case 1->1;case 2->-1;case 3->2;case 4->-2;default->0;};
+        if(k==Design.BRIDGE){
+            int step=Math.floorMod(seed+turn*37L,275);
+            column=(step/5)*55+25+step%5;
+        }
+        int dy=switch(k==Design.BRIDGE?(turn/275)%5:turn/n){case 1->1;case 2->-1;case 3->2;case 4->-2;default->0;};
         if(cursor[i]>=n*5)cursor[i]=0;
         if(cursor[i]%8==0)retry[i]=now+600;
         return new Point(t.x+column%side-side/2,t.y+dy,t.z+column/side-side/2);

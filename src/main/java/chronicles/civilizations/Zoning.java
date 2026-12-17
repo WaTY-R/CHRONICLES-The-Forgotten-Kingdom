@@ -23,7 +23,7 @@ final class Zoning {
     }
     static String inspect(ServerLevel l,ServerPlayer p,int x,int y,int z){
         BlockPos pos=new BlockPos(x,y,z);
-        if(l.m_151570_(pos)||!l.m_6857_().m_61937_(pos)||!l.m_7966_(p,pos)||l.m_7702_(pos)!=null)return "blocked";
+        if(!l.m_46805_(pos)||l.m_151570_(pos)||!l.m_6857_().m_61937_(pos)||!l.m_7966_(p,pos)||l.m_7702_(pos)!=null)return "blocked";
         var state=l.m_8055_(pos);
         if(!state.m_60819_().m_76178_())return "liquid";
         return BuiltInRegistries.f_256975_.m_7981_(state.m_60734_()).toString();
@@ -39,7 +39,7 @@ final class Zoning {
             for(int y=d.y;y<=d.y+4;y++)if(!inspect(l,player,x,y,z).equals("minecraft:air"))return "Участок занят или защищён. Нужно пять блоков свободной высоты.";
         }
         int local=Frontier.terrain(l,center).style;
-        d.style=local<0?Math.floorMod(t.id.hashCode(),2):local;
+        d.style=local<0?Math.floorMod(l.m_7328_()+31L*t.x+t.z,2):local;
         d.owner=player.m_20148_();t.planner.owner=d.owner;t.planner.build=true;d.enabled=d.designated=true;t.district=d;
         t.event(l.m_46467_(),"Разрешена застройка 17×17 вокруг "+d.x+", "+d.y+", "+d.z);
         return t.event;
@@ -55,7 +55,7 @@ final class Zoning {
     static boolean place(ServerLevel l,ServerPlayer p,BlockPos pos,Blueprint.Piece part){
         var key=new ResourceLocation(part.name());
         var block=BuiltInRegistries.f_256975_.m_7745_(key);
-        if(block==null||!key.equals(BuiltInRegistries.f_256975_.m_7981_(block))||!l.m_46859_(pos)||!l.m_7966_(p,pos))return false;
+        if(!l.m_46805_(pos)||l.m_7702_(pos)!=null||block==null||!key.equals(BuiltInRegistries.f_256975_.m_7981_(block))||!l.m_46859_(pos)||!l.m_7966_(p,pos))return false;
         var snap=BlockSnapshot.create(l.m_46472_(),l,pos);
         if(!l.m_7731_(pos,block.m_49966_(),2))return false;
         boolean denied=true;
@@ -80,20 +80,20 @@ final class Zoning {
     }
     static String authorizeAnnex(ServerLevel l,Town t,ServerPlayer p,Annex.Design kind,BlockPos pos){
         var d=t.district;var a=t.annex;
-        if(!owner(p,l)||!p.m_20148_().equals(d.owner)||!d.enabled||a.locked()||t.v.paused||
+        if(t.planner.locked()||!owner(p,l)||!p.m_20148_().equals(d.owner)||!d.enabled||a.locked()||t.v.paused||
             !t.owner.isEmpty()||d.active()!=null||a.active!=null||t.v.rank()<kind.rank)
             return "Нужны владелец, свободная активная зона и подходящая стадия.";
         var site=a.plots.get(kind);
         if(site==null)site=new Annex.Site(kind,pos.m_123341_(),pos.m_123342_(),pos.m_123343_(),d.style);
         if(!d.withinPermit(p.m_20183_().m_123331_(pos))||!pos.equals(new BlockPos(site.x,site.y,site.z))||!site.affordable(t.v)||!a.space(t,site)||!clear(l,p,site))
             return "Проверь материалы, координаты, основание и свободный объём. Завершённые объекты не повторяются.";
-        a.plots.put(kind,site);a.active=site;
+        a.plots.put(kind,site);a.active=site;a.manual=true;
         t.event(l.m_46467_(),"Разрешено строительство · "+kind.label);return t.event;
     }
     private static boolean outlying(ServerLevel l,Town t,ServerPlayer p,long now){
         var s=t.annex.active;
         var center=new BlockPos(s.x,s.y,s.z);
-        if(!s.affordable(t.v)||!Civilizations.loaded(l,center)||!t.district.withinPermit(p.m_20183_().m_123331_(center)))return false;
+        if(!s.affordable(t.v)||!Civilizations.loaded(l,center)||t.annex.manual&&!t.district.withinPermit(p.m_20183_().m_123331_(center)))return false;
         if(!l.m_45976_(net.minecraft.world.entity.Entity.class,new AABB(s.x-s.kind.rx,s.y,s.z-s.kind.rz,
                 s.x+s.kind.rx+1,s.y+s.kind.height,s.z+s.kind.rz+1)).isEmpty())return false;
         var part=s.plan.get(s.placed);
@@ -106,36 +106,97 @@ final class Zoning {
         return true;
     }
     static boolean tick(ServerLevel l,Town t,long now){
+        var a=t.annex;
+        var plan=t.planner;
         District d=t.district;
-        if(!d.enabled||t.v.paused||t.v.people<2||!t.owner.isEmpty())return false;
-        var p=l.m_7654_().m_6846_().m_11259_(d.owner);
-        var base=new BlockPos(d.x,d.y,d.z);
-        if(!owner(p,l)||!d.withinPermit(p.m_20183_().m_123331_(base))||!Civilizations.loaded(l,base))return false;
-        if(t.annex.active!=null)return outlying(l,t,p,now);
+        if(now<plan.next&&plan.next-now<=600)return false;
+        plan.next=now+40;
+        plan.worker=null;
+        plan.goal=plan.choose(t,now);
+        boolean manual=a.active!=null&&a.manual;
+        if(t.v.paused||!t.owner.isEmpty()||plan.locked()||d.quarantined()||a.locked()){
+            plan.status="Пауза, занятый участок или повреждение данных";return false;
+        }
+        if(!manual&&!plan.build){plan.status="Нет разрешения на автоматическую стройку";plan.next=now+600;return false;}
+        if(t.v.people<2||t.children>=t.v.people){plan.status="Недостаточно жителей";return false;}
+        var id=manual?d.owner:plan.owner;
+        if(id==null||d.designated&&(!d.enabled||!id.equals(d.owner))){
+            plan.status="Зона остановлена или сменился владелец";return false;
+        }
+        var p=l.m_7654_().m_6846_().m_11259_(id);
+        if(!owner(p,l)){plan.status="Не подтверждены права владельца";return false;}
+        if(!Civilizations.loaded(l,Civilizations.center(t))){plan.status="Территория выгружена";return false;}
+        plan.extra=Frontier.terrain(l,Civilizations.center(t)).extra;
+        var goal=plan.goal=plan.choose(t,now);
+        if(!manual&&!plan.allows(t,id,false)){plan.status="Нет разрешения";return false;}
+        if(goal==null&&!manual&&(!d.designated||d.furnished||now<plan.furniture||d.projects.stream().noneMatch(j->j.kind==Kind.COTTAGE&&j.state==State.COMPLETE))){
+            plan.status="Нет доступных проектов";plan.next=now+200;return false;
+        }
+        if(!Builders.assign(l,t,now)){plan.status="Нет свободных взрослых";return false;}
+        if(!d.designated){
+            if(now<plan.retry[0]||goal==null){plan.status="Повтор поиска квартала позже";return false;}
+            var b=plan.candidate(t,null,l.m_7328_(),now);
+            plan.status="Поиск ровного квартала 17×17";
+            if(t.distance(b.x(),b.z())<=144){
+                authorize(t,l,p,new BlockPos(b.x(),b.y(),b.z()));
+                if(t.district.designated)plan.status="Участок согласован";
+            }
+            return true;
+        }
         var job=d.active();
+        if(job==null&&!manual&&!d.furnished&&now>=plan.furniture&&d.projects.stream().anyMatch(j->j.kind==Kind.COTTAGE&&j.state==State.COMPLETE)){
+            plan.furniture=now+1200;
+            plan.status=Housing.manage(l,p,t,false,true);
+            return true;
+        }
+        if(manual||goal!=null&&goal.design()!=null){
+            var k=manual?a.active.kind:goal.design();
+            if(!manual&&!plan.allows(t,id,true)){plan.status="Расширение запрещено";return false;}
+            var s=a.plots.get(k);
+            if(s==null){
+                if(t.v.materials<k.cost){plan.status="Не хватает материалов";return false;}
+                var point=plan.candidate(t,k,l.m_7328_(),now);
+                plan.status="Поиск участка · "+k.label;
+                if(k==Annex.Design.BRIDGE&&!CivilizationPlanner.crossing(t,point.x(),point.z()))return true;
+                s=new Annex.Site(k,point.x(),point.y(),point.z(),d.style);
+                if(!s.affordable(t.v)||!a.space(t,s)||!clear(l,p,s))return true;
+                a.plots.put(k,s);a.manual=false;a.active=s;
+                t.event(now,"Выбран участок · "+k.label);return true;
+            }
+            a.active=s;a.manual=manual;
+            if(!s.affordable(t.v)){plan.status="Не хватает материалов";return false;}
+            plan.status="Ожидание загрузки, допуска или освобождения участка";
+            boolean changed=outlying(l,t,p,now);
+            if(changed){plan.status=d.enabled?"Строительство · "+k.label:"Участок изменён или защищён";plan.next=now+(s.complete()?600:10);}
+            return changed;
+        }
+        if(!Civilizations.loaded(l,new BlockPos(d.x,d.y,d.z))){plan.status="Квартал выгружен";return false;}
         if(job==null){
-            if(d.projects.size()>=9||now<d.nextAttempt)return false;
-            Kind kind=Kind.values()[d.projects.size()];
-            if(kind.rank>t.v.rank()||t.v.materials<kind.cost)return false;
-            // Inspect only one candidate per turn. Prefer central reserve first.
-            int slot=Math.floorMod((d.cursor++)+4,9);
-            d.nextAttempt=now+20;
-            if(d.projects.stream().anyMatch(b->b.slot==slot))return false;
+            if(goal==null){plan.status="Нет доступных проектов";return false;}
+            Kind kind=goal.kind();
+            if(t.v.materials<kind.cost){plan.status="Не хватает материалов";return false;}
+            int slot=(plan.slot+4)%9;
+            plan.slot=(plan.slot+1)%9;
+            plan.status="Поиск свободного места в квартале";
+            if(d.projects.stream().anyMatch(b->b.slot==slot))return true;
             var candidate=new Project(kind,slot,d.style);
-            if(!valid(l,p,t,d,candidate))return false;
+            if(!valid(l,p,t,d,candidate))return true;
             d.projects.add(candidate);t.event(now,"Выбрано место под проект «"+kind.label+"»");
             return true;
         }
+        plan.status="Не хватает материалов";
         if(job.placed==0&&t.v.materials<job.kind.cost)return false;
+        plan.status="Участок занят, изменён или защищён";
         if(!valid(l,p,t,d,job))return blocked(t,job,now);
         int x=d.cx(job.slot),z=d.cz(job.slot);
         if(!l.m_45976_(net.minecraft.world.entity.Entity.class,new AABB(x-2,d.y,z-2,x+3,d.y+5,z+3)).isEmpty())return false;
         var part=job.plan.get(job.placed);
         var pos=new BlockPos(x+part.x(),d.y+part.y(),z+part.z());
         if(!place(l,p,pos,part))return blocked(t,job,now);
+        plan.status="Идёт строительство";plan.next=now+10;
         if(job.placed++==0)t.v.materials-=job.kind.cost;
         if(job.placed==job.plan.size()){
-            job.state=State.COMPLETE;t.event(now,"Завершён проект «"+job.kind.label+"»");
+            plan.next=now+600;job.state=State.COMPLETE;t.event(now,"Завершён проект «"+job.kind.label+"»");
         }
         return true;
     }

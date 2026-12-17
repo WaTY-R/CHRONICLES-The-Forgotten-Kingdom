@@ -29,12 +29,16 @@ final class Guild {
         return Village.bound(npc.m_128469_("chroniclesCraft1").m_128451_("xp"+i),60);
     }
     static int tier(int xp){return xp>=30?2:xp>=10?1:0;}
+    static boolean available(CompoundTag npc,long now){
+        if(npc.m_128441_("chroniclesCraft1")&&!npc.m_128425_("chroniclesCraft1",10))return false;
+        var data=npc.m_128469_("chroniclesCraft1");
+        return !data.m_128441_("next")||data.m_128425_("next",4)&&now>=data.m_128454_("next");
+    }
     boolean work(Village v,CompoundTag npc,int i,long now,boolean shop,boolean river){
         if(i<0||i>=8||v.paused||v.people==0||now<0||now>Long.MAX_VALUE-6000)return false;
         var key="chroniclesCraft1";
-        if(npc.m_128441_(key)&&!npc.m_128425_(key,10))return false;
+        if(!available(npc,now))return false;
         var craft=npc.m_128469_(key);
-        if(craft.m_128441_("next")&&(!craft.m_128425_("next",4)||now<craft.m_128454_("next")))return false;
         int xp=practice(npc,i),rank=tier(xp);
         int input=switch(i){
             case 2->1;

@@ -116,7 +116,7 @@ public final class Frontier {
             int index=(t.guild.cursor+i)%size;
             var npc=villagers.get(index);
             String role=t.people.observed.get(npc.m_20148_());
-            if(role==null||npc.m_6162_()||!npc.m_6084_())continue;
+            if(role==null||npc.m_20148_().equals(t.planner.worker)||!Builders.free(npc))continue;
             int sector=Guild.sector(role);
             if(sector==7&&!archive&&!Industry.ready(l,t,Kind.LIBRARY,"bookshelf"))continue;
             if(sector>=0&&t.guild.work(v,((IForgeEntity)(Object)npc).getPersistentData(),sector,now,shop,water)){
