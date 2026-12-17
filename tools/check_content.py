@@ -119,8 +119,14 @@ def assets():
                 sounds.add(name)
     require(len(sounds)==13, sounds)
     mixins = read(RES/'kingdom_ui/chronicles_kingdom.mixins.json')['client']
-    code=(JAVA/'kingdom/mixin/Screens.java').read_text('utf8')
-    require(sorted(mixins)==sorted(re.findall(r'\bclass\s+(\w+Skin)\b',code)), 'Mixin declarations')
+    declared=[]
+    for path in (JAVA/'kingdom/mixin').glob('*.java'):
+        code=path.read_text('utf8')
+        annotations=re.findall(r'(?m)^\s*@Mixin\s*\(',code)
+        names=re.findall(r'(?m)^\s*@Mixin\s*\([^)]*\)\s*(?:public\s+)?(?:abstract\s+)?class\s+(\w+)\b',code)
+        require(len(annotations)==len(names), 'Unparsed Mixin in '+path.name)
+        declared.extend(names)
+    require(len(set(declared))==len(declared) and sorted(mixins)==sorted(declared),'Mixin declarations')
     print('PASS pack metadata, dimensions, 7 seal models, 13 Ogg links,',len(mixins),'Mixin declarations')
 
 
