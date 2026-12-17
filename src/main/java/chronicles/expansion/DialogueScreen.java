@@ -38,6 +38,9 @@ final class DialogueScreen extends Screen {
     private Button cancel;
     private int left, top, panelWidth, panelHeight, scroll;
     private String partial = "";
+    private final List<Bubble> cachedBubbles=new ArrayList<>();
+    private boolean dirty=true;
+    private String cachedPartial="";
     private String status = "";
     private boolean waiting;
 
@@ -80,6 +83,7 @@ final class DialogueScreen extends Screen {
 
     @Override
     protected void m_7856_() {
+        dirty=true;
         String draft = field == null ? "" : field.m_239249_();
         panelWidth = Math.min(610, f_96543_ - 16);
         panelHeight = Math.min(394, f_96544_ - 16);
@@ -106,6 +110,7 @@ final class DialogueScreen extends Screen {
     private void submit() {
         String text = field.m_239249_().strip();
         if (waiting || text.isEmpty()) return;
+        dirty=true;
         history.add(new Line(text, true));
         if (history.size() > 48) history.remove(0);
         waiting = true;
@@ -124,6 +129,7 @@ final class DialogueScreen extends Screen {
                 status = "Собеседник отвечает…";
             }
             case DONE -> {
+                dirty=true;
                 history.add(new Line(packet.data(), false));
                 if (history.size() > 48) history.remove(0);
                 partial = "";
@@ -131,7 +137,9 @@ final class DialogueScreen extends Screen {
                 status = "";
             }
             case CANCELLED, FAILED -> {
+                dirty=true;
                 if (!partial.isEmpty()) history.add(new Line(partial, false));
+                if(history.size()>48)history.remove(0);
                 partial = "";
                 waiting = false;
                 status = packet.data();
@@ -180,7 +188,7 @@ final class DialogueScreen extends Screen {
     @Override
     public void m_88315_(GuiGraphics g, int x, int y, float delta) {
         g.m_280509_(0, 0, f_96543_, f_96544_, 0xA4080709);
-        g.m_280411_(new net.minecraft.resources.ResourceLocation("chronicles_ui","textures/gui/obsidian.png"),
+        g.m_280411_(PORTRAIT,
             left-3,top-3,panelWidth+6,panelHeight+6,0,0,288,288,288,288);
         round(g,left+8,top+8,panelWidth-16,panelHeight-16,0x470c0a10);
         g.m_280411_(PORTRAIT,left+10,top+6,56,56,0,0,288,288,288,288);
@@ -205,14 +213,24 @@ final class DialogueScreen extends Screen {
 
     private void renderHistory(GuiGraphics g) {
         int x = left + 12, y = top + 70, end = top + panelHeight - 73;
-        List<Bubble> bubbles = new ArrayList<>();
-        for (Line line : history) bubbles.add(wrap(line));
-        if (!partial.isEmpty()) bubbles.add(wrap(new Line(partial, false)));
+        if(dirty){
+            cachedBubbles.clear();
+            for(Line line:history)cachedBubbles.add(wrap(line));
+            cachedPartial="";
+            dirty=false;
+        }
+        if(!partial.equals(cachedPartial)){
+            if(!cachedPartial.isEmpty())cachedBubbles.remove(cachedBubbles.size()-1);
+            if(!partial.isEmpty())cachedBubbles.add(wrap(new Line(partial,false)));
+            cachedPartial=partial;
+        }
+        var bubbles=cachedBubbles;
         if (bubbles.isEmpty()) {
             draw(g, "Начни разговор с вопроса.", x + 3, y + 7, SILVER, panelWidth - 26);
             return;
         }
-        int total = bubbles.stream().mapToInt(bubble -> bubble.height + 6).sum() - 6;
+        int total=-6;
+        for(Bubble bubble:bubbles)total+=bubble.height+6;
         int overflow = Math.max(0, total - (end - y));
         scroll = Math.min(scroll, overflow);
         int offset = y - overflow + scroll;

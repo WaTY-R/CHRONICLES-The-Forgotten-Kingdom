@@ -40,7 +40,17 @@ modules.each { id,pkg ->
         if(!pkg) archiveVersion='1.0.1'
         if(pkg) from(sourceSets.main.output.classesDirs) { include "chronicles/${pkg}/**" }
         from("src/main/resources/$id") { exclude 'META-INF/MANIFEST.MF' }
-        if(id=='kingdom_ui')manifest.from('src/main/resources/kingdom_ui/META-INF/MANIFEST.MF')
+        if(id=='kingdom_ui'){
+            manifest.from('src/main/resources/kingdom_ui/META-INF/MANIFEST.MF')
+            // Supply the shared UI namespace without overriding Minecraft music or vanilla models.
+            from('resources/ui095') { include 'assets/chronicles_ui/**' }
+            // Keep the original resource ID so a complete external pack can override this fallback.
+            from('resources/ui095/assets/chronicles_ui/textures/gui') {
+                include 'obsidian.png'
+                into 'assets/chronicles_ui/textures/gui'
+                rename 'obsidian.png', 'skills_bg.png'
+            }
+        }
     }
     assemble.dependsOn artifact
 }

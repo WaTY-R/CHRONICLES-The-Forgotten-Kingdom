@@ -37,7 +37,7 @@ public final class EffectsScreen extends Screen {
         var screen=event.getScreen();
         if(!screen.getClass().getName().equals("net.puffish.skillsmod.client.gui.SkillsScreen"))return;
         int w=screen.f_96543_;
-        if(w<455 || screen.f_96544_<260)return;
+        if(w<320 || screen.f_96544_<220)return;
         var g=event.getGuiGraphics();
         var font=Minecraft.m_91087_().f_91062_;
         // Keep the built-in experience and available point counters visible.
@@ -50,32 +50,46 @@ public final class EffectsScreen extends Screen {
             g.m_280509_(x+3,53,x+4,bottom-3,0xffa2845c);
         }
         g.m_280509_(11,bottom-4,w-11,bottom-3,0xffa2845c);
+        if(w<455){
+            String hint="Цена узлов · 1 / 2 / 3";
+            if(font.m_92895_(hint)<=w-220)g.m_280488_(font,hint,w-font.m_92895_(hint)-12,15,0xffffd49a);
+            return;
+        }
         int left=w-235;
         g.m_280509_(left,8,w-10,32,0xe4151218);
         g.m_280509_(left,31,w-10,32,0xff98664e);
         g.m_280488_(font,"ПУТИ МАСТЕРСТВА",left+8,11,0xffffd49a);
-        g.m_280488_(font,"Выбери ветвь и наведи курсор на узел",left+8,21,0xffe5dcd4);
+        g.m_280488_(font,font.m_92834_("Цена узлов · 1 / 2 / 3 очка",209),left+8,21,0xffe5dcd4);
+    }
+    @SubscribeEvent public static void pointer(net.minecraftforge.event.TickEvent.ClientTickEvent e){
+        if(e.phase==net.minecraftforge.event.TickEvent.Phase.END&&net.minecraftforge.fml.ModList.get().isLoaded("chronicles_kingdom"))
+            JournalCursor.update(Minecraft.m_91087_(),KingdomSkin.journalCursor);
     }
     private Component label(int n){
+        if(n==7)return Component.m_237113_((KingdomSkin.journalCursor?"[✓] ":"[ ] ")+"Курсор журнала");
+        if(n==6)return Component.m_237113_((KingdomSkin.guide?"[✓] ":"[ ] ")+"Обучение в журнале");
+        if(n==5)return Component.m_237113_("Размер субтитров · "+KingdomSkin.captionScale+"%");
+        if(n==4)return Component.m_237113_((KingdomSkin.captionFrame?"[✓] ":"[ ] ")+"Рамка субтитров");
+        if(n==3)return Component.m_237113_("Фон субтитров · "+KingdomSkin.captionPercent+"%");
         boolean enabled=switch(n){case 0->KingdomSkin.FOG;case 1->KingdomSkin.ASH;default->KingdomSkin.MOTION;};
-        return Component.m_237113_(LABELS[n]+(enabled?" · Вкл":" · Выкл"));
+        return Component.m_237113_((enabled?"[✓] ":"[ ] ")+LABELS[n]);
     }
     @Override protected void m_7856_(){
-        for(int i=0;i<3;i++){
+        for(int i=0;i<8;i++){
             int n=i;
             var button=Button.m_253074_(label(n),b->b.m_93666_(KingdomSkin.toggle(n)?label(n):Component.m_237113_("Ошибка сохранения")))
-                .m_252987_(f_96543_/2-105,f_96544_/2-44+i*24,210,20).m_253136_();
-            button.f_93623_=!Boolean.getBoolean("chronicles."+new String[]{"noFog","noParticles","noMotion"}[n]);
+                .m_252987_(f_96543_/2-105,f_96544_/2-84+i*19,210,18).m_253136_();
+            if(n<3)button.f_93623_=!Boolean.getBoolean("chronicles."+new String[]{"noFog","noParticles","noMotion"}[n]);
             m_142416_(button);
         }
         m_142416_(Button.m_253074_(Component.m_237113_("Готово"),b->m_7379_())
-            .m_252987_(f_96543_/2-105,f_96544_/2+46,210,20).m_253136_());
+            .m_252987_(f_96543_/2-105,f_96544_/2+85,210,20).m_253136_());
     }
     @Override public void m_7379_(){Minecraft.m_91087_().m_91152_(previous);}
     @Override public void m_88315_(GuiGraphics g,int x,int y,float partial){
         m_280039_(g);
-        g.m_280137_(f_96547_,"Эффекты Chronicles",f_96543_/2,f_96544_/2-64,0xffedc28b);
-        g.m_280137_(f_96547_,"Для частиц нужно движение фона",f_96543_/2,f_96544_/2+31,0xffded7c8);
+        g.m_280137_(f_96547_,"Эффекты Chronicles",f_96543_/2,f_96544_/2-99,0xffedc28b);
+        g.m_280137_(f_96547_,"Для частиц нужно движение фона",f_96543_/2,f_96544_/2+71,0xffded7c8);
         super.m_88315_(g,x,y,partial);
     }
 }

@@ -56,15 +56,24 @@ final class Routes {
     static boolean advance(Realm r,ServerLevel l,long now){
         var ex=r.exchange;
         if(ex.trips.isEmpty())return false;
-        var item=ex.trips.entrySet().stream().skip(Math.floorMod(ex.cursor++,ex.trips.size())).findFirst().orElseThrow();
+        var entries=ex.trips.entrySet().iterator();
+        for(int i=Math.floorMod(ex.cursor++,ex.trips.size());i>0;i--)entries.next();
+        var item=entries.next();
         UUID id=item.getKey();var leg=item.getValue();
+        if(leg.expired(now)){ex.trips.remove(id);return true;}
         if(now<leg.next)return false;
         Town from=ex.find(r,leg.origin),to=ex.find(r,leg.target);
-        if(from==null||to==null||now-leg.start>Exchange.JOURNEY||now<leg.start){
+        if(from==null||to==null){
             ex.trips.remove(id);return true;
         }
-        if(!(l.m_8791_(id) instanceof WanderingTrader e)||!free(e)||!Exchange.connected(from,to)||(from.closed||to.closed)||
-           !loaded(l,e.m_20183_(),Civilizations.center(to))){
+        var entity=l.m_8791_(id);
+        if(entity==null)return leg.suspend(now);
+        if(!(entity instanceof WanderingTrader e)||!e.m_6084_()){
+            ex.trips.remove(id);return true;
+        }
+        if(!loaded(l,e.m_20183_(),Civilizations.center(to)))return leg.suspend(now);
+        leg.resume(now);
+        if(!free(e)||!Exchange.connected(from,to)||from.closed||to.closed){
             leg.next=now+60;return true;
         }
         var pos=e.m_20183_();
@@ -78,7 +87,7 @@ final class Routes {
         if(now-leg.progress>100||e.m_21573_().m_26571_()||!leg.started){
             if(now-leg.progress>100){leg.progress=now;leg.failures++;}
             if(!walk(e,to,leg.failures)){
-                leg.next=now+Math.min(200,20*(++leg.failures));
+                leg.next=now+Math.min(Exchange.MAX_RETRY,20*(++leg.failures));
                 if(leg.failures>=8)ex.trips.remove(id);
                 return true;
             }

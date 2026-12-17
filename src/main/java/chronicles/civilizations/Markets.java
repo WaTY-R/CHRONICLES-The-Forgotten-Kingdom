@@ -26,18 +26,32 @@ final class Markets {
         here.book.links.put(neighbor.id,new Link(old.deals,old.ready,on,old.history));
         here.event(now,(on?"Введено эмбарго":"Снято эмбарго")+" · "+neighbor.name);
     }
-    static void record(Town town,Town other,int deals,long now,boolean sold){
+    static void record(Town town,Town other,int deals,long now,boolean sold,int price){
         Link last=town.book.with(other);
         var entries=new ArrayDeque<String>();
         if(!last.history.isBlank())entries.addAll(Arrays.asList(last.history.split(" / ")));
         while(entries.size()>=4)entries.removeFirst();
-        entries.addLast("Тик "+now+(sold?"  −1 мат., +2 пищи":"  +1 мат., −2 пищи"));
+        entries.addLast("Тик "+now+(sold?"  −1 мат., +"+price+" пищи":"  +1 мат., −"+price+" пищи"));
         town.book.links.put(other.id,new Link(deals,now+6000,last.embargo,String.join(" / ",entries)));
         // Mirror the last counters for previous read-only tools. Not used for decisions.
         town.deals=deals;town.nextTrade=now+6000;town.partner=other.id.toString();
     }
+    static final String[] SECTORS={"сельское хозяйство","камнеобработка","кузнечное ремесло","торговые ремёсла","рыболовство","ткачество","алхимия","исследования"};
     static String specialization(Town t){
         if(t.v.people==0)return "нет населения";
+        if(!t.people.observed.isEmpty()){
+            int[] jobs=new int[8];
+            for(String role:t.people.observed.values()){
+                int k=Guild.sector(role);
+                if(k>=0)jobs[k]++;
+            }
+            int best=0;boolean tie=false;
+            for(int i=1;i<jobs.length;i++){
+                if(jobs[i]>jobs[best]){best=i;tie=false;}
+                else if(jobs[i]==jobs[best])tie=true;
+            }
+            if(!tie)return SECTORS[best];
+        }
         if(t.v.farmers>t.v.artisans)return "сельское хозяйство";
         if(t.v.artisans>t.v.farmers)return "ремесло";
         return "смешанное хозяйство";
@@ -52,9 +66,15 @@ final class Markets {
         }
         n.m_128365_("markets1",data);
     }
+    private void isolate(Town t){
+        t.closed=true;
+        System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"Malformed partner ID, trade closed");
+    }
     void read(CompoundTag n,Town here){
         if(!n.m_128441_("markets1")){
-            if(!here.partner.isBlank()&&here.deals>0)links.put(UUID.fromString(here.partner),new Link(here.deals,here.nextTrade,false,""));
+            if(!here.partner.isBlank()&&here.deals>0)try{
+                links.put(UUID.fromString(here.partner),new Link(here.deals,here.nextTrade,false,""));
+            }catch(IllegalArgumentException bad){isolate(here);}
             return;
         }
         var data=n.m_128469_("markets1");
@@ -62,7 +82,10 @@ final class Markets {
             if(links.size()>=Realm.MAX-1)break;
             var item=data.m_128469_(key);
             String hist=item.m_128461_("history");
-            links.put(UUID.fromString(key),new Link(Village.bound(item.m_128451_("deals"),10000),
+            UUID partner;
+            try{partner=UUID.fromString(key);}catch(IllegalArgumentException bad){isolate(here);continue;}
+            if(partner.equals(here.id)||!partner.toString().equalsIgnoreCase(key)){isolate(here);continue;}
+            links.put(partner,new Link(Village.bound(item.m_128451_("deals"),10000),
                 Math.max(0,item.m_128454_("ready")),item.m_128471_("embargo"),hist.length()>280?"":hist));
         }
     }

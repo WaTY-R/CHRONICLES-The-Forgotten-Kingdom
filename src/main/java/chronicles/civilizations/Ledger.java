@@ -29,11 +29,20 @@ final class Ledger {
             "\nПрофессии   "+t.professions.replace("{","").replace("}","").replace("=", " × ")+
             "\n§Запасы\nПища   "+v.food+"     Материалы   "+v.materials+"     Казна   "+v.reserve+
             "\n§Развитие\n"+(v.paused?"Остановлено":"Период   "+t.period+" тиков")+"     Циклов   "+v.cycles+"\n"+t.people.summary()+"\n"+t.event;
-        String sites="§Пределы застройки\nРадиус   "+District.buildRadius(t)+" блоков\n"+
+        overview+="\n"+t.guild.summary();
+        String sites=t.planner.summary(t)+"§Пределы застройки\nРадиус   "+District.buildRadius(t)+" блоков\n"+
             (t.built>0?"Первая мастерская   "+t.built+"/22\n":"")+(d.designated?
             "Зона 17 × 17     "+d.x+", "+d.y+", "+d.z+(d.enabled?"    Активна":"    Остановлена"):"Зона пока не выделена")+"\n§Строительный журнал";
         for(var job:d.projects)sites+="\n"+job.status()+"   ·   "+d.cx(job.slot)+", "+d.cz(job.slot);
         if(d.projects.isEmpty())sites+="\nНет новых проектов";
+        sites+="\n§Отдельные участки";
+        if(t.annex.locked())sites+="\nОшибка данных. Объекты заблокированы.";
+        else for(var kind:Annex.Design.values()){
+            var site=t.annex.plots.get(kind);
+            sites+="\n"+kind.label+" · "+(site==null?"материалы "+kind.cost+" · стадия "+(kind.rank+1):
+                site.placed+"/"+site.plan.size()+" · "+site.x+", "+site.y+", "+site.z+
+                (site.complete()?" · готово":site==t.annex.active?" · работы":" · нужно разрешение"));
+        }
         var trade=new StringBuilder("§Рейсы");
         boolean route=false;
         for(var leg:r.exchange.trips.values())if(leg.origin.equals(t.id)||leg.target.equals(t.id)){
@@ -48,6 +57,10 @@ final class Ledger {
         for(var other:r.towns)if(other!=t&&t.distance(other.x,other.z)<=512*512){
             if(count++>=32){trade.append("\nПоказаны первые 32 поселения");break;}
             trade.append("\n№").append(r.towns.indexOf(other)+1).append("  ").append(other.name).append("   ·   ").append(Exchange.relationship(t,other));
+            Town seller=t.v.materials>=other.v.materials?t:other;
+            Town buyer=seller==t?other:t;
+            if(Exchange.eligible(t,other,player.m_284548_().m_46467_()))
+                trade.append("\nМатериал из «").append(seller.name).append("» · цена в пище ").append(seller.guild.price(seller.v,buyer.v));
             String recent=t.book.with(other).history();
             if(!recent.isBlank()&&trade.length()+recent.length()<5500)trade.append("\n").append(recent);
         }
