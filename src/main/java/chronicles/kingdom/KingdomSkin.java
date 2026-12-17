@@ -78,6 +78,7 @@ public final class KingdomSkin {
     static final ResourceLocation MIST=texture("mist"), CREST=texture("crest");
     public static boolean FOG=!Boolean.getBoolean("chronicles.noFog"),
         ASH=!Boolean.getBoolean("chronicles.noParticles"), MOTION=!Boolean.getBoolean("chronicles.noMotion");
+    public static int captionPercent=60;
     private static final java.nio.file.Path FX = java.nio.file.Path.of("config","chronicles-effects.properties");
     static {
         if(java.nio.file.Files.isRegularFile(FX)){
@@ -87,21 +88,24 @@ public final class KingdomSkin {
                 FOG &= !"false".equals(cfg.getProperty("fog"));
                 ASH &= !"false".equals(cfg.getProperty("particles"));
                 MOTION &= !"false".equals(cfg.getProperty("motion"));
+                int opacity=Integer.parseInt(cfg.getProperty("captionPercent","60"));
+                if(opacity>=0&&opacity<=100&&opacity%20==0)captionPercent=opacity;
             }catch(java.io.IOException|IllegalArgumentException ex){
                 System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"Cannot read effects preferences");
             }
         }
     }
     public static boolean toggle(int option){
+        int opacity=option==3?(captionPercent+20)%120:captionPercent;
         boolean fog=option==0?!FOG:FOG, ash=option==1?!ASH:ASH, motion=option==2?!MOTION:MOTION;
         try{
             java.nio.file.Files.createDirectories(FX.getParent());
             var tmp=java.nio.file.Files.createTempFile(FX.getParent(),"effects",".tmp");
             try{
-                java.nio.file.Files.writeString(tmp,"fog="+fog+"\nparticles="+ash+"\nmotion="+motion+"\n");
+                java.nio.file.Files.writeString(tmp,"fog="+fog+"\nparticles="+ash+"\nmotion="+motion+"\ncaptionPercent="+opacity+"\n");
                 java.nio.file.Files.move(tmp,FX,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }finally{java.nio.file.Files.deleteIfExists(tmp);}
-            FOG=fog;ASH=ash;MOTION=motion;
+            FOG=fog;ASH=ash;MOTION=motion;captionPercent=opacity;
             return true;
         }catch(java.io.IOException e){return false;}
     }

@@ -49,6 +49,10 @@ def skills():
         require(set(nodes) == set(definitions) == set(RANKS), branch)
         require(read(folder/'connections.json') == [list(RANKS[:2]), list(RANKS[1:])], branch)
         require(len({(v['x'], v['y']) for v in nodes.values()}) == 3, branch)
+        points = [(nodes[key]['x'],nodes[key]['y']) for key in RANKS]
+        for (x,y),(xx,yy) in zip(points,points[1:]):
+            require(48 <= xx-x <= 96 and abs(yy-y)<=32, (branch,points))
+        require(points[-1][0]-points[0][0]+48<=240,branch)
         category = read(folder/'category.json')
         require(category['icon']['data']['texture'] == f'chronicles_ui:textures/gui/emblems/{branch}.png', branch)
         dimensions(UI/f'textures/gui/emblems/{branch}.png', 96, 96)

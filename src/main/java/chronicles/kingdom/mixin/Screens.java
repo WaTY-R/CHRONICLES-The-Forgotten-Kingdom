@@ -203,9 +203,11 @@ abstract class MerchantSkin {
 abstract class CaptionSkin {
     @Redirect(method="m_280227_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphics;m_280509_(IIIII)V"))
     private void chroniclesCaptions(GuiGraphics g,int x,int y,int r,int b,int color){
-        g.m_280509_(x,y,r,b,color|0xA0000000);
-        g.m_280509_(x,y,r,y+1,0xB6948170);
-        g.m_280509_(x,y,x+1,b,0xFFB45543);
+        int alpha=KingdomSkin.captionPercent*255/100;
+        if(alpha==0)return;
+        g.m_280509_(x,y,r,b,(color&0xffffff)|(alpha<<24));
+        g.m_280509_(x,y,r,y+1,(alpha<<24)|0x948170);
+        g.m_280509_(x,y,x+1,b,(alpha<<24)|0xB45543);
     }
 }
 @Mixin(value=net.minecraft.client.gui.screens.LevelLoadingScreen.class,remap=false)
