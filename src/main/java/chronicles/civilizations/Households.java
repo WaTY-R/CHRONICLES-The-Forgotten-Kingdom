@@ -20,7 +20,7 @@ final class Households {
         long now=l.m_46467_();
         int oldAdults=t.people.adults,oldKin=t.people.kin,oldChildren=t.children;
         Residents.survey(t,l,villagers);
-        boolean meal=(t.built==Blueprint.pieces.size()||t.district.furnished)&&t.v.canFeed(t.children,t.people.free)&&now>=t.nextMeal;
+        boolean meal=t.v.canFeed(t.children,t.people.free)&&now>=t.nextMeal;
         int remaining=t.people.observed.size();
         for(var e:villagers){
             if(remaining==0)break;

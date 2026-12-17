@@ -25,8 +25,10 @@ final class Residents {
         a.free=(int)poi.m_27121_(h->h.m_203373_(home),center,32,Occupancy.HAS_SPACE);
         a.workplaces=(int)poi.m_27121_(h->h.m_203543_().map(k->JOBS.contains(k.m_135782_().m_135815_())).orElse(false),center,32,Occupancy.ANY);
         var live=snapshot(t,villagers);
-        a.kin=net.minecraftforge.fml.ModList.get().isLoaded("mca")?Families.related(l,live.keySet()):0;
         a.update(live,l.m_46467_());
+        a.ties.clear();a.kin=0;
+        a.familyKnown=net.minecraftforge.fml.ModList.get().isLoaded("mca");
+        if(a.familyKnown)Families.related(l,a);
         People.summarize(t,live);
     }
     static Map<UUID,String> snapshot(Town t,List<Villager> villagers){
@@ -40,14 +42,13 @@ final class Residents {
         return live;
     }
     static final class Families {
-        static int related(ServerLevel level,Set<UUID> live){
+        static void related(ServerLevel level,People people){
             var tree=forge.net.conczin.mca.server.world.data.FamilyTree.get(level);
-            int n=0;
-            for(var id:live){
+            for(var id:people.observed.keySet()){
                 var row=tree.getOrEmpty(id);
-                if(row.isPresent()&&(!row.get().children().isEmpty()||row.get().streamParents().findAny().isPresent()))n++;
+                if(row.isPresent())people.family(id,!row.get().children().isEmpty(),row.get().streamParents().findAny().isPresent());
             }
-            return n;
+
         }
     }
     static void leave(EntityLeaveLevelEvent event){

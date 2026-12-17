@@ -36,8 +36,32 @@ final class Markets {
         // Mirror the last counters for previous read-only tools. Not used for decisions.
         town.deals=deals;town.nextTrade=now+6000;town.partner=other.id.toString();
     }
+    static final String[] SECTORS={"сельское хозяйство","камнеобработка","кузнечное ремесло","торговые ремёсла","рыболовство","ткачество","алхимия","исследования"};
     static String specialization(Town t){
         if(t.v.people==0)return "нет населения";
+        if(!t.people.observed.isEmpty()){
+            int[] jobs=new int[8];
+            for(String role:t.people.observed.values()){
+                int k=switch(role.substring(role.indexOf(':')+1)){
+                    case "farmer","butcher"->0;
+                    case "mason"->1;
+                    case "armorer","toolsmith","weaponsmith"->2;
+                    case "fletcher","leatherworker"->3;
+                    case "fisherman"->4;
+                    case "shepherd"->5;
+                    case "cleric"->6;
+                    case "cartographer","librarian"->7;
+                    default->-1;
+                };
+                if(k>=0)jobs[k]++;
+            }
+            int best=0;boolean tie=false;
+            for(int i=1;i<jobs.length;i++){
+                if(jobs[i]>jobs[best]){best=i;tie=false;}
+                else if(jobs[i]==jobs[best])tie=true;
+            }
+            if(!tie)return SECTORS[best];
+        }
         if(t.v.farmers>t.v.artisans)return "сельское хозяйство";
         if(t.v.artisans>t.v.farmers)return "ремесло";
         return "смешанное хозяйство";

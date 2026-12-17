@@ -10,6 +10,17 @@ import net.minecraft.nbt.CompoundTag;
 /** Last observed residents, not a spawning queue. Absence never means death. */
 final class People {
     final Map<UUID,String> observed=new LinkedHashMap<>();
+    // Snapshot flags only. MCA owns the family tree, identities and relationship changes.
+    final Map<UUID,Integer> ties=new HashMap<>();
+    boolean familyKnown;
+    void family(UUID id,boolean parent,boolean hasParents){
+        int flags=(parent?1:0)|(hasParents?2:0);
+        if(flags!=0&&observed.containsKey(id))ties.put(id,flags);
+        else ties.remove(id);
+        kin=ties.size();
+    }
+    int parents(){return (int)ties.values().stream().filter(f->(f&1)!=0).count();}
+    int descendants(){return (int)ties.values().stream().filter(f->(f&2)!=0).count();}
     int beds,free,workplaces,kin,deaths,departed,adults,career;
     long when=-1;
     void update(Map<UUID,String> live,long now){
@@ -68,6 +79,8 @@ final class People {
     boolean remove(Realm.Town town,UUID id,boolean killed){
         if(observed.remove(id)==null)return false;
         town.members.remove(id);
+        ties.remove(id);
+        if(familyKnown)kin=ties.size();
         if(killed)deaths++;else departed++;
         summarize(town,observed);
         return true;
@@ -79,6 +92,11 @@ final class People {
         stats.m_128405_("family",kin);stats.m_128405_("deaths",deaths);stats.m_128405_("departed",departed);
         stats.m_128405_("grown",adults);stats.m_128405_("career",career);
         var ids=new CompoundTag();for(var e:observed.entrySet())ids.m_128359_(e.getKey().toString(),e.getValue());
+        if(familyKnown){
+            var flags=new CompoundTag();
+            ties.forEach((id,value)->flags.m_128405_(id.toString(),value));
+            stats.m_128365_("ties",flags);
+        }
         stats.m_128365_("residents",ids);n.m_128365_("census1",stats);
     }
     void read(CompoundTag n){
@@ -101,13 +119,23 @@ final class People {
                 observed.put(id,role);
             }catch(IllegalArgumentException badId){invalid++;}
         }
+        familyKnown=stats.m_128425_("ties",10);
+        ties.clear();
+        if(familyKnown){
+            var flags=stats.m_128469_("ties");
+            for(var id:observed.keySet()){
+                int flag=flags.m_128451_(id.toString());
+                if(flag>=1&&flag<=3)ties.put(id,flag);
+            }
+            kin=ties.size();
+        }
         if(invalid>0)System.getLogger("Chronicles").log(System.Logger.Level.WARNING,
             "Skipped invalid census UUIDs: "+invalid);
     }
     String summary(){
         if(when<0)return "Подробная перепись ожидается.";
         return "Перепись, тик "+when+". Кровати: "+beds+", занято "+Math.max(0,beds-free)+", свободно "+free+". Рабочие места: "+workplaces+
-            ". С роднёй в MCA: "+kin+". Повзрослели: "+adults+". Смен профессии: "+career+
+            ". "+(familyKnown?"Родня MCA: "+kin+", родители: "+parents()+", известны родители у "+descendants():"Родня MCA: нет подробной переписи")+". Повзрослели: "+adults+". Смен профессии: "+career+
             ". Смертей: "+deaths+". Выбытий из переписи: "+departed+".";
     }
 }

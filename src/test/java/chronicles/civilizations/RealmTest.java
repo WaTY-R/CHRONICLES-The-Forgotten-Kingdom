@@ -20,6 +20,11 @@ public class RealmTest {
         assert target.members.contains(worker)&&!source.people.observed.containsKey(worker);
         assert source.v.jobs==1&&source.v.farmers==0&&source.v.people==2&&target.v.farmers==1;
         assert !source.members.contains(worker)&&source.people.departed==1&&source.people.deaths==0;
+        target.people.familyKnown=true;
+        target.people.family(worker,true,true);
+        target.people.family(child,true,true);
+        assert target.people.kin==1&&target.people.parents()==1&&target.people.descendants()==1;
+        assert Markets.specialization(target).equals("сельское хозяйство");
         var state=towns.save(new CompoundTag());
         state.m_128469_("town0").m_128469_("census1").m_128469_("residents").m_128359_("broken","child");
         state.m_128469_("town0").m_128469_("markets1").m_128365_("bad",new CompoundTag());
@@ -40,8 +45,9 @@ public class RealmTest {
         source=saved.towns.get(0);
         target=saved.towns.get(1);
         assert source.people.observed.size()==2 && !source.people.remove(source,worker,true);
+        assert target.people.familyKnown&&target.people.parents()==1&&target.people.descendants()==1;
         assert target.people.remove(target,worker,true)&&!target.people.remove(target,worker,true);
-        assert target.people.deaths==1&&target.v.people==0&&target.v.farmers==0;
+        assert target.people.ties.isEmpty()&&target.people.kin==0&&target.people.deaths==1&&target.v.people==0&&target.v.farmers==0;
         source.people.update(java.util.Map.of(smith,"minecraft:mason",child,"minecraft:farmer"),30);
         assert source.people.departed==1&&source.people.adults==1;
         System.out.println("PASS migration, workforce, death attribution, invalid census UUID, maturation");
