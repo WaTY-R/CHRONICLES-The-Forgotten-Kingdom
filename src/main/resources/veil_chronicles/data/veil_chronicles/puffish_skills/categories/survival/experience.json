@@ -1,0 +1,36 @@
+{
+  "experience_per_level": {
+    "type": "expression",
+    "data": {
+      "expression": "24 + level * 8"
+    }
+  },
+  "sources": [
+    {
+      "type": "puffish_skills:increase_stat",
+      "data": {
+        "variables": {
+          "matching": {
+            "operations": [
+              {
+                "type": "get_stat"
+              },
+              {
+                "type": "puffish_skills:test",
+                "data": {
+                  "stat": "minecraft.custom:minecraft.sleep_in_bed"
+                }
+              }
+            ]
+          }
+        },
+        "experience": [
+          {
+            "condition": "matching",
+            "expression": "18"
+          }
+        ]
+      }
+    }
+  ]
+}

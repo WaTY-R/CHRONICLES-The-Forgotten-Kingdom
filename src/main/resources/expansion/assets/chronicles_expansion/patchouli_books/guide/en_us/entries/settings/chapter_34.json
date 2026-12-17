@@ -1,0 +1,12 @@
+{
+  "name": "Ресурспаки и визуальный стиль",
+  "icon": "minecraft:writable_book",
+  "category": "chronicles_expansion:settings",
+  "sortnum": 34,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Chronicles UI должен быть активен поверх основных ресурсов сборки. Панорама и эффекты кнопок также зависят от клиентского мода оформления."
+    }
+  ]
+}

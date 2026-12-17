@@ -1,0 +1,12 @@
+{
+  "name": "Подземелья и структуры",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 31,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Генерацию изменяют Terralith и установленные моды построек. Подготовь пищу, свет и путь отступления, прежде чем заходить в руины."
+    }
+  ]
+}

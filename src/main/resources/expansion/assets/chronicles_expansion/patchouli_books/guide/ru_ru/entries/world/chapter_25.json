@@ -1,0 +1,12 @@
+{
+  "name": "Дружба и репутация",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 25,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Используй штатные взаимодействия MCA. Текст подсказки от ИИ сам по себе не подтверждает изменения игровых отношений."
+    }
+  ]
+}

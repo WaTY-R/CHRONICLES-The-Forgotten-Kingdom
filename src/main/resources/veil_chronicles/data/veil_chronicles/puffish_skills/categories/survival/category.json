@@ -1,0 +1,20 @@
+{
+  "title": {
+    "translate": "veil_chronicles.survival",
+    "fallback": "Выживание"
+  },
+  "icon": {
+    "type": "texture",
+    "data": {
+      "texture": "chronicles_ui:textures/gui/emblems/survival.png"
+    }
+  },
+  "background": {
+    "texture": "chronicles_ui:textures/gui/skills_bg.png",
+    "width": 448,
+    "height": 248,
+    "position": "fill"
+  },
+  "unlocked_by_default": true,
+  "starting_points": 0
+}

@@ -1,0 +1,112 @@
+{
+  "apprentice": {
+    "title": {
+      "translate": "veil_chronicles.smithing.apprentice",
+      "fallback": "Ученик кузнеца"
+    },
+    "description": {
+      "translate": "veil_chronicles.smithing.apprentice.desc",
+      "fallback": "Твёрдость брони +0,5. Забирай выплавленную медь или железо из печи."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:raw_iron"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/smithing_available.png",
+        "locked": "veil_chronicles:textures/frames/smithing_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/smithing_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/smithing_affordable.png"
+      }
+    },
+    "cost": 1,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/smithing_apprentice"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.armor_toughness",
+          "value": 0.5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "journeyman": {
+    "title": {
+      "translate": "veil_chronicles.smithing.journeyman",
+      "fallback": "Железная броня"
+    },
+    "description": {
+      "translate": "veil_chronicles.smithing.journeyman.desc",
+      "fallback": "Разрешает носить железную броню."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_chestplate"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/smithing_available.png",
+        "locked": "veil_chronicles:textures/frames/smithing_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/smithing_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/smithing_affordable.png"
+      }
+    },
+    "cost": 2,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/smithing_journeyman"
+        }
+      }
+    ]
+  },
+  "master": {
+    "title": {
+      "translate": "veil_chronicles.smithing.master",
+      "fallback": "Алмазная броня"
+    },
+    "description": {
+      "translate": "veil_chronicles.smithing.master.desc",
+      "fallback": "Разрешает носить алмазную броню."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:diamond_chestplate"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/smithing_available.png",
+        "locked": "veil_chronicles:textures/frames/smithing_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/smithing_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/smithing_affordable.png"
+      }
+    },
+    "cost": 3,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/smithing_master"
+        }
+      }
+    ]
+  }
+}

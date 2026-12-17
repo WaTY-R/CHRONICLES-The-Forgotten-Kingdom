@@ -1,0 +1,12 @@
+{
+  "name": "Ограничения брони",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 17,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Железная и алмазная броня требуют навыков кузнечного дела. Замедление от веса экипировки относится к отдельной механике."
+    }
+  ]
+}

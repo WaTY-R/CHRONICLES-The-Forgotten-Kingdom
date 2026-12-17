@@ -1,0 +1,128 @@
+{
+  "apprentice": {
+    "title": {
+      "translate": "veil_chronicles.survival.apprentice",
+      "fallback": "Первый привал"
+    },
+    "description": {
+      "translate": "veil_chronicles.survival.apprentice.desc",
+      "fallback": "Запас здоровья +1. Спи в кровати."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:campfire"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/survival_available.png",
+        "locked": "veil_chronicles:textures/frames/survival_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/survival_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/survival_affordable.png"
+      }
+    },
+    "cost": 1,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/survival_apprentice"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "journeyman": {
+    "title": {
+      "translate": "veil_chronicles.survival.journeyman",
+      "fallback": "Второе дыхание"
+    },
+    "description": {
+      "translate": "veil_chronicles.survival.journeyman.desc",
+      "fallback": "Даёт дополнительное очко здоровья."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:bread"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/survival_available.png",
+        "locked": "veil_chronicles:textures/frames/survival_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/survival_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/survival_affordable.png"
+      }
+    },
+    "cost": 2,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/survival_journeyman"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "master": {
+    "title": {
+      "translate": "veil_chronicles.survival.master",
+      "fallback": "Бывалый путник"
+    },
+    "description": {
+      "translate": "veil_chronicles.survival.master.desc",
+      "fallback": "Даёт ещё очко здоровья."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:compass"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/survival_available.png",
+        "locked": "veil_chronicles:textures/frames/survival_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/survival_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/survival_affordable.png"
+      }
+    },
+    "cost": 3,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/survival_master"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.max_health",
+          "value": 1,
+          "operation": "addition"
+        }
+      }
+    ]
+  }
+}

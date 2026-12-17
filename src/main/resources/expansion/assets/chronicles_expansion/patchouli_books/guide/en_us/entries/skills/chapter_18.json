@@ -1,0 +1,12 @@
+{
+  "name": "Получение опыта и очков",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 18,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "У каждой ветки свой источник опыта и запас очков. В обычной цепочке три узла стоят одно, два и три очка соответственно."
+    }
+  ]
+}

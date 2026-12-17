@@ -1,0 +1,12 @@
+{
+  "name": "Древо навыков F4",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 8,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Шесть веток показывают закрытые, доступные и изученные узлы. Наведи указатель на значок, чтобы увидеть назначение навыка."
+    }
+  ]
+}

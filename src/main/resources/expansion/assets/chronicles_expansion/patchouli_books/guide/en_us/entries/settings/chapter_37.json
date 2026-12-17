@@ -1,0 +1,12 @@
+{
+  "name": "Решение распространённых проблем",
+  "icon": "minecraft:writable_book",
+  "category": "chronicles_expansion:settings",
+  "sortnum": 37,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Проверь Java 17 x64 и Forge 47.4.28. При ошибке после включения шейдера вернись к проверенному режиму без шейдеров и сохрани latest.log."
+    }
+  ]
+}

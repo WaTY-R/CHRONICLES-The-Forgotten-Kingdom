@@ -1,0 +1,12 @@
+{
+  "name": "Кузнечное дело",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 13,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Второй и третий узлы открывают ванильные железную и алмазную броню. Опыт ветки настроен на статистику изготовления железного слитка."
+    }
+  ]
+}

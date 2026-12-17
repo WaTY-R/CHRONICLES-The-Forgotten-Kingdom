@@ -1,0 +1,74 @@
+plugins { id 'java' }
+group = 'chronicles'
+if (JavaVersion.current() != JavaVersion.VERSION_17) throw new GradleException('JDK 17 required')
+def python = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
+def setup = tasks.register('prepareForge', Exec) {
+    commandLine python, 'gradle/bootstrap.py', 'prepare'
+}
+def lock = new groovy.json.JsonSlurper().parse(file('gradle/dependencies.json'))
+def vanilla = files(lock.keySet().findAll { it.endsWith('.jar') && !(it in ['installer.jar','1.20.1.jar']) }.collect { ".chronicles/deps/$it" })
+def libraries = fileTree('.chronicles/client/libraries') {
+    include "**/client-${minecraftVersion}-20230612.114412-srg.jar",
+            "**/forge-${minecraftVersion}-${forgeVersion}-universal.jar",
+            "**/fmlloader-${minecraftVersion}-${forgeVersion}.jar",
+            "**/fmlcore-${minecraftVersion}-${forgeVersion}.jar",
+            "**/javafmllanguage-${minecraftVersion}-${forgeVersion}.jar",
+            '**/mixin-0.8.5.jar','**/eventbus-6.2.33.jar','**/mergetool-1.1.5-api.jar'
+}
+dependencies {
+    compileOnly vanilla, libraries
+    testImplementation vanilla, libraries
+}
+tasks.withType(JavaCompile).configureEach {
+    dependsOn setup
+    options.encoding = 'UTF-8'
+    options.release = 17
+    options.compilerArgs += ['-proc:none']
+}
+tasks.withType(Jar).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+tasks.jar.enabled = false
+tasks.processResources.enabled = false
+def modules = [expansion:'expansion',civilizations:'civilizations',kingdom_ui:'kingdom',veil_chronicles:null]
+modules.each { id,pkg ->
+    def artifact=tasks.register(id+'Jar', Jar) {
+        dependsOn classes
+        archiveBaseName = pkg ? 'chronicles-'+id.replace('_','-') : 'veil-chronicles'
+        if(!pkg) archiveVersion='1.0.1'
+        if(pkg) from(sourceSets.main.output.classesDirs) { include "chronicles/${pkg}/**" }
+        from("src/main/resources/$id") { exclude 'META-INF/MANIFEST.MF' }
+        if(id=='kingdom_ui')manifest.from('src/main/resources/kingdom_ui/META-INF/MANIFEST.MF')
+    }
+    assemble.dependsOn artifact
+}
+def checks = [
+    'civilizations.VillageTest','civilizations.RealmTest','civilizations.ProvinceTest',
+    'civilizations.HousingTest','civilizations.Shift090','expansion.Oath090',
+    'expansion.SealChecks','expansion.CouncilChecks','expansion.SseDataReaderTest',
+    'expansion.MemoryChecks','expansion.QuestDataChecks'
+]
+checks.each { name ->
+    def spec=tasks.register('verify'+name.tokenize('.').last(),JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'chronicles.'+name
+        enableAssertions = true
+        jvmArgs '-Dfile.encoding=UTF-8'
+    }
+    test.dependsOn spec
+}
+tasks.test { exclude '**/*' }
+tasks.register('checksums') {
+    dependsOn assemble
+    doLast {
+        def hashes=fileTree('build/libs').matching{ include '*.jar' }.files.sort().collect { f ->
+            java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()+'  '+f.name
+        }
+        if(hashes.size()!=4)throw new GradleException('Expected four modules. Run clean build.')
+        file('build/SHA256SUMS').text=hashes.join('\n')+'\n'
+    }
+}
+build.dependsOn checksums

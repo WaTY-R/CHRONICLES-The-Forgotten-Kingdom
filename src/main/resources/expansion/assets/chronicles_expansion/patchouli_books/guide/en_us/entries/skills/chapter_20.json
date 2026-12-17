@@ -1,0 +1,12 @@
+{
+  "name": "Артефакты и аксессуары",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 20,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Curios добавляет отдельные слоты. Назначение и условия работы конкретного аксессуара обычно указаны в его подсказке."
+    }
+  ]
+}
