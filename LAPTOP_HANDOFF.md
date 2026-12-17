@@ -2,7 +2,7 @@
 
 17 декабря 2026 · Minecraft 1.20.1 · Forge 47.4.28 · Java 17 · Gradle 8.10.2
 
-**Рабочая точка для игровых проверок** — [PR #83](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/pull/83), ветка `fix/099-offline-regressions`. Последний коммит с изменением кода — [2f2c0ab](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/commit/2f2c0abf1b3d00bbc6f3256656ba750d54cbd346). В последующих правках этой передачи менялась только документация. [Issue #6](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/issues/6) остаётся открытым. Релиз 1.0.0 не подготовлен к публикации.
+**Рабочая точка для игровых проверок** — [PR #83](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/pull/83), ветка `fix/099-offline-regressions`. Последний коммит игрового кода — [7d309ef](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/commit/7d309efab41ec44d74ce78f1f900e6bb44c4a555). В итоговое дерево включены документация и отдельный установщик из dev 9ca4892. [Issue #6](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/issues/6) остаётся открытым. Релиз 1.0.0 не подготовлен к публикации.
 
 | Блок | Результат |
 |---|---|
@@ -13,6 +13,10 @@
 | Интерфейс | ff170eb. Клиентский JAR содержит общие ресурсы chronicles_ui. Для F4 сохранено имя skills_bg с запасной текстурой obsidian. При отсутствии полных панорам и рамок используются доступные ресурсы, штатная панель остаётся видимой без оверлея. Дополнительный пакет resources/ui095 включает модели печатей и замены звуков. |
 | Поселения и проверка данных | 2f2c0ab. Один снимок жителей для профессий и хозяйства, пересчёт после переселения и смерти, пропуск повреждённого UUID с предупреждением. Расходы, длительность цикла и награды не изменялись. В tools/verify.py добавлена проверка связей ресурсов и навыков. |
 
+## Финальная передача
+
+Сверить снимок по results/FINAL.md в комплекте. Для точного воспроизведения после клонирования выполнить git switch --detach с указанным там полным SHA. Установщик уже прошёл [#84](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/pull/84) и [#85](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/pull/85). [Установка и откат](INSTALLATION.md), [проблемы](docs/KNOWN_ISSUES.md), [обязательные условия](RELEASE_CHECKLIST.md). Начать с проверки хешей, копии закрытого экземпляра и GAME_QA.csv. Использовать только один из вариантов пакета.
+
 ## Продолжение дома
 
 1. Закрыть игру. Сделать отдельную копию домашнего профиля и сохранить местные изменения. Сверить [недостающие материалы](MISSING_FILES.md). Проверять на отдельной копии мира.
@@ -21,7 +25,7 @@
 ```powershell
 git clone --branch fix/099-offline-regressions https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom.git ChroniclesQA
 Set-Location ChroniclesQA
-git switch --detach 2f2c0abf1b3d00bbc6f3256656ba750d54cbd346
+git rev-parse HEAD
 python tools/verify.py
 python tools/test_profiles.py
 python tools/fetch_mod.py
