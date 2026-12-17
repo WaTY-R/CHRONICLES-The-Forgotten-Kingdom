@@ -132,3 +132,7 @@
 
 ### feat(civilizations): schedule bounded sites and live builders under owner consent
 Одна проверка площадки либо шаг стройки за очередь. Повторное использование District, Annex и Housing, проверка взрослого работника, доступности чанков и разрешения. Реальная работа Forge и MCA ожидает игры.
+
+
+### feat(economy): prioritize warehouse orders and exchange surplus on arrival
+Приоритет смен зависит от дефицита, доступности специалиста и опыта. Один встречный груз на успешную сделку. Старые цены, рецепты и ограничения склада сохранены.

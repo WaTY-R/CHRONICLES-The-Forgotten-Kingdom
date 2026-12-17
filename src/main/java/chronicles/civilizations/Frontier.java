@@ -112,15 +112,25 @@ public final class Frontier {
         boolean archive=Industry.facility(l,t,Annex.Design.CATHEDRAL,0,0,-3,"bookshelf");
         boolean tavern=Industry.facility(l,t,Annex.Design.TAVERN,2,0,-2,"composter");
         int size=villagers.size();
+        record Shift(int index,int sector,int score,net.minecraft.nbt.CompoundTag data){}
+        var queue=new ArrayList<Shift>();
+        boolean library=archive||Industry.ready(l,t,Kind.LIBRARY,"bookshelf");
         for(int i=0;i<Math.min(96,size);i++){
             int index=(t.guild.cursor+i)%size;
             var npc=villagers.get(index);
             String role=t.people.observed.get(npc.m_20148_());
             if(role==null||npc.m_20148_().equals(t.planner.worker)||!Builders.free(npc))continue;
             int sector=Guild.sector(role);
-            if(sector==7&&!archive&&!Industry.ready(l,t,Kind.LIBRARY,"bookshelf"))continue;
-            if(sector>=0&&t.guild.work(v,((IForgeEntity)(Object)npc).getPersistentData(),sector,now,shop,water)){
-                t.guild.cursor=(index+1)%size;
+            if(sector<0||sector==7&&!library)continue;
+            var data=((IForgeEntity)(Object)npc).getPersistentData();
+            if(!Guild.available(data,now))continue;
+            int score=t.guild.need(v,sector)*4+Guild.tier(Guild.practice(data,sector));
+            queue.add(new Shift(index,sector,score,data));
+        }
+        queue.sort(Comparator.comparingInt(Shift::score).reversed());
+        for(var shift:queue){
+            if(t.guild.work(v,shift.data(),shift.sector(),now,shop,water)){
+                t.guild.cursor=(shift.index()+1)%size;
                 break;
             }
         }

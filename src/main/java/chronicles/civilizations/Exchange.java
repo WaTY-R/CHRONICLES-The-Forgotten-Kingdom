@@ -71,8 +71,9 @@ final class Exchange {
         int deals=Math.min(10000,Markets.count(a,b)+1);
         Markets.record(exporter,importer,deals,now,true,price);
         Markets.record(importer,exporter,deals,now,false,price);
-        exporter.event(now,"Обмен с «"+importer.name+"»: −1 материал, +"+price+" пищи");
-        importer.event(now,"Обмен с «"+exporter.name+"»: +1 материал, −"+price+" пищи");
+        String freight=Guild.freight(exporter,importer);
+        exporter.event(now,"Обмен с «"+importer.name+"»: −1 материал, +"+price+" пищи"+freight);
+        importer.event(now,"Обмен с «"+exporter.name+"»: +1 материал, −"+price+" пищи"+freight);
         return true;
     }
     boolean depart(UUID id,Town a,Town b,long now,boolean accepted){

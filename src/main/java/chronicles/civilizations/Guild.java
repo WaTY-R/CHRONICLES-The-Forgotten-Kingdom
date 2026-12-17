@@ -34,6 +34,31 @@ final class Guild {
         var data=npc.m_128469_("chroniclesCraft1");
         return !data.m_128441_("next")||data.m_128425_("next",4)&&now>=data.m_128454_("next");
     }
+    int need(Village v,int i){
+        int target=2+v.rank();
+        if((i==0||i==4)&&v.food<3*v.people+6)target+=4;
+        if(i==1&&stock[2]<2||i==5&&stock[3]<2||i==6&&stock[7]<2)target+=2;
+        return target-stock[i];
+    }
+    int demand(Village v){
+        int best=0;
+        for(int i=1;i<8;i++)if(need(v,i)>need(v,best))best=i;
+        return need(v,best)>0?best:-1;
+    }
+    // Optional one-for-one freight on an already settled route, never a second debit of food.
+    static String freight(Realm.Town a,Realm.Town b){
+        Guild left=a.guild,right=b.guild;
+        int send=-1,receive=-1;
+        for(int i=0;i<8;i++){
+            int x=left.need(a.v,i),y=right.need(b.v,i);
+            if(x<0&&y>0&&(send<0||y>right.need(b.v,send)))send=i;
+            if(y<0&&x>0&&(receive<0||x>left.need(a.v,receive)))receive=i;
+        }
+        if(send<0||receive<0)return "";
+        left.stock[send]--;right.stock[send]++;
+        right.stock[receive]--;left.stock[receive]++;
+        return " · "+GOODS[send]+" ↔ "+GOODS[receive];
+    }
     boolean work(Village v,CompoundTag npc,int i,long now,boolean shop,boolean river){
         if(i<0||i>=8||v.paused||v.people==0||now<0||now>Long.MAX_VALUE-6000)return false;
         var key="chroniclesCraft1";

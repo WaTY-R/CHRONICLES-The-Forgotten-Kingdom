@@ -106,9 +106,11 @@ final class CivilizationPlanner {
         var a=t.annex.active;var j=t.district.active();
         String work=j!=null?j.status():a!=null?a.kind.label+" "+a.placed+"/"+a.plan.size():
             goal==null?"Нет задания":goal.label();
+        int order=t.guild.demand(t.v);
         return "§Планы цивилизации\nРазвитие "+flag(!t.v.paused)+" · стройка "+flag(build)+
             " · торговля "+flag(!t.closed)+" · расширение "+flag(expand)+
             "\nПища "+t.v.food+"/"+target(t.v)+" · свободных кроватей "+t.people.free+" · рабочих мест "+t.people.workplaces+
+            "\nЗаказ склада · "+(order<0?"запасы достаточны":Guild.GOODS[order])+
             "\n"+work+(goal==null?"":" · "+goal.why+" · цена "+goal.cost()+" мат.")+
             "\n"+(locked()?"Запись изолирована":t.v.paused?"Пауза":status)+
             "\nРаботник · "+(worker==null?"нет":assignment+" "+worker.toString().substring(0,8))+"\n";
