@@ -65,6 +65,11 @@ final class Guild {
         if(stock[7]>0&&stock[3]>0){stock[7]--;stock[3]--;v.reserve++;return true;}
         return false;
     }
+    boolean relief(Village v,boolean tavern){
+        if(!tavern||v.paused||v.people<1||v.food>=v.people*2||stock[0]==0||stock[4]==0)return false;
+        stock[0]--;stock[4]--;v.food+=2;
+        return true;
+    }
     int price(Village seller,Village buyer){
         if(shifts==0)return 2;
         if(seller.materials>=seller.people*6+32&&buyer.food<buyer.people*3)return 1;

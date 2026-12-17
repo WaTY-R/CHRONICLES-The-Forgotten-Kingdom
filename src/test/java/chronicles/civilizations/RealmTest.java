@@ -8,7 +8,17 @@ public class RealmTest {
         a.v.food=1000;a.v.materials=200;b.v.food=8;
         var g=a.guild;
         assert g.price(a.v,b.v)==2;
+        var relief=new Guild();
         var worker=new CompoundTag();
+        assert relief.work(a.v,new CompoundTag(),0,0,false,false);
+        assert relief.work(a.v,new CompoundTag(),4,0,false,true);
+        assert !relief.relief(b.v,false)&&relief.relief(b.v,true)&&!relief.relief(b.v,true);
+        assert b.v.food==10;b.v.food=8;
+        assert !relief.work(a.v,new CompoundTag(),6,0,false,false);
+        var full=new Guild();
+        for(int j=0;j<Guild.LIMIT;j++)assert full.work(a.v,new CompoundTag(),0,0,false,false);
+        int before=a.v.food;
+        assert !full.work(a.v,worker,0,0,false,false)&&before==a.v.food&&Guild.practice(worker,0)==0;
         assert !g.work(a.v,worker,2,0,true,true);
         assert !g.work(a.v,worker,4,0,true,false);
         assert g.work(a.v,worker,1,0,true,true);

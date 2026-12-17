@@ -101,11 +101,16 @@ public final class Frontier {
         }
     }
     boolean warehouse=Industry.ready(l,t,Kind.STORE,"barrel");
-    boolean shop=Industry.ready(l,t,Kind.SHOP,"smithing_table");
+    boolean shop=Industry.ready(l,t,Kind.SHOP,"smithing_table")||
+        Industry.facility(l,t,Annex.Design.CASTLE,0,0,-3,"smithing_table");
     var gain=output(ripe,v.farmers,v.artisans,shop,warehouse,v.food,v.materials);
     v.food+=gain[0];v.materials+=gain[1];
     if(warehouse&&!villagers.isEmpty()){
-        boolean water=terrain(l,Civilizations.center(t))==Province.Landscape.WATER;
+        boolean water=terrain(l,Civilizations.center(t))==Province.Landscape.WATER||
+            (Industry.facility(l,t,Annex.Design.PORT,-2,1,2,"cartography_table")&&
+             Industry.facility(l,t,Annex.Design.PORT,0,-1,-2,"water"));
+        boolean archive=Industry.facility(l,t,Annex.Design.CATHEDRAL,0,0,-3,"bookshelf");
+        boolean tavern=Industry.facility(l,t,Annex.Design.TAVERN,2,0,-2,"composter");
         int size=villagers.size();
         for(int i=0;i<Math.min(96,size);i++){
             int index=(t.guild.cursor+i)%size;
@@ -113,12 +118,14 @@ public final class Frontier {
             String role=t.people.observed.get(npc.m_20148_());
             if(role==null||npc.m_6162_()||!npc.m_6084_())continue;
             int sector=Guild.sector(role);
+            if(sector==7&&!archive&&!Industry.ready(l,t,Kind.LIBRARY,"bookshelf"))continue;
             if(sector>=0&&t.guild.work(v,((IForgeEntity)(Object)npc).getPersistentData(),sector,now,shop,water)){
                 t.guild.cursor=(index+1)%size;
                 break;
             }
         }
-        if(t.guild.order(v))t.event(now,"Склад выполнил заказ · казна +1");
+        if(t.guild.relief(v,tavern))t.event(now,"Таверна · зерно и улов обменены на две единицы пищи");
+        else if(t.guild.order(v))t.event(now,"Склад выполнил заказ · казна +1");
     }
     if(gain[0]!=0||gain[1]!=0)t.event(now,"Смена на складе. Пища "+gain[0]+", материалы +"+gain[1]);
  }

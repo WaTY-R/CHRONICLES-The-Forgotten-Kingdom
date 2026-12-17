@@ -85,7 +85,7 @@ final class Zoning {
             return "Нужны владелец, свободная активная зона и подходящая стадия.";
         var site=a.plots.get(kind);
         if(site==null)site=new Annex.Site(kind,pos.m_123341_(),pos.m_123342_(),pos.m_123343_(),d.style);
-        if(!pos.equals(new BlockPos(site.x,site.y,site.z))||!site.affordable(t.v)||!a.space(t,site)||!clear(l,p,site))
+        if(!d.withinPermit(p.m_20183_().m_123331_(pos))||!pos.equals(new BlockPos(site.x,site.y,site.z))||!site.affordable(t.v)||!a.space(t,site)||!clear(l,p,site))
             return "Проверь материалы, координаты, основание и свободный объём. Завершённые объекты не повторяются.";
         a.plots.put(kind,site);a.active=site;
         t.event(l.m_46467_(),"Разрешено строительство · "+kind.label);return t.event;
