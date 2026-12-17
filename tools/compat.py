@@ -18,6 +18,8 @@ def convert(node):
             effects.append('{Id:%db,Amplifier:%db,Duration:%d}'%(ident,fx.get('amplifier',0),fx['duration']))
         tag='{Potion:"minecraft:water",CustomPotionColor:%d,CustomPotionEffects:[%s]}'%(contents['custom_color'],','.join(effects))
         node.update(function='minecraft:set_nbt',tag=tag)
+    if node.get('name')=='enlightened_end:ender_smithing_template':
+        node['name']='enlightened_end:adamantite_smithing_template'
     if node.get('enchantments')==['enlightened_end:frost_aspect','enlightened_end:permafrost_curse']:
         node['enchantments']=['minecraft:frost_walker','enlightened_end:permafrost_curse']
     for child in node.values():convert(child)
@@ -59,7 +61,7 @@ def build(root):
                     or n in {f'data/fabric/tags/blocks/mineable/needs_tool_level_{i}.json' for i in range(4)}):
                     files[n]=patch(n,archive.read(n).decode())
     if len(files)!=12:raise ValueError(sorted(files))
-    files['pack.mcmeta']={'pack':{'pack_format':15,'description':'Chronicles 0.9.9 · local compatibility'}}
+    files['pack.mcmeta']={'pack':{'pack_format':15,'description':'Chronicles 0.9.9 В· local compatibility'}}
     target.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=target.parent) as temp:
         base=Path(temp)/'new'

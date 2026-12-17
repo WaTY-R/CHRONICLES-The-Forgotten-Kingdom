@@ -22,6 +22,9 @@ public final class DialogueChecks {
         assert FactTopic.legend("Расскажи короткую легенду о звёздах.");
         assert FactTopic.legend("Tell me a legend");
         assert !FactTopic.legend("Это легенда?");
+        assert Stories.speak("Расскажи легенду",false,true,false,"x").contains("небо");
+        assert Stories.speak("Что делать?",false,true,false,"next").contains("next");
+        assert Stories.speak("Как взять кирку?",false,false,true,"").contains("F4");
         var config=Files.createTempFile("chronicles-test",".properties");
         var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         var workers=Executors.newCachedThreadPool();
@@ -52,6 +55,12 @@ public final class DialogueChecks {
             Files.writeString(config,"responseTimeoutSeconds=1\nmessageLimit=9999");
             model.load(config);
             assert model.limit()==4000 && model.timeoutNanos()==2_000_000_000L;
+            Files.writeString(config,"scriptedOnly=true");
+            model.load(config);
+            assert model.scripted();
+            Files.writeString(config,"responseTimeoutSeconds=2");
+            model.load(config);
+            assert !model.scripted();
             server.start();
             var payload=new JsonObject();
             assert model.stream(new LocalDialogueModel.Request(),payload,x->{}).equals("Привет");
