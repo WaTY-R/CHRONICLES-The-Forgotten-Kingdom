@@ -60,11 +60,17 @@ final class Routes {
         UUID id=item.getKey();var leg=item.getValue();
         if(now<leg.next)return false;
         Town from=ex.find(r,leg.origin),to=ex.find(r,leg.target);
-        if(from==null||to==null||now-leg.start>Exchange.JOURNEY||now<leg.start){
+        if(from==null||to==null||leg.expired(now)){
             ex.trips.remove(id);return true;
         }
-        if(!(l.m_8791_(id) instanceof WanderingTrader e)||!free(e)||!Exchange.connected(from,to)||(from.closed||to.closed)||
-           !loaded(l,e.m_20183_(),Civilizations.center(to))){
+        var entity=l.m_8791_(id);
+        if(entity==null)return leg.suspend(now);
+        if(!(entity instanceof WanderingTrader e)||!e.m_6084_()){
+            ex.trips.remove(id);return true;
+        }
+        if(!loaded(l,e.m_20183_(),Civilizations.center(to)))return leg.suspend(now);
+        leg.resume(now);
+        if(!free(e)||!Exchange.connected(from,to)||from.closed||to.closed){
             leg.next=now+60;return true;
         }
         var pos=e.m_20183_();
