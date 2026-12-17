@@ -106,7 +106,7 @@ public final class Civilizations {
         ServerLevel l=e.getServer().m_129783_();long now=l.m_46467_();
         Census c=data(l);
         if(now%2==1&&Routes.advance(c.realm,l,now))c.m_77762_();
-        if(now%100==0){discover(l,c);return;}
+        if(now%SimulationBudget.LIVE.discoveryTicks()==0){discover(l,c);return;}
         if(now%40==2&&!c.realm.towns.isEmpty()){
             Town market=c.realm.towns.get(Math.floorMod(c.trade++,c.realm.towns.size()));
             if(market.people.when<0&&loaded(l,center(market))&&l.m_6907_().stream().anyMatch(p->p.m_20183_().m_123331_(center(market))<6400)){
@@ -119,8 +119,8 @@ public final class Civilizations {
             Town site=c.realm.towns.get(Math.floorMod(c.site++,c.realm.towns.size()));
             if(Worksite.tick(l,site,now)||Zoning.tick(l,site,now))c.m_77762_();
         }
-        Town t=c.realm.next();
-        if(t==null||t.v.paused||now-t.v.last<t.period)return;
+        Town t=c.realm.due(now,SimulationBudget.LIVE.townChecks());
+        if(t==null)return;
         BlockPos b=center(t);
         if(l.m_6907_().stream().anyMatch(p->p.m_20183_().m_123331_(b)<6400)&&loaded(l,b))scan(l,t);
         if(t.step(now))c.m_77762_();

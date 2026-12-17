@@ -74,7 +74,9 @@ final class LocalDialogueModel {
         }
     }
 
+    boolean scripted(){return Boolean.parseBoolean(settings.getProperty("scriptedOnly","false"));}
     void warmUp() {
+        if(scripted())return;
         if (healthy()) return;
         synchronized (this) {
             if (stopped || owned != null && owned.isAlive()) return;
@@ -126,7 +128,7 @@ final class LocalDialogueModel {
 
     String stream(Request request, JsonObject payload, Consumer<String> update) throws IOException, InterruptedException {
         request.check();
-        if(stopped)throw new IOException("Model stopped");
+        if(stopped || scripted())throw new IOException("Model stopped");
         warmUp();
         long until=System.nanoTime()+15_000_000_000L;
         while(!healthy()){

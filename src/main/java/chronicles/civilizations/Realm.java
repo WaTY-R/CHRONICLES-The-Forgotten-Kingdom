@@ -67,6 +67,14 @@ final class Realm {
         t.event(tick,"В летопись внесено поселение «"+t.name+"»");
         towns.add(t);return t;
     }
+    // Only the search budget varies. Never run several expensive censuses in one tick.
+    Town due(long now,int checks){
+        for(int i=0;i<Math.min(towns.size(),checks);i++){
+            Town t=next();
+            if(!t.v.paused&&now>=t.v.last&&now-t.v.last>=t.period)return t;
+        }
+        return null;
+    }
     Town next(){return towns.isEmpty()?null:towns.get(Math.floorMod(cursor++,towns.size()));}
     static Town readTown(CompoundTag n){
         Town t=new Town();
