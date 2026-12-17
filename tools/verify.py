@@ -68,3 +68,18 @@ if __name__=='__main__':
     check_content.gates()
     check_content.assets()
     check_content.compatibility()
+    import csv
+    root=Path(__file__).resolve().parents[1]
+    matrix=(root/'docs/REQUIREMENTS_42.md').read_text('utf8').split('## Проверка 0.9.9 по ORIGINAL_TZ.txt')[-1]
+    rows=[line.split('|')[1:-1] for line in matrix.splitlines() if re.match(r'^\|\d+\|',line)]
+    with (root/'STATUS_42.csv').open(encoding='utf-8-sig',newline='') as stream:
+        if rows!=list(csv.reader(stream,delimiter=';'))[1:] or len(rows)!=42:
+            raise ValueError('Requirements and CSV differ')
+    start=7
+    for index,row in enumerate(rows,1):
+        first,last=map(int,row[2].split('–'))
+        if len(row)!=8 or int(row[0])!=index or first!=start or last<first:
+            raise ValueError('Invalid requirement '+str(index))
+        start=last+1
+    if start!=915:raise ValueError('Incomplete specification')
+    print('PASS 42 requirements, matching CSV, original lines 7-914')

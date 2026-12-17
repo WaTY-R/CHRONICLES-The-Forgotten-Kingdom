@@ -96,3 +96,7 @@
 
 ### feat: use local terrain for district style, reserves and regional journal
 Для известных холодных и засушливых биомов выдача хлеба оставляет ещё 2 единицы запаса. Стиль новых зон учитывает биом, планы старых не меняются. В журнал добавлены местные особенности и до восьми зарегистрированных поселений. Локально прошёл ProvinceTest на JDK 17.
+
+
+### docs: reconcile the original specification and isolate in-game QA
+Проверены 914 строк оригинала и обе версии матрицы. verify.py сверяет 42 строки CSV с Markdown и непрерывность диапазонов. В qa_session.py названия Performance и Cinematic выбирают существующие крайние профили. 53 сценария остаются открытыми.

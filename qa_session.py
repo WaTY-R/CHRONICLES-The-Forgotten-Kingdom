@@ -31,7 +31,11 @@ def scenarios(file):
 def compare(old,new):
     return {key:new.get(key,0)-old.get(key,0) for key in sorted(set(old)|set(new))}
 
+# Names from the original specification select existing settings, never a sixth preset.
+ALIASES={'Performance':'Ultra Lite','Cinematic':'Ultra'}
+
 def prepare(src,dst,preset):
+    preset=ALIASES.get(preset,preset)
     from home_check import local
     require(not local()['issues'],'Handoff damaged')
     info=doctor.inspect(src)
@@ -77,7 +81,7 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser()
     sub=cli.add_subparsers(dest='mode',required=True)
     p=sub.add_parser('prepare')
-    p.add_argument('profile',choices=doctor.profile.TUNING)
+    p.add_argument('profile',choices=[*doctor.profile.TUNING,*ALIASES])
     p=sub.add_parser('record')
     p.add_argument('--previous',type=Path)
     p.add_argument('--status',type=Path)

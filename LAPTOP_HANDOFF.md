@@ -1,5 +1,7 @@
 # CHRONICLES 0.9.9 · Передача с ноутбука
 
+Актуальная точка указана в REVISION домашнего комплекта. Начните с START_HERE.md и PROJECT_CONTEXT.md. Дальнейшие сведения относятся к предыдущим этапам.
+
 17 декабря 2026 · Minecraft 1.20.1 · Forge 47.4.28 · Java 17 · Gradle 8.10.2
 
 **Рабочая точка для игровых проверок** — [PR #83](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/pull/83), ветка `fix/099-offline-regressions`. Последний коммит игрового кода — [7d309ef](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/commit/7d309efab41ec44d74ce78f1f900e6bb44c4a555). В итоговое дерево включены документация и отдельный установщик из dev 9ca4892. [Issue #6](https://github.com/davitayvazyan2807/CHRONICLES-The-Forgotten-Kingdom/issues/6) остаётся открытым. Релиз 1.0.0 не подготовлен к публикации.
