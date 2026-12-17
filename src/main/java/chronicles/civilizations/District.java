@@ -71,6 +71,19 @@ final class District {
     int x,y,z,style,cursor;
     long nextAttempt,nextHarvest,nextShift;
     boolean designated,enabled,furnished;
+    private CompoundTag damaged;
+    boolean quarantined(){return damaged!=null;}
+    boolean resume(java.util.function.Predicate<Project> safe){
+        if(enabled||quarantined()||!designated)return false;
+        Project pending=null;
+        for(var j:projects)if(j.state!=State.COMPLETE){
+            if(pending!=null||j.state==State.BUILDING||j.placed>=j.plan.size()||!safe.test(j))return false;
+            pending=j;
+        }
+        if(pending!=null)pending.state=State.BUILDING;
+        enabled=true;
+        return true;
+    }
     UUID owner;
     final List<Project> projects=new ArrayList<>();
     int cx(int i){return x+6*(i%3-1);}
@@ -85,6 +98,7 @@ final class District {
     Project active(){for(var p:projects)if(p.state==State.BUILDING)return p;return null;}
     void cancel(){enabled=false;Project p=active();if(p!=null)p.state=State.CANCELLED;}
     String summary(){
+        if(quarantined())return "Данные застройки повреждены. Восстановите резервную копию.";
         if(!designated)return "Зона не выделена";
         var parts=new StringJoiner(", ");
         for(var p:projects)parts.add(p.status());
@@ -105,6 +119,7 @@ final class District {
         return true;
     }
     void write(CompoundTag n){
+        if(quarantined()){n.m_128365_("district1",damaged.m_6426_());return;}
         if(!designated)return;
         CompoundTag d=new CompoundTag();
         d.m_128356_("nextShift",nextShift);d.m_128356_("nextHarvest",nextHarvest);d.m_128379_("furnished",furnished);d.m_128359_("owner",owner.toString());d.m_128379_("enabled",enabled);
@@ -116,18 +131,30 @@ final class District {
         District d=new District();
         if(!n.m_128441_("district1"))return d;
         CompoundTag raw=n.m_128469_("district1");
+        try{return parse(raw);}
+        catch(IllegalArgumentException bad){
+            d.damaged=raw.m_6426_();
+            System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"District isolated, construction disabled",bad);
+            return d;
+        }
+    }
+    private static District parse(CompoundTag raw){
+        District d=new District();
+        for(String key:new String[]{"x","y","z","style","size"})
+            if(!raw.m_128425_(key,3))throw new IllegalArgumentException("Missing district integer");
         d.nextShift=raw.m_128454_("nextShift");d.nextHarvest=raw.m_128454_("nextHarvest");d.furnished=raw.m_128471_("furnished");d.owner=UUID.fromString(raw.m_128461_("owner"));d.designated=true;d.enabled=raw.m_128471_("enabled");
         d.x=raw.m_128451_("x");d.y=raw.m_128451_("y");d.z=raw.m_128451_("z");d.style=raw.m_128451_("style");
         int size=raw.m_128451_("size");
         if(size<0||size>9||d.style<0||d.style>1)throw new IllegalArgumentException("Invalid district");
         Set<Integer> slots=new HashSet<>();
         for(int i=0;i<size;i++){
-            String[] v=raw.m_128461_("s"+i).split(",");
+            String[] v=raw.m_128461_("s"+i).split(",",-1);
+            if(v.length!=4)throw new IllegalArgumentException("Invalid project row");
             int slot=Integer.parseInt(v[0]);
             if(slot<0||slot>=9||!slots.add(slot))throw new IllegalArgumentException("Invalid plot");
             Project p=new Project(Kind.valueOf(v[1]),slot,d.style);
             p.placed=Integer.parseInt(v[2]);p.state=State.valueOf(v[3]);
-            if(p.placed<0||p.placed>p.plan.size()||p.state==State.BUILDING&&(d.active()!=null||p.placed==p.plan.size())||
+            if((i<size-1&&p.state!=State.COMPLETE)||p.placed<0||p.placed>p.plan.size()||p.state==State.BUILDING&&(d.active()!=null||p.placed==p.plan.size())||
                 p.state==State.COMPLETE&&p.placed!=p.plan.size())throw new IllegalArgumentException("Invalid project");
             d.projects.add(p);
         }

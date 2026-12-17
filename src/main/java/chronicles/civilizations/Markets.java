@@ -52,9 +52,15 @@ final class Markets {
         }
         n.m_128365_("markets1",data);
     }
+    private void isolate(Town t){
+        t.closed=true;
+        System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"Malformed partner ID, trade closed");
+    }
     void read(CompoundTag n,Town here){
         if(!n.m_128441_("markets1")){
-            if(!here.partner.isBlank()&&here.deals>0)links.put(UUID.fromString(here.partner),new Link(here.deals,here.nextTrade,false,""));
+            if(!here.partner.isBlank()&&here.deals>0)try{
+                links.put(UUID.fromString(here.partner),new Link(here.deals,here.nextTrade,false,""));
+            }catch(IllegalArgumentException bad){isolate(here);}
             return;
         }
         var data=n.m_128469_("markets1");
@@ -62,7 +68,10 @@ final class Markets {
             if(links.size()>=Realm.MAX-1)break;
             var item=data.m_128469_(key);
             String hist=item.m_128461_("history");
-            links.put(UUID.fromString(key),new Link(Village.bound(item.m_128451_("deals"),10000),
+            UUID partner;
+            try{partner=UUID.fromString(key);}catch(IllegalArgumentException bad){isolate(here);continue;}
+            if(partner.equals(here.id)||!partner.toString().equalsIgnoreCase(key)){isolate(here);continue;}
+            links.put(partner,new Link(Village.bound(item.m_128451_("deals"),10000),
                 Math.max(0,item.m_128454_("ready")),item.m_128471_("embargo"),hist.length()>280?"":hist));
         }
     }

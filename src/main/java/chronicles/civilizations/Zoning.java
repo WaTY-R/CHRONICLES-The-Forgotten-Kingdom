@@ -30,7 +30,7 @@ final class Zoning {
     }
     static String authorize(Town t,ServerLevel l,ServerPlayer player,BlockPos center){
         if(!owner(player,l))return "Только владелец одиночного мира с правами оператора может выделить зону.";
-        if(t.district.designated||!t.owner.isEmpty())return "В этом поселении уже есть зона или открытое разрешение.";
+        if(t.district.quarantined()||t.district.designated||!t.owner.isEmpty())return "В этом поселении уже есть зона или открытое разрешение.";
         District d=new District();
         d.x=center.m_123341_();d.y=center.m_123342_();d.z=center.m_123343_();
         if(!Civilizations.loaded(l,center))return "Зона не загружена целиком.";

@@ -8,6 +8,16 @@ public class HousingTest{
     Project p=new Project(Kind.COTTAGE,4,0);d.projects.add(p);p.placed=41;
     d.cancel();CompoundTag n=new CompoundTag();d.write(n);District copy=District.read(n);
     assert !copy.enabled&&copy.projects.get(0).state==State.CANCELLED&&copy.projects.get(0).placed==41;
+    assert !copy.resume(j->false)&&!copy.enabled;
+    assert copy.resume(j->true)&&copy.active().placed==41&&!copy.resume(j->true);
+    copy.active().state=State.BLOCKED;copy.enabled=false;
+    assert !copy.resume(j->false)&&copy.resume(j->true);
+    var bad=n.m_6426_();
+    bad.m_128469_("district1").m_128359_("s0","4,COTTAGE");
+    var isolated=District.read(bad);
+    assert isolated.quarantined()&&!isolated.resume(j->true);
+    var retained=new CompoundTag();isolated.write(retained);
+    assert bad.equals(retained);
     assert p.plan.size()==88;p.placed=88;p.state=State.COMPLETE;
     d.write(n);n.m_128469_("district1").m_128473_("furnished");assert !District.read(n).furnished;
     d.furnished=true;d.write(n);assert District.read(n).furnished;

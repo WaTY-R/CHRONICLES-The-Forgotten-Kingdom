@@ -19,7 +19,9 @@ public class RealmTest {
         assert !source.members.contains(worker)&&source.people.departed==1&&source.people.deaths==0;
         var state=towns.save(new CompoundTag());
         state.m_128469_("town0").m_128469_("census1").m_128469_("residents").m_128359_("broken","child");
+        state.m_128469_("town0").m_128469_("markets1").m_128365_("bad",new CompoundTag());
         var saved=Realm.read(state);
+        assert saved.towns.get(0).closed&&!saved.towns.get(1).closed;
         source=saved.towns.get(0);
         target=saved.towns.get(1);
         assert source.people.observed.size()==2 && !source.people.remove(source,worker,true);

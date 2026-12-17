@@ -28,10 +28,9 @@ final class Housing {
         long now=l.m_46467_();
         if(resume){
             if(d.enabled||d.active()!=null||!t.owner.isEmpty())return "Зона уже активна или занята.";
-            for(Project j:d.projects)if(j.state==State.BLOCKED||j.state==State.CANCELLED&&!Zoning.valid(l,p,t,d,j))
+            if(!d.resume(j->Zoning.valid(l,p,t,d,j)))
                 return "Участок изменён или защищён. Разрешение не выдано.";
-            for(Project j:d.projects)if(j.state==State.CANCELLED)j.state=State.BUILDING;
-            d.enabled=true;t.event(now,"Владелец вновь разрешил застройку");return t.event;
+            t.event(now,"Владелец вновь разрешил застройку");return t.event;
         }
         Project house=d.projects.stream().filter(j->j.kind==Kind.COTTAGE&&j.state==State.COMPLETE).findFirst().orElse(null);
         if(!d.enabled||house==null||d.furnished||!d.fits(t,house.slot))return "Нужен завершённый необставленный дом в разрешённой зоне.";
