@@ -1,0 +1,112 @@
+{
+  "apprentice": {
+    "title": {
+      "translate": "veil_chronicles.farming.apprentice",
+      "fallback": "Грядки"
+    },
+    "description": {
+      "translate": "veil_chronicles.farming.apprentice.desc",
+      "fallback": "Удача +0,5. Собирай спелые культуры, ломая их вручную."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:wheat_seeds"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/farming_available.png",
+        "locked": "veil_chronicles:textures/frames/farming_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/farming_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/farming_affordable.png"
+      }
+    },
+    "cost": 1,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/farming_apprentice"
+        }
+      },
+      {
+        "type": "puffish_skills:attribute",
+        "data": {
+          "attribute": "minecraft:generic.luck",
+          "value": 0.5,
+          "operation": "addition"
+        }
+      }
+    ]
+  },
+  "journeyman": {
+    "title": {
+      "translate": "veil_chronicles.farming.journeyman",
+      "fallback": "Железная мотыга"
+    },
+    "description": {
+      "translate": "veil_chronicles.farming.journeyman.desc",
+      "fallback": "Позволяет пользоваться железной мотыгой."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:iron_hoe"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/farming_available.png",
+        "locked": "veil_chronicles:textures/frames/farming_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/farming_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/farming_affordable.png"
+      }
+    },
+    "cost": 2,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/farming_journeyman"
+        }
+      }
+    ]
+  },
+  "master": {
+    "title": {
+      "translate": "veil_chronicles.farming.master",
+      "fallback": "Плодородные земли"
+    },
+    "description": {
+      "translate": "veil_chronicles.farming.master.desc",
+      "fallback": "Открывает алмазную мотыгу."
+    },
+    "icon": {
+      "type": "item",
+      "data": {
+        "item": "minecraft:golden_carrot"
+      }
+    },
+    "frame": {
+      "type": "texture",
+      "data": {
+        "available": "veil_chronicles:textures/frames/farming_available.png",
+        "locked": "veil_chronicles:textures/frames/farming_locked.png",
+        "unlocked": "veil_chronicles:textures/frames/farming_unlocked.png",
+        "affordable": "veil_chronicles:textures/frames/farming_affordable.png"
+      }
+    },
+    "cost": 3,
+    "rewards": [
+      {
+        "type": "puffish_skills:command",
+        "data": {
+          "command": "function veil_chronicles:unlock/farming_master"
+        }
+      }
+    ]
+  }
+}

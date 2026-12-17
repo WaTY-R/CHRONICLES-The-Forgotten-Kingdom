@@ -1,28 +1,34 @@
-name: Village unit tests
+name: Chronicles build
 on:
   push:
-    branches: [main, dev]
+    branches: [dev]
   pull_request:
-    branches: [main, dev]
+    branches: [test, dev]
 permissions:
   contents: read
 jobs:
   village:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Compile and run standalone village tests
-        run: |
-          mkdir -p build/village-tests
-          javac -encoding UTF-8 -d build/village-tests src/civilizations/Village.java src/civilizations/VillageTest.java
-          java -ea -cp build/village-tests chronicles.civilizations.VillageTest
-      - name: Compile and run SSE regression tests
-        run: |
-          mkdir -p build/sse-tests
-          javac -encoding UTF-8 -d build/sse-tests src/SseDataReader.java src/SseDataReaderTest.java
-          java -cp build/sse-tests chronicles.expansion.SseDataReaderTest
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tools/verify.py
+      - run: ./gradlew clean build --console=plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chronicles-java17
+          path: |
+            build/libs/*.jar
+            build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7

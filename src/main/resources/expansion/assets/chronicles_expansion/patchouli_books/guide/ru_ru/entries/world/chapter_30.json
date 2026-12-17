@@ -1,0 +1,12 @@
+{
+  "name": "Измерения",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 30,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Aether, The Undergarden и Deeper and Darker добавляют свои измерения. Условия входа сверяй с предметами и книгами соответствующего мода."
+    }
+  ]
+}

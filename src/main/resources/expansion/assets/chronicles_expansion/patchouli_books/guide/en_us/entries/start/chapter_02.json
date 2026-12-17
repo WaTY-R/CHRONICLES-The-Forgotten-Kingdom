@@ -1,0 +1,20 @@
+{
+  "name": "История и концепция мира",
+  "icon": "minecraft:campfire",
+  "category": "chronicles_expansion:start",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Заброшенные твердыни, кладбища и руины рассказывают о прошлом королевства. Единого сюжетного канона и региональных записей пока нет."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "chronicles_expansion:textures/guide/castle.png"
+      ],
+      "text": "Иллюстрация из оформления Chronicles.",
+      "border": true
+    }
+  ]
+}

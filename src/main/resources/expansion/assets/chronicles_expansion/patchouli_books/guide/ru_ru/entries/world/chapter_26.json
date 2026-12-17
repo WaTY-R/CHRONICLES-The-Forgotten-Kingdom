@@ -1,0 +1,12 @@
+{
+  "name": "Торговля",
+  "icon": "minecraft:compass",
+  "category": "chronicles_expansion:world",
+  "sortnum": 26,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Открой штатное меню торговли и посмотри на цены и остатки. Предложения зависят от жителя и установленных модов."
+    }
+  ]
+}

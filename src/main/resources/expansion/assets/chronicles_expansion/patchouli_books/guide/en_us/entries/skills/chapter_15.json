@@ -1,0 +1,12 @@
+{
+  "name": "Ограничения инструментов",
+  "icon": "minecraft:iron_pickaxe",
+  "category": "chronicles_expansion:skills",
+  "sortnum": 15,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Для железной кирки изучи «Железные инструменты», для алмазной — «Глубинная добыча». Каменную кирку открывают «Каменные инструменты»."
+    }
+  ]
+}

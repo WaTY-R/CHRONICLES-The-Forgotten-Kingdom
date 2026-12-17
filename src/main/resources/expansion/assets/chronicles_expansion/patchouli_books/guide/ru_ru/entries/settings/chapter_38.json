@@ -1,0 +1,12 @@
+{
+  "name": "Справочник основных модов",
+  "icon": "minecraft:writable_book",
+  "category": "chronicles_expansion:settings",
+  "sortnum": 38,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Pufferfish’s Skills — навыки, Item Gating — требования, MCA — жители, Iron’s Spells — магия, Cold Sweat — температура, Patchouli — этот путеводитель."
+    }
+  ]
+}
