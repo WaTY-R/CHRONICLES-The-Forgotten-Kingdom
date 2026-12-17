@@ -18,6 +18,8 @@ final class PlannerChecks {
         assert p.choose(t,0).kind()==Kind.COTTAGE;
         v.materials=0;
         assert p.choose(t,0).cost()>0;
+        assert CivilizationPlanner.skill("minecraft:mason",30)>CivilizationPlanner.skill("minecraft:toolsmith",2);
+        assert CivilizationPlanner.skill("minecraft:none",0)>CivilizationPlanner.skill("minecraft:farmer",60);
         assert !CivilizationPlanner.ready(t,false)&&CivilizationPlanner.ready(t,true);
         t.children=4;assert !CivilizationPlanner.ready(t,true);t.children=0;
         d.designated=d.enabled=true;d.y=60;
@@ -55,7 +57,7 @@ final class PlannerChecks {
         assert p.choose(t,50).design()==Design.PORT;
         var other=new CivilizationPlanner();
         for(int i=0;i<8;i++)assert p.candidate(t,Design.PORT,42,50).equals(other.candidate(t,Design.PORT,42,50));
-        assert p.choose(t,51)==null&&p.choose(t,650).design()==Design.PORT;
+        assert p.choose(t,51)==null&&p.choose(t,1650).design()==Design.PORT;
         var plot=new Annex.Site(Design.PORT,0,60,-16,0);
         assert !plot.clear((x,y,z)->y==59?"minecraft:stone":"minecraft:air");
         assert t.annex.space(t,plot);

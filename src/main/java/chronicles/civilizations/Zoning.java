@@ -141,7 +141,9 @@ final class Zoning {
         if(now<plan.next&&plan.next-now<=600)return false;
         plan.next=now+40;
         plan.worker=null;
-        if(!plan.build)plan.goal=plan.choose(t,now);
+        boolean loaded=Civilizations.loaded(l,Civilizations.center(t));
+        if(loaded)plan.extra=Frontier.terrain(l,Civilizations.center(t)).extra;
+        var goal=plan.goal=plan.choose(t,now);
         boolean manual=a.active!=null&&a.manual;
         if(t.v.paused||!t.owner.isEmpty()||plan.locked()||t.homes.locked()||d.quarantined()||a.locked()){
             plan.status="Пауза, занятый участок или повреждение данных";return false;
@@ -154,12 +156,13 @@ final class Zoning {
         }
         var p=l.m_7654_().m_6846_().m_11259_(id);
         if(!owner(p,l)){plan.status="Не подтверждены права владельца";return false;}
-        if(!CivilizationPlanner.ready(t,Civilizations.loaded(l,Civilizations.center(t)))){plan.status="Территория выгружена";return false;}
-        plan.extra=Frontier.terrain(l,Civilizations.center(t)).extra;
-        var goal=plan.goal=plan.choose(t,now);
+        if(!CivilizationPlanner.ready(t,loaded)){plan.status="Территория выгружена";return false;}
         if(!manual&&!plan.allows(t,id,false)){plan.status="Нет разрешения";return false;}
         if(goal==null&&!manual&&(!d.designated||d.furnished||now<plan.furniture||d.projects.stream().noneMatch(j->j.kind==Kind.COTTAGE&&j.state==State.COMPLETE))){
             plan.status="Нет доступных проектов";plan.next=now+200;return false;
+        }
+        if(!manual&&goal!=null&&goal.kind()!=null&&d.active()==null&&t.v.materials<goal.cost()&&(!d.designated||d.furnished)){
+            plan.status="Не хватает материалов";return false;
         }
         if(!Builders.assign(l,t,now)){plan.status="Нет свободных взрослых";return false;}
         if(!d.designated){
@@ -168,7 +171,7 @@ final class Zoning {
             plan.status="Поиск ровного квартала 17×17";
             if(t.distance(b.x(),b.z())<=144){
                 authorize(t,l,p,new BlockPos(b.x(),b.y(),b.z()));
-                if(t.district.designated)plan.status="Участок согласован";
+                if(t.district.designated){plan.retry[0]=0;plan.status="Участок согласован";}
             }
             return true;
         }
@@ -207,11 +210,12 @@ final class Zoning {
             if(t.v.materials<kind.cost){plan.status="Не хватает материалов";return false;}
             int slot=(plan.slot+4)%9;
             plan.slot=(plan.slot+1)%9;
+            if(plan.slot==0)plan.retry[0]=now+1600;
             plan.status="Поиск свободного места в квартале";
             if(d.projects.stream().anyMatch(b->b.slot==slot))return true;
             var candidate=new Project(kind,slot,d.style);
             if(!valid(l,p,t,d,candidate))return true;
-            d.projects.add(candidate);t.event(now,"Выбрано место под проект «"+kind.label+"»");
+            plan.retry[0]=0;d.projects.add(candidate);t.event(now,"Выбрано место под проект «"+kind.label+"»");
             return true;
         }
         plan.status="Не хватает материалов";

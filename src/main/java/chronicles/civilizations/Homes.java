@@ -68,7 +68,7 @@ final class Homes {
         int pos=Math.floorMod(seed+31L*t.x+17L*t.z+cursor*37L,121);
         int dy=new int[]{0,1,-1,2,-2}[cursor/121];
         cursor=(cursor+1)%605;
-        if(cursor%8==0)next=now+600;
+        if(cursor%8==0)next=now+1600;
         return new Home(t.x+(pos%11-5)*6,t.y+dy,t.z+(pos/11-5)*6,t.district.style,role(t));
     }
     void write(CompoundTag n){

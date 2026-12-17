@@ -26,6 +26,10 @@ final class CivilizationPlanner {
     int slot;
     private Tag rejected;
     boolean locked(){return rejected!=null;}
+    static int skill(String role,int experience){
+        int sector=Guild.sector(role);
+        return sector==1||sector==2?100+Village.bound(experience,60):role.endsWith(":none")?80:0;
+    }
     static boolean ready(Town t,boolean loaded){
         return loaded&&!t.v.paused&&t.v.people>=2&&t.children<t.v.people&&t.owner.isEmpty();
     }
@@ -45,6 +49,9 @@ final class CivilizationPlanner {
         for(var s:t.annex.plots.values())if(s.complete()&&between(t,x,z,s.x,s.z))return true;
         return false;
     }
+    static boolean corridor(Town t,int x,int z,int depth){
+        return Math.abs((long)t.x-x)<=5&&Math.abs((long)t.z-z)>=10+depth;
+    }
     private static boolean between(Town t,int x,int z,int bx,int bz){
         return Math.abs(x-t.x)<=2&&Math.abs(x-bx)<=3&&
             (t.z<=z-5&&bz>=z+5||t.z>=z+5&&bz<=z-5);
@@ -61,6 +68,7 @@ final class CivilizationPlanner {
         boolean hungry=v.food<target(v),housing=t.people.free<1||t.people.beds<v.people;
         boolean fish=t.people.observed.values().stream().anyMatch(r->Guild.sector(r)==4);
         boolean trade=routes(t);
+        boolean unfinished=t.annex.plots.values().stream().anyMatch(s->!s.complete());
         var options=new ArrayList<Goal>(16);
         if(hungry||v.farmers==0)options.add(new Goal(Kind.FARM,null,"Запас пищи или нехватка фермеров"));
         if(hungry&&t.guild.units(0)>0&&t.guild.units(4)>0)
@@ -73,7 +81,8 @@ final class CivilizationPlanner {
         options.add(new Goal(Kind.SHOP,null,v.artisans==0||t.people.workplaces<v.people-t.children?"Рабочее место кузнеца":"Инструменты"));
         options.add(new Goal(Kind.MARKET,null,trade?"Действующие маршруты":"Новые торговые связи"));
         if(fish||trade)options.add(new Goal(null,Design.PORT,fish?"Промысел у берега":"Причал торгового центра"));
-        options.add(new Goal(null,Design.BRIDGE,"Переправа между центром и объектом"));
+        if(corridor(t,d.x,d.z,8)||t.annex.plots.values().stream().anyMatch(s->s.complete()&&corridor(t,s.x,s.z,s.kind.rz)))
+            options.add(new Goal(null,Design.BRIDGE,"Переправа между центром и объектом"));
         options.add(new Goal(Kind.WAY,null,"Доступ к кварталу"));
         options.add(new Goal(Kind.LIBRARY,null,"Обучение и чертежи"));
         options.add(new Goal(null,Design.TAVERN,"Общественное питание"));
@@ -85,8 +94,8 @@ final class CivilizationPlanner {
         for(Goal g:options){
             if(g.home())return g;
             if(g.kind!=null){
-                if(rank<g.kind.rank||d.projects.size()>=9||d.projects.stream().anyMatch(p->p.kind==g.kind))continue;
-            }else if(!expand||!d.designated||t.annex.plots.values().stream().anyMatch(s->!s.complete())||rank<g.design.rank||t.annex.plots.containsKey(g.design)
+                if(d.designated&&now<retry[0]||rank<g.kind.rank||d.projects.size()>=9||d.projects.stream().anyMatch(p->p.kind==g.kind))continue;
+            }else if(!expand||!d.designated||unfinished||rank<g.design.rank||t.annex.plots.containsKey(g.design)
                     ||now<retry[1+g.design.ordinal()])continue;
             if(v.materials>=g.cost())return g;
             if(waiting==null)waiting=g;
@@ -106,7 +115,7 @@ final class CivilizationPlanner {
         }
         int dy=switch(k==Design.BRIDGE?(turn/275)%5:turn/n){case 1->1;case 2->-1;case 3->2;case 4->-2;default->0;};
         if(cursor[i]>=n*5)cursor[i]=0;
-        if(cursor[i]%8==0)retry[i]=now+600;
+        if(cursor[i]%8==0)retry[i]=now+1600;
         return new Point(t.x+column%side-side/2,t.y+dy,t.z+column/side-side/2);
     }
     String summary(Town t){

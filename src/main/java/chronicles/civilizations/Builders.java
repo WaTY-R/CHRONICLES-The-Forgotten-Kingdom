@@ -26,7 +26,7 @@ final class Builders {
             var tag=((IForgeEntity)(Object)v).getPersistentData();
             if(!Guild.available(tag,now))continue;
             int sector=Guild.sector(role);
-            int score=sector==1||sector==2?100+Guild.practice(tag,sector):role.endsWith(":none")?80:0;
+            int score=CivilizationPlanner.skill(role,sector<0?0:Guild.practice(tag,sector));
             if(score>best||score==best&&id.compareTo(plan.worker)<0){
                 best=score;plan.worker=id;plan.assignment=role;
             }
