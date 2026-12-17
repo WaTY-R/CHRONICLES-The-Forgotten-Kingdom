@@ -142,6 +142,29 @@ public final class Civilizations {
         Town t=at(data(l).realm,npc.m_20183_());
         return t==null?"":t.name;
     }
+    /** A read-only observation on the server thread. Never infer a road from a nearby town. */
+    public static String report(LivingEntity npc,String topic,boolean en){
+        String unknown=en?"I have no census record for this place.":"В летописи нет записи об этой местности.";
+        if(!(npc.m_9236_() instanceof ServerLevel l)||l!=l.m_7654_().m_129783_()||!l.m_7654_().m_18695_())return unknown;
+        Realm r=data(l).realm;
+        Town t=at(r,npc.m_20183_());
+        if(t==null)return unknown;
+        String heading=(en?"Settlement: ":"Поселение — ")+t.name+". ";
+        if("NAME".equals(topic))return heading.strip();
+        String census=(en?"Last census: ":"Последняя перепись — ")+t.v.people+
+            (en?". Occupations: ":" жителей. Занятия — ")+t.professions+". ";
+        if("CENSUS".equals(topic))return heading+census.strip();
+        if("STORES".equals(topic))return heading+(en?"Food: ":"Пища — ")+t.v.food+
+            (en?", materials: ":", материалы — ")+t.v.materials+(en?", treasury: ":", казна — ")+t.v.reserve+".";
+        if("BUILDINGS".equals(topic))return heading+(t.built==Blueprint.pieces.size()?
+            (en?"Workshop completed. ":"Мастерская завершена. "):"")+t.district.summary();
+        if("ROUTES".equals(topic)){
+            long n=r.exchange.trips.values().stream().filter(f->f.origin.equals(t.id)||f.target.equals(t.id)).count();
+            return heading+census+(en?"Trips in progress: ":"Рейсов в пути — ")+n+
+                (en?". The register does not confirm road conditions.":". О состоянии дорог у меня нет достоверных сведений.");
+        }
+        return (en?"Chronicle record: ":"Из летописи. ")+facts(l,r,t);
+    }
     public static String nearbySummary(LivingEntity npc){
         if(!(npc.m_9236_() instanceof ServerLevel l)||l!=l.m_7654_().m_129783_()||!l.m_7654_().m_18695_())return "";
         Realm r=data(l).realm;Town t=at(r,npc.m_20183_());return t==null?"":facts(l,r,t);

@@ -19,16 +19,24 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 final class LocalDialogueModel {
-    private static final URI BASE = URI.create("http://127.0.0.1:17941/");
+    private final URI base;
+    LocalDialogueModel() { this(17941); }
+    LocalDialogueModel(int port) {
+        if (port < 1 || port > 65535) throw new IllegalArgumentException("port");
+        base = URI.create("http://127.0.0.1:" + port + "/");
+    }
     private volatile Process owned;
     private volatile String apiKey = "";
     private volatile boolean stopped;
     private Properties settings = new Properties();
 
     synchronized void load() {
+        load(Path.of("config", "chronicles-dialogue.properties"));
+    }
+    synchronized void load(Path config) {
         stopped = false;
         settings = new Properties();
-        Path config = Path.of("config", "chronicles-dialogue.properties");
+
         if (Files.isRegularFile(config)) {
             try (var reader = Files.newBufferedReader(config, StandardCharsets.UTF_8)) {
                 settings.load(reader);
@@ -84,10 +92,11 @@ final class LocalDialogueModel {
                 "--host", "127.0.0.1", "--port", "17941", "--alias", "veil-npc",
                 "-c", "4096", "--parallel", "1", "-t", "5", "--n-gpu-layers", Boolean.parseBoolean(settings.getProperty("gpu", "false")) ? "99" : "0"));
             String key = java.util.UUID.randomUUID() + "-" + java.util.UUID.randomUUID();
-            command.addAll(List.of("--api-key", key));
+            ProcessBuilder builder = new ProcessBuilder(command);
+            builder.environment().put("LLAMA_API_KEY", key);
             try {
                 Files.createDirectories(Path.of("logs"));
-                owned = new ProcessBuilder(command).redirectErrorStream(true)
+                owned = builder.redirectErrorStream(true)
                     .redirectOutput(ProcessBuilder.Redirect.appendTo(Path.of("logs", "chronicles-dialogue-model.log").toFile()))
                     .start();
                 apiKey = key;
@@ -99,6 +108,7 @@ final class LocalDialogueModel {
 
     synchronized void stop() {
         stopped = true;
+        apiKey = "";
         if (owned != null) {
             owned.destroy();
             owned = null;
@@ -106,7 +116,7 @@ final class LocalDialogueModel {
     }
 
     private HttpURLConnection open(String path) throws IOException {
-        var connection = (HttpURLConnection) BASE.resolve(path).toURL().openConnection(java.net.Proxy.NO_PROXY);
+        var connection = (HttpURLConnection) base.resolve(path).toURL().openConnection(java.net.Proxy.NO_PROXY);
         connection.setConnectTimeout(1500);
         connection.setReadTimeout(2500);
         connection.setInstanceFollowRedirects(false);
@@ -130,7 +140,7 @@ final class LocalDialogueModel {
         try {
             request.bind(connection);
             connection.setRequestMethod("POST");
-            connection.setReadTimeout(25000);
+            connection.setReadTimeout((int)Math.min(25000L,timeoutNanos()/1_000_000L));
             connection.setDoOutput(true);
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
             connection.setRequestProperty("Accept", "text/event-stream");
@@ -138,6 +148,7 @@ final class LocalDialogueModel {
             byte[] body = payload.toString().getBytes(StandardCharsets.UTF_8);
             connection.setFixedLengthStreamingMode(body.length);
             try (var output = connection.getOutputStream()) { output.write(body); }
+            if (connection.getResponseCode()!=200) throw new IOException("Local model HTTP error");
             try (InputStream response = connection.getInputStream();
                  var reader = new BufferedReader(new InputStreamReader(response, StandardCharsets.UTF_8))) {
                 long last = 0;
@@ -158,9 +169,12 @@ final class LocalDialogueModel {
                     }
                 }
             }
+        } catch (RuntimeException invalid) {
+            request.check();
+            throw new IOException("Malformed local model response");
         } finally {
-            connection.disconnect();
             request.connection = null;
+            connection.disconnect();
         }
         request.check();
         if (!finished || answer.toString().isBlank()) throw new IOException("Incomplete model response");
