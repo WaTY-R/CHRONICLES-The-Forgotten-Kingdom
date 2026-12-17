@@ -41,10 +41,16 @@ public final class DialogueChecks {
                 e.sendResponseHeaders(200,0);
                 String frame="data: {\"choices\":[{\"delta\":{\"content\":\"Привет\"}}]}\n\n";
                 var body=e.getResponseBody();
+                if(step==6)frame=frame.replace("\"Привет\"","true");
+                if(step==7)frame=frame.replace("\"Привет\"","[\"Привет\"]");
+                if(step==8)frame=frame.replace("Привет","a".repeat(3001));
+                if(step==9)body.write(new byte[]{(byte)0xc3,0x28,10,10});
+                if(step==10)body.write("data: {}\n\n".getBytes(StandardCharsets.UTF_8));
+                if(step==11)body.write("data: {\"choices\":[],\"usage\":{}}\n\n".getBytes(StandardCharsets.UTF_8));
                 body.write((step==1?"data: {bad\n\n":frame).getBytes(StandardCharsets.UTF_8));
                 body.flush();
                 if(step==4)entered.countDown();
-                if(step>=4)try{Thread.sleep(3500);}catch(InterruptedException stop){return;}
+                if(step==4||step==5)try{Thread.sleep(3500);}catch(InterruptedException stop){return;}
                 if(step!=2)body.write("data: [DONE]\n\n".getBytes(StandardCharsets.UTF_8));
             }
         });
@@ -64,7 +70,9 @@ public final class DialogueChecks {
             server.start();
             var payload=new JsonObject();
             assert model.stream(new LocalDialogueModel.Request(),payload,x->{}).equals("Привет");
-            for(int step:new int[]{1,2,3,5}){
+            mode.set(11);
+            assert model.stream(new LocalDialogueModel.Request(),payload,x->{}).equals("Привет");
+            for(int step:new int[]{1,2,3,5,6,7,8,9,10}){
                 mode.set(step);
                 try{model.stream(new LocalDialogueModel.Request(),payload,x->{});throw new AssertionError(step);}
                 catch(IOException expected){if(step==5)assert expected instanceof java.net.SocketTimeoutException;}
@@ -82,7 +90,7 @@ public final class DialogueChecks {
             assert !model.healthy();
             try{model.stream(new LocalDialogueModel.Request(),payload,x->{});throw new AssertionError("offline");}
             catch(IOException expected){}
-            System.out.println("PASS factual routing, invalid config, malformed/truncated SSE, redirect, timeout, cancellation, reuse, offline");
+            System.out.println("PASS factual routing, invalid config, invalid UTF-8, non-text deltas, usage, size limit, malformed/truncated SSE, redirect, timeout, cancellation, reuse, offline");
         }finally{
             server.stop(0);
             model.stop();

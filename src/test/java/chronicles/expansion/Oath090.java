@@ -4,6 +4,17 @@ public class Oath090 {
  public static void main(String[] args){
    if(!Oath090.class.desiredAssertionStatus())throw new IllegalStateException("Run with -ea");
    var d=new CompoundTag();
+   for(int i:new int[]{-1,9,32,Integer.MIN_VALUE})assert !KingdomStory.finish(d,i);
+   assert d.m_128451_("side")==0;
+   d.m_128405_("chapter",-1);
+   assert KingdomStory.next(d).startsWith(KingdomStory.MAIN[0]);
+   assert !KingdomStory.met(-1,2,2,true,true,true);
+   assert SkillBonus.eligible(105,100,4)==9;
+   assert SkillBonus.eligible(100,105,4)==0;
+   assert SkillBonus.eligible(101,100,Integer.MAX_VALUE)==1;
+   assert SkillBonus.eligible(101,-1,0)==0;
+   assert SkillBonus.eligible(Integer.MAX_VALUE,0,0)==0;
+   assert SkillBonus.eligible(900,0,4)==504;
    for(int i=0;i<9;i++){
      assert KingdomStory.finish(d,i);
      d=d.m_6426_();

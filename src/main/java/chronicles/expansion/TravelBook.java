@@ -67,12 +67,13 @@ final class TravelBook {
             if(!name.isBlank())note(d,"places",name,name);
         }
         String id=d.m_128461_("path");
-        if(!id.isEmpty()&&!id.equals("none")&&!id.equals("magic")&&Fieldwork.survival(p)){
+        int path=Arrays.asList(IDS).indexOf(id);
+        if(path>=0&&path<6&&!id.equals("magic")&&Fieldwork.survival(p)){
             SkillsAPI.getCategory(new ResourceLocation("veil_chronicles",id)).flatMap(Category::getExperience).ifPresent(x->{
                 int current=x.getTotal(p),last=d.m_128451_("baseline");
                 // High-water mark excludes pre-choice progress, refunded XP and the bonus itself.
                 if(current<=last)return;
-                int delta=Math.min(current-last,500)+d.m_128451_("remainder");
+                int delta=SkillBonus.eligible(current,last,d.m_128451_("remainder"));
                 d.m_128405_("remainder",delta%5);
                 if(delta>=5)x.addTotal(p,delta/5);
                 d.m_128405_("baseline",x.getTotal(p));

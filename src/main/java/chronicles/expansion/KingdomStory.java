@@ -101,6 +101,7 @@ final class KingdomStory {
     if(adv!=null)p.m_8960_().m_135988_(adv,"witness");
  }
  static boolean finish(CompoundTag d,int i){
+    if(i<0||i>=SIDE.length)return false;
     int mask=1<<i;if((d.m_128451_("side")&mask)!=0)return false;
     d.m_128405_("side",d.m_128451_("side")|mask);return true;
  }
@@ -219,9 +220,10 @@ final class KingdomStory {
  static void tick(TickEvent.PlayerTickEvent event){
     if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer p)||!Fieldwork.survival(p)||p.f_19797_%60!=0)return;
     var l=p.m_284548_();var d=book(p);long now=l.m_46467_();
+    Frontier.View town=null;
     if(l==p.m_20194_().m_129783_()){
         var region=here(p);survey(p,d,region);
-        var town=Frontier.inspect(p);if(town!=null)contract(p,d,town);
+        town=Frontier.inspect(p);if(town!=null)contract(p,d,town);
         if(l.m_46471_()&&now>d.m_128454_("echo")){
             d.m_128356_("echo",now+24000);
             say(p,"Дождь над областью «"+region.name()+"». "+region.story());play(p,region.theme());
@@ -237,7 +239,7 @@ final class KingdomStory {
     int ch=d.m_128451_("chapter");
     if(ch<6&&met(ch,section(d,"cells").m_128431_().size(),section(d,"towns").m_128431_().size(),
         (d.m_128451_("side")&16)!=0,d.m_128471_("boss")||peace(d),aid(d)))token(p,d,ch);
-    if(d.m_128451_("chapter")==6&&aid(d)&&!d.m_128471_("invitation")&&Frontier.inspect(p)!=null){
+    if(d.m_128451_("chapter")==6&&aid(d)&&!d.m_128471_("invitation")&&town!=null){
         say(p,"Совет созван. Открой Ж → Кампания и утверди устав королевства.");
         play(p,2);d.m_128379_("invitation",true);
     }
@@ -253,7 +255,7 @@ final class KingdomStory {
         }
     }
  }
- static String next(CompoundTag d){int k=d.m_128451_("chapter");return k>=7?outcome(d):MAIN[Math.max(0,k)]+". "+GOAL[k];}
+ static String next(CompoundTag d){int k=Math.max(0,d.m_128451_("chapter"));return k>=7?outcome(d):MAIN[k]+". "+GOAL[k];}
  static String tasks(ServerPlayer p){
     var d=book(p);var t=Frontier.inspect(p);var s=new StringBuilder("§Семь печатей · "+d.m_128451_("chapter")+"/7\n"+next(d));
     int ch=d.m_128451_("chapter"),flags=d.m_128451_("side");

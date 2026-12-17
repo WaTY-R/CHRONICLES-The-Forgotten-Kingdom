@@ -152,7 +152,7 @@ final class LocalDialogueModel {
             try (var output = connection.getOutputStream()) { output.write(body); }
             if (connection.getResponseCode()!=200) throw new IOException("Local model HTTP error");
             try (InputStream response = connection.getInputStream();
-                 var reader = new BufferedReader(new InputStreamReader(response, StandardCharsets.UTF_8))) {
+                 var reader = new BufferedReader(new InputStreamReader(response, StandardCharsets.UTF_8.newDecoder()))) {
                 long last = 0;
                 for (String event; (event = SseDataReader.next(reader, request::check)) != null;) {
                     request.check();
@@ -160,9 +160,12 @@ final class LocalDialogueModel {
                     if (data.isEmpty()) continue;
                     if ("[DONE]".equals(data)) { finished = true; break; }
                     var choices = JsonParser.parseString(data).getAsJsonObject().getAsJsonArray("choices");
-                    if (choices == null || choices.isEmpty()) continue;
+                    if (choices == null) throw new IOException("Missing local model choices");
+                    if (choices.isEmpty()) continue; // usage-only frame
                     var content = choices.get(0).getAsJsonObject().getAsJsonObject("delta").get("content");
                     if (content == null || content.isJsonNull()) continue;
+                    if (!content.isJsonPrimitive() || !content.getAsJsonPrimitive().isString())
+                        throw new IOException("Expected text in local model response");
                     answer.append(content.getAsString());
                     if (answer.length() > 3000) throw new IOException("Output limit exceeded");
                     if (System.nanoTime() - last > 70_000_000L) {

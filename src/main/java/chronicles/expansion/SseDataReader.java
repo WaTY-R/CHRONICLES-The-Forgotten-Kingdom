@@ -28,8 +28,8 @@ final class SseDataReader {
                 continue;
             }
 
-            if (!line.startsWith("data:")) continue;
-            String value = line.substring(5);
+            if (!line.startsWith("data:") && !line.equals("data")) continue;
+            String value = line.length()==4 ? "" : line.substring(5);
             if (value.startsWith(" ")) value = value.substring(1);
             if ((long) data.length() + value.length() + 1 > MAX_EVENT_CHARS)
                 throw new IOException("SSE event limit exceeded");

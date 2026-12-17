@@ -1,7 +1,7 @@
 """Run with python tools/test_profiles.py. No real instance is used."""
 import tempfile
 from pathlib import Path
-from profile import plan, apply, PRESETS
+from profile import plan, apply, PRESETS, TUNING
 
 with tempfile.TemporaryDirectory() as tmp:
     base=Path(tmp)
@@ -36,4 +36,28 @@ with tempfile.TemporaryDirectory() as tmp:
     else:raise AssertionError('Concurrent change accepted')
     assert old==(root/'instance.cfg').read_bytes()
     assert (game/'options.txt').read_text()=='lang:fr_fr\n'
-    print('PASS 5 presets, idempotence, preferences, concurrent edit rollback')
+    cfg=root/'instance.cfg'
+    extra=b'[Other]\r\nJvmArgs="-Xmx900m"\r\nMaxMemAlloc=900\r\n'
+    cfg.write_bytes(b'[General]\r\nJvmArgs="-XX:ActiveProcessorCount=4"\r\n'+extra)
+    for preset,(ram,heap,workers,particles,period) in TUNING.items():
+        changes=plan(root,preset,'off')
+        apply(changes,base/(preset+' groups'))
+        assert cfg.read_bytes().endswith(extra)
+        group=cfg.read_text().split('[Other]')[0].splitlines()
+        assert 'MaxMemAlloc='+str(heap) in group
+        assert f'JvmArgs="-XX:ActiveProcessorCount=4 -Dmax.bg.threads={workers}"' in group
+        perf=(game/'config/chronicles-performance.properties').read_text().splitlines()
+        assert 'discoveryTicks='+str(period) in perf
+        assert 'npcRadius='+str(PRESETS[preset]['npcRenderRadius']) in perf
+        assert 'particles:'+str(particles) in (game/'options.txt').read_text().splitlines()
+        assert 'startLocalModel=false' in (game/'config/chronicles-dialogue.properties').read_text()
+        target=base/(preset+' noop')
+        apply(plan(root,preset,'off'),target)
+        assert not list(target.iterdir())
+    for bad in ['[General]\n[General]\n','[Other]\n','[General]\nJvmArgs=a\nJvmArgs=b\n',
+                '[General]\nJvmArgs=-Xms1g\n','[General]\nOverrideJavaArgs=false\n']:
+        cfg.write_text(bad)
+        try:plan(root,'Lite')
+        except ValueError:pass
+        else:raise AssertionError('Ambiguous or incompatible JVM options')
+    print('PASS 5 presets, grouped settings, worker limits, AI off, no-op, rollback, invalid JVM settings')

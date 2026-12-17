@@ -110,15 +110,18 @@ public final class Relics {
             if(count>0)lines.add(Component.m_237113_("Аффиксов на предмете: "+count));
         }
     }
+    static boolean acceptsOwner(String recorded,String player,boolean legacy){
+        return recorded.equals(player) || (legacy && recorded.isEmpty());
+    }
     static void deliver(ServerPlayer p,CompoundTag d){
         int ch=d.m_128451_("chapter"),held=0;
         var inventory=p.m_150109_();
         for(int j=0;j<inventory.m_6643_();j++){
             var old=inventory.m_8020_(j);int i=own(old);
             if(i<0||old.m_41613_()!=1||(earned(ch)&(1<<i))==0)continue;
-            if(old.m_41720_()!=Seals.ALL.get(i).get()){
-                inventory.m_6836_(j,seal(i,p,old.m_41783_()));
-            }else if(!p.m_20148_().toString().equals(old.m_41783_().m_128461_("SealOwner")))continue;
+            boolean legacy=old.m_41720_()!=Seals.ALL.get(i).get();
+            if(!acceptsOwner(old.m_41783_().m_128461_("SealOwner"),p.m_20148_().toString(),legacy))continue;
+            if(legacy)inventory.m_6836_(j,seal(i,p,old.m_41783_()));
             held|=1<<i;
         }
         int pending=due(ch,d.m_128451_("pending"),held);

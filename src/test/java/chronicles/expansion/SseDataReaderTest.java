@@ -33,6 +33,7 @@ public final class SseDataReaderTest {
         equal("[DONE]", SseDataReader.next(events, () -> {}));
         equal(null, SseDataReader.next(events, () -> {}));
 
+        equal("one\n\ntwo", SseDataReader.next(input("data:one\ndata\ndata:two\n\n"), () -> {}));
         equal("unfinished", SseDataReader.next(input("data: unfinished"), () -> {}));
         equal(null, SseDataReader.next(input(": heartbeat\n\n"), () -> {}));
         equal("", SseDataReader.next(input("data:\n\n"), () -> {}));
