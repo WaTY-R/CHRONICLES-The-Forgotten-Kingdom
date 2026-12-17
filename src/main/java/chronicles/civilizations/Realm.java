@@ -16,11 +16,12 @@ final class Realm {
     private final CompoundTag extra=new CompoundTag();
     private static final Set<String> TOWN_KEYS=Set.of(("id name x y z history event professions children deals nextMeal nextTrade "+
         "partner closed members built px py pz owner period paused last people jobs farmers artisans food materials reserve cycles "+
-        "planner1 annex1 district1 guild1 census1 markets1").split(" "));
+        "planner1 homes1 annex1 district1 guild1 census1 markets1").split(" "));
     int cursor;
     static final String[] NAMES={"Дозорный Предел","Серебряная Заводь","Пепельный Брод","Воронья Гряда","Долина Свечей","Янтарный Двор","Седая Застава","Лунная Межа"};
     static class Town {
         final CompoundTag extra=new CompoundTag();
+        final Homes homes=new Homes();
         final CivilizationPlanner planner=new CivilizationPlanner();
         final Annex annex=new Annex();
         final Guild guild=new Guild();
@@ -94,7 +95,7 @@ final class Realm {
         String id=n.m_128461_("id");
         if(!id.isEmpty())t.id=UUID.fromString(id);
         t.x=n.m_128451_("x");t.y=n.m_128451_("y");t.z=n.m_128451_("z");
-        t.district=District.read(n);t.annex.read(n,t);t.planner.read(n,t);t.people.read(n);
+        t.district=District.read(n);t.annex.read(n,t);t.homes.read(n,t);t.planner.read(n,t);t.people.read(n);
         t.name=n.m_128461_("name");t.history=n.m_128461_("history");
         t.event=n.m_128461_("event");t.professions=n.m_128461_("professions");
         t.children=Village.bound(n.m_128451_("children"),96);t.deals=Village.bound(n.m_128451_("deals"),10000);
@@ -164,7 +165,7 @@ final class Realm {
         exchange.save(root);int i=0;
         for(Town t:towns){
             Village v=t.v;CompoundTag n=t.extra.m_6426_();
-            t.planner.write(n,t);t.annex.write(n);t.guild.write(n);t.book.write(n);t.district.write(n);t.people.write(n);n.m_128359_("id",t.id.toString());n.m_128359_("name",t.name);
+            t.homes.write(n);t.planner.write(n,t);t.annex.write(n);t.guild.write(n);t.book.write(n);t.district.write(n);t.people.write(n);n.m_128359_("id",t.id.toString());n.m_128359_("name",t.name);
             n.m_128405_("x",t.x);n.m_128405_("y",t.y);n.m_128405_("z",t.z);
             n.m_128405_("children",t.children);n.m_128405_("deals",t.deals);
             n.m_128356_("nextMeal",t.nextMeal);n.m_128356_("nextTrade",t.nextTrade);

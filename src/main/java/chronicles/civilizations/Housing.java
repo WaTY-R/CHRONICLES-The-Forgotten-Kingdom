@@ -26,7 +26,7 @@ final class Housing {
     static String manage(ServerLevel l,ServerPlayer p,Town t,boolean resume,boolean auto){
         District d=t.district;
         var base=new BlockPos(d.x,d.y,d.z);
-        if(t.planner.locked()||t.annex.locked()||!d.designated||!Zoning.owner(p,l)||!p.m_20148_().equals(d.owner)||
+        if(t.homes.locked()||t.planner.locked()||t.annex.locked()||!d.designated||!Zoning.owner(p,l)||!p.m_20148_().equals(d.owner)||
            (auto?!t.planner.allows(t,p.m_20148_(),false):p.m_20183_().m_123331_(base)>48*48)||
            !Civilizations.loaded(l,base))return "Нужен владелец с правами оператора рядом с загруженной зоной.";
         long now=l.m_46467_();
@@ -40,6 +40,10 @@ final class Housing {
         Project house=d.projects.stream().filter(j->j.kind==Kind.COTTAGE&&j.state==State.COMPLETE).findFirst().orElse(null);
         if(!d.enabled||house==null||d.furnished||!d.fits(t,house.slot))return "Нужен завершённый необставленный дом в разрешённой зоне.";
         int x=d.cx(house.slot),y=d.y,z=d.cz(house.slot);
+        return furnish(l,p,t,house,x,y,z,null);
+    }
+    static String furnish(ServerLevel l,ServerPlayer p,Town t,Project house,int x,int y,int z,Homes.Home extra){
+        long now=l.m_46467_();
         // Visual Workbench attaches a block entity. Only inspect the type at its exact plan position.
         if(!District.test(house,x,y,z,(a,b,c)->{
             var at=new BlockPos(a,b,c);
@@ -78,7 +82,7 @@ final class Housing {
         }finally{
             if(!accepted)for(int i=written-1;i>=0;i--)if(l.m_8055_(positions.get(i))==states.get(i))snaps.get(i).restore(true,false);
         }
-        d.furnished=true;
+        if(extra==null)t.district.furnished=true;else extra.furnished=true;
         t.event(now,"В доме установлены две кровати. Заселение зависит от жителей.");return t.event;
     }
 }

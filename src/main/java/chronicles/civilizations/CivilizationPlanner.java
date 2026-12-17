@@ -11,8 +11,9 @@ import chronicles.civilizations.Annex.Design;
 /** One mandate per town. No level access or block writes in the decision model. */
 final class CivilizationPlanner {
     record Goal(Kind kind,Design design,String why){
-        String label(){return kind!=null?kind.label:design.label;}
-        int cost(){return kind!=null?kind.cost:design.cost;}
+        boolean home(){return kind==null&&design==null;}
+        String label(){return home()?"Жилой дом":kind!=null?kind.label:design.label;}
+        int cost(){return home()?Kind.COTTAGE.cost:kind!=null?kind.cost:design.cost;}
     }
     boolean build,expand;
     UUID owner,worker;
@@ -30,7 +31,7 @@ final class CivilizationPlanner {
     }
     boolean allows(Town t,UUID actor,boolean outside){
         var d=t.district;
-        return !locked()&&build&&(!outside||expand)&&actor!=null&&actor.equals(owner)&&!t.v.paused
+        return !locked()&&!t.homes.locked()&&build&&(!outside||expand)&&actor!=null&&actor.equals(owner)&&!t.v.paused
             &&t.owner.isEmpty()&&!d.quarantined()&&!t.annex.locked()
             &&(!d.designated||d.enabled&&actor.equals(d.owner));
     }
@@ -51,10 +52,11 @@ final class CivilizationPlanner {
     int target(Village v){return 3*v.people+6+extra;}
     Goal choose(Town t,long now){
         var v=t.v;var d=t.district;
-        if(v.paused||v.people<=t.children||!t.owner.isEmpty()||locked()||d.quarantined()||t.annex.locked())return null;
+        if(v.paused||v.people<=t.children||!t.owner.isEmpty()||locked()||t.homes.locked()||d.quarantined()||t.annex.locked())return null;
         var job=d.active();
         if(job!=null)return new Goal(job.kind,null,"Продолжение проекта");
         for(var s:t.annex.plots.values())if(!s.complete()&&(expand||t.annex.active==s&&t.annex.manual))return new Goal(null,s.kind,"Продолжение на прежнем участке");
+        if(expand&&t.homes.active()!=null)return new Goal(null,null,"Продолжение жилого дома");
         int rank=v.rank();
         boolean hungry=v.food<target(v),housing=t.people.free<1||t.people.beds<v.people;
         boolean fish=t.people.observed.values().stream().anyMatch(r->Guild.sector(r)==4);
@@ -63,6 +65,7 @@ final class CivilizationPlanner {
         if(hungry||v.farmers==0)options.add(new Goal(Kind.FARM,null,"Запас пищи или нехватка фермеров"));
         if(hungry&&t.guild.units(0)>0&&t.guild.units(4)>0)
             options.add(new Goal(null,Design.TAVERN,"Есть зерно и улов для питания"));
+        if(t.homes.wanted(t,now))options.add(new Goal(null,null,"Свободные кровати и рабочее место"));
         if(housing)options.add(new Goal(Kind.COTTAGE,null,"Не хватает свободных кроватей"));
         options.add(new Goal(Kind.FARM,null,"Урожай и место фермера"));
         options.add(new Goal(Kind.STORE,null,"Склад для производственных смен"));
@@ -80,6 +83,7 @@ final class CivilizationPlanner {
         options.add(new Goal(null,Design.CASTLE,"Укрепление столицы"));
         Goal waiting=null;
         for(Goal g:options){
+            if(g.home())return g;
             if(g.kind!=null){
                 if(rank<g.kind.rank||d.projects.size()>=9||d.projects.stream().anyMatch(p->p.kind==g.kind))continue;
             }else if(!expand||!d.designated||t.annex.plots.values().stream().anyMatch(s->!s.complete())||rank<g.design.rank||t.annex.plots.containsKey(g.design)
@@ -107,13 +111,14 @@ final class CivilizationPlanner {
     }
     String summary(Town t){
         var a=t.annex.active;var j=t.district.active();
-        String work=j!=null?j.status():a!=null?a.kind.label+" "+a.placed+"/"+a.plan.size():
+        var home=t.homes.active();
+        String work=goal!=null&&goal.home()&&home!=null?"Жилой дом "+home.job.placed+"/"+home.job.plan.size():j!=null?j.status():a!=null?a.kind.label+" "+a.placed+"/"+a.plan.size():
             goal==null?"Нет задания":goal.label();
         int order=t.guild.demand(t.v);
         return "§Планы цивилизации\nРазвитие "+flag(!t.v.paused)+" · стройка "+flag(build)+
             " · торговля "+flag(!t.closed)+" · расширение "+flag(expand)+
             "\nПища "+t.v.food+"/"+target(t.v)+" · свободных кроватей "+t.people.free+" · рабочих мест "+t.people.workplaces+
-            "\nЗаказ склада · "+(order<0?"запасы достаточны":Guild.GOODS[order])+
+            "\nДоп. домов "+t.homes.plots.size()+" · заказ склада · "+(order<0?"запасы достаточны":Guild.GOODS[order])+
             "\n"+work+(goal==null?"":" · "+goal.why+" · цена "+goal.cost()+" мат.")+
             "\n"+(locked()?"Запись изолирована":t.v.paused?"Пауза":status)+
             "\nРаботник · "+(worker==null?"нет":assignment+" "+worker.toString().substring(0,8))+"\n";

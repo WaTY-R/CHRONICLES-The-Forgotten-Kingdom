@@ -87,7 +87,7 @@ final class Annex {
     Site active; // Session-only approval, requiring explicit revalidation after load.
     boolean space(Town t,Site s){
         District d=t.district;
-        if(!s.fits(t)||!d.designated||Math.abs((long)d.x-s.x)<=8+s.kind.rx&&Math.abs((long)d.z-s.z)<=8+s.kind.rz)return false;
+        if(t.homes.locked()||!t.homes.open(s.x,s.z,s.kind.rx,s.kind.rz)||!s.fits(t)||!d.designated||Math.abs((long)d.x-s.x)<=8+s.kind.rx&&Math.abs((long)d.z-s.z)<=8+s.kind.rz)return false;
         for(Site o:plots.values())if(o!=s&&Math.abs((long)o.x-s.x)<=o.kind.rx+s.kind.rx&&Math.abs((long)o.z-s.z)<=o.kind.rz+s.kind.rz)return false;
         return true;
     }

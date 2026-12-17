@@ -82,8 +82,41 @@ final class PlannerChecks {
         assert !old.planner.build&&!old.planner.expand&&old.district.projects.size()==9;
         p.stop();assert !p.allows(t,d.owner,true);
         System.out.println("PASS planner ranks, consent, unload gate, priorities, retries, old slots, restart, quarantine and single payment");
+        homes();
         freight();
         for(int count:new int[]{2,10,32,100})bench(count);
+    }
+    static void homes(){
+        var r=new Realm();var t=r.register(0,60,0,0);
+        var d=t.district;d.owner=UUID.randomUUID();d.enabled=d.designated=d.furnished=true;d.y=60;
+        t.v.census(5,2,1,1);t.v.food=t.v.materials=100;t.people.when=1;
+        var p=t.planner;p.owner=d.owner;p.build=true;
+        assert !t.homes.wanted(t,50);
+        p.expand=true;
+        assert p.choose(t,50).home();
+        t.people.free=2;assert !t.homes.wanted(t,50);t.people.free=0;
+        for(int i=0;i<8;i++){
+            var h=new Homes.Home(18,60,0,0,i);
+            assert h.job.plan.get(h.job.plan.size()-1).name().equals("minecraft:"+Homes.POI[i]);
+            assert h.clear((x,y,z)->y==59?"minecraft:grass_block":"minecraft:air");
+            assert !h.clear((x,y,z)->y==59?"minecraft:grass_block":"minecraft:chest");
+            assert !h.clear((x,y,z)->y==59&&x!=17?"minecraft:grass_block":"minecraft:air");
+        }
+        var h=new Homes.Home(18,60,0,0,t.homes.role(t));
+        assert t.homes.space(t,h);
+        t.homes.plots.add(h);
+        assert !t.homes.space(t,h)&&!t.annex.space(t,new Annex.Site(Design.TAVERN,18,60,0,0));
+        h.advance(t.v);assert t.v.materials==90;
+        var saved=r.save(new CompoundTag());
+        var copy=Realm.read(saved).towns.get(0);
+        assert copy.planner.choose(copy,60).home();
+        var resumed=copy.homes.active();assert resumed.paid();
+        while(resumed.job.placed<resumed.job.plan.size())resumed.advance(copy.v);
+        assert copy.v.materials==90;
+        saved.m_128469_("town0").m_128469_("homes1").m_128359_("h0","bad");
+        var broken=Realm.read(saved).towns.get(0);
+        assert broken.homes.locked()&&!broken.planner.allows(broken,d.owner,true);
+        System.out.println("PASS housing demand, eight workstation plans, uneven ground, overlap, restart payment, quarantine");
     }
     static void freight(){
         var r=new Realm();var a=r.register(0,0,0,0);var b=r.register(96,0,0,0);

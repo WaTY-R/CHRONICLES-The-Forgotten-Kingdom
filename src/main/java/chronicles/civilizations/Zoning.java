@@ -30,7 +30,7 @@ final class Zoning {
     }
     static String authorize(Town t,ServerLevel l,ServerPlayer player,BlockPos center){
         if(!owner(player,l))return "Только владелец одиночного мира с правами оператора может выделить зону.";
-        if(t.planner.locked()||t.annex.locked()||t.district.quarantined()||t.district.designated||!t.owner.isEmpty())return "В этом поселении уже есть зона или открытое разрешение.";
+        if(t.homes.locked()||t.planner.locked()||t.annex.locked()||t.district.quarantined()||t.district.designated||!t.owner.isEmpty())return "В этом поселении уже есть зона или открытое разрешение.";
         District d=new District();
         d.x=center.m_123341_();d.y=center.m_123342_();d.z=center.m_123343_();
         if(!Civilizations.loaded(l,center))return "Зона не загружена целиком.";
@@ -40,7 +40,7 @@ final class Zoning {
         }
         int local=Frontier.terrain(l,center).style;
         d.style=local<0?Math.floorMod(l.m_7328_()+31L*t.x+t.z,2):local;
-        d.owner=player.m_20148_();t.planner.owner=d.owner;t.planner.build=true;d.enabled=d.designated=true;t.district=d;
+        d.owner=player.m_20148_();t.planner.next=0;t.planner.owner=d.owner;t.planner.build=true;d.enabled=d.designated=true;t.district=d;
         t.event(l.m_46467_(),"Разрешена застройка 17×17 вокруг "+d.x+", "+d.y+", "+d.z);
         return t.event;
     }
@@ -80,8 +80,8 @@ final class Zoning {
     }
     static String authorizeAnnex(ServerLevel l,Town t,ServerPlayer p,Annex.Design kind,BlockPos pos){
         var d=t.district;var a=t.annex;
-        if(t.planner.locked()||!owner(p,l)||!p.m_20148_().equals(d.owner)||!d.enabled||a.locked()||t.v.paused||
-            !t.owner.isEmpty()||d.active()!=null||a.active!=null||t.v.rank()<kind.rank)
+        if(t.homes.locked()||t.planner.locked()||!owner(p,l)||!p.m_20148_().equals(d.owner)||!d.enabled||a.locked()||t.v.paused||
+            !t.owner.isEmpty()||d.active()!=null||t.homes.active()!=null||a.active!=null||t.v.rank()<kind.rank)
             return "Нужны владелец, свободная активная зона и подходящая стадия.";
         var site=a.plots.get(kind);
         if(site==null)site=new Annex.Site(kind,pos.m_123341_(),pos.m_123342_(),pos.m_123343_(),d.style);
@@ -105,6 +105,35 @@ final class Zoning {
         if(s.complete()){t.annex.active=null;t.event(now,"Завершено · "+s.kind.label);}
         return true;
     }
+    private static boolean home(ServerLevel l,Town t,ServerPlayer p,long now){
+        var plan=t.planner;var homes=t.homes;
+        if(!plan.allows(t,p.m_20148_(),true))return false;
+        var h=homes.active();
+        if(h==null){
+            h=homes.candidate(t,l.m_7328_(),now);
+            plan.status="Поиск жилого участка";
+            if(homes.space(t,h)&&h.clear((x,y,z)->inspect(l,p,x,y,z))){
+                homes.plots.add(h);t.event(now,"Жилой участок "+h.x+", "+h.z);
+            }
+            return true;
+        }
+        if(!h.paid()&&t.v.materials<h.job.kind.cost){plan.status="Не хватает материалов";return false;}
+        if(h.job.placed==h.job.plan.size()){
+            plan.status=Housing.furnish(l,p,t,h.job,h.x,h.y,h.z,h);
+            if(h.furnished)homes.next=now+Math.max(6000,t.period);
+            plan.next=now+600;
+            return true;
+        }
+        if(!l.m_45976_(net.minecraft.world.entity.Entity.class,new AABB(h.x-2,h.y,h.z-2,h.x+3,h.y+5,h.z+3)).isEmpty()){
+            plan.status="Жилой участок занят";return false;
+        }
+        var b=h.job.plan.get(h.job.placed);
+        if(!h.clear((x,y,z)->inspect(l,p,x,y,z))||!place(l,p,new BlockPos(h.x+b.x(),h.y+b.y(),h.z+b.z()),b)){
+            t.district.suspend();plan.status="Жилой участок изменён или защищён";
+            t.event(now,plan.status);return true;
+        }
+        h.advance(t.v);plan.next=now+10;plan.status="Дом · "+Homes.POI[h.role];return true;
+    }
     static boolean tick(ServerLevel l,Town t,long now){
         var a=t.annex;
         var plan=t.planner;
@@ -114,7 +143,7 @@ final class Zoning {
         plan.worker=null;
         if(!plan.build)plan.goal=plan.choose(t,now);
         boolean manual=a.active!=null&&a.manual;
-        if(t.v.paused||!t.owner.isEmpty()||plan.locked()||d.quarantined()||a.locked()){
+        if(t.v.paused||!t.owner.isEmpty()||plan.locked()||t.homes.locked()||d.quarantined()||a.locked()){
             plan.status="Пауза, занятый участок или повреждение данных";return false;
         }
         if(!manual&&!plan.build){plan.status="Нет разрешения на автоматическую стройку";plan.next=now+600;return false;}
@@ -149,6 +178,7 @@ final class Zoning {
             plan.status=Housing.manage(l,p,t,false,true);
             return true;
         }
+        if(!manual&&goal!=null&&goal.home())return home(l,t,p,now);
         if(manual||goal!=null&&goal.design()!=null){
             var k=manual?a.active.kind:goal.design();
             if(!manual&&!plan.allows(t,id,true)){plan.status="Расширение запрещено";return false;}

@@ -25,7 +25,16 @@ final class District {
         int placed;
         State state=State.BUILDING;
         Project(Kind kind,int slot,int style){
-            this.kind=kind;this.slot=slot;this.style=style;plan=plan(kind,style);
+            this(kind,slot,style,null);
+        }
+        Project(Kind kind,int slot,int style,String station){
+            this.kind=kind;this.slot=slot;this.style=style;
+            var parts=plan(kind,style);
+            if(station==null){plan=parts;return;}
+            if(kind!=Kind.COTTAGE)throw new IllegalArgumentException();
+            var custom=new ArrayList<>(parts);
+            custom.set(parts.size()-1,new Piece(-1,0,-1,"minecraft:"+station));
+            plan=List.copyOf(custom);
         }
         String status(){
             return kind.label+" "+placed+"/"+plan.size()+" "+switch(state){

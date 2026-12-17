@@ -206,7 +206,7 @@ public final class Civilizations {
         if(t==null)return tell(p,"Вне границ поселения. Для основания нужны два жителя, загруженная местность и свободный участок.");
         if(verb.equals("buildcore")||verb.equals("buildoff")||verb.equals("expand32")||verb.equals("noexpand")){
             var plan=t.planner;
-            if(!Zoning.owner(p,l)||plan.locked()||t.district.quarantined()||t.annex.locked()||
+            if(!Zoning.owner(p,l)||t.homes.locked()||plan.locked()||t.district.quarantined()||t.annex.locked()||
                plan.owner!=null&&!p.m_20148_().equals(plan.owner)||t.district.designated&&!p.m_20148_().equals(t.district.owner))
                 return tell(p,"Нужны владелец мира и исправные записи участков.");
             plan.owner=p.m_20148_();plan.next=0;
