@@ -7,6 +7,12 @@ final class Stories {
         String q=input.toLowerCase(Locale.ROOT).replace('ё','е').strip();
         if(q.startsWith("запомни ")||q.startsWith("remember "))
             return en?"I will remember what you told me.":"Запомню твои слова. Спроси потом о своей цели.";
+        if(q.startsWith("забудь ")||q.startsWith("forget "))
+            return en?"Say ‘forget all’ to clear this conversation.":"Команда «забудь всё» очищает нашу беседу.";
+        if(q.contains("печати")||q.contains("печатей")||q.contains("seals"))
+            return en?"Keep an empty slot for each earned seal. Check Campaign in the journal.":"Оставь свободное место в рюкзаке для печати. В журнале открой «Кампания». "+objective;
+        if(q.contains("помочь")||q.contains("припас")||q.contains("donate"))
+            return en?"At an active warehouse hold bread, berries or iron and use /chronicles settlement supply.":"У действующего склада возьми хлеб, ягоды или слиток железа и введи /chronicles settlement supply.";
         if(FactTopic.legend(q)||q.contains("звезд")||q.contains("star"))
             return en?"Legend tells of seven lamps hung above the old road. When the last keeper fell, the sky took over his watch.":
                 "По легенде, над старой дорогой горело семь фонарей. Когда последний смотритель уснул навеки, небо взяло его дозор на себя. Так зажглись звёзды.";

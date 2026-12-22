@@ -25,7 +25,16 @@ final class District {
         int placed;
         State state=State.BUILDING;
         Project(Kind kind,int slot,int style){
-            this.kind=kind;this.slot=slot;this.style=style;plan=plan(kind,style);
+            this(kind,slot,style,null);
+        }
+        Project(Kind kind,int slot,int style,String station){
+            this.kind=kind;this.slot=slot;this.style=style;
+            var parts=plan(kind,style);
+            if(station==null){plan=parts;return;}
+            if(kind!=Kind.COTTAGE)throw new IllegalArgumentException();
+            var custom=new ArrayList<>(parts);
+            custom.set(parts.size()-1,new Piece(-1,0,-1,"minecraft:"+station));
+            plan=List.copyOf(custom);
         }
         String status(){
             return kind.label+" "+placed+"/"+plan.size()+" "+switch(state){
@@ -71,6 +80,32 @@ final class District {
     int x,y,z,style,cursor;
     long nextAttempt,nextHarvest,nextShift;
     boolean designated,enabled,furnished;
+    // Session consent never survives a reload or a blocked/cancelled project.
+    private boolean delegated;
+    boolean delegate(UUID actor,boolean on,double distanceSquared){
+        if(!designated||!enabled||quarantined()||actor==null||!actor.equals(owner)||
+           !(distanceSquared>=0&&distanceSquared<=48*48))return false;
+        delegated=on;
+        return true;
+    }
+    boolean withinPermit(double distanceSquared){
+        return enabled&&designated&&distanceSquared>=0&&distanceSquared<=(delegated?128*128:48*48);
+    }
+    void suspend(){delegated=false;enabled=false;}
+    private net.minecraft.nbt.Tag damaged;
+    private CompoundTag source=new CompoundTag();
+    boolean quarantined(){return damaged!=null;}
+    boolean resume(java.util.function.Predicate<Project> safe){
+        if(enabled||quarantined()||!designated)return false;
+        Project pending=null;
+        for(var j:projects)if(j.state!=State.COMPLETE){
+            if(pending!=null||j.state==State.BUILDING||j.placed>=j.plan.size()||!safe.test(j))return false;
+            pending=j;
+        }
+        if(pending!=null)pending.state=State.BUILDING;
+        enabled=true;
+        return true;
+    }
     UUID owner;
     final List<Project> projects=new ArrayList<>();
     int cx(int i){return x+6*(i%3-1);}
@@ -83,12 +118,13 @@ final class District {
         return true;
     }
     Project active(){for(var p:projects)if(p.state==State.BUILDING)return p;return null;}
-    void cancel(){enabled=false;Project p=active();if(p!=null)p.state=State.CANCELLED;}
+    void cancel(){suspend();Project p=active();if(p!=null)p.state=State.CANCELLED;}
     String summary(){
+        if(quarantined())return "Данные застройки повреждены. Восстановите резервную копию.";
         if(!designated)return "Зона не выделена";
         var parts=new StringJoiner(", ");
         for(var p:projects)parts.add(p.status());
-        return (enabled?"Развитие разрешено":"Развитие остановлено")+", участков "+projects.size()+"/9. "+(furnished?"Установлены две кровати. ":"")+parts;
+        return (enabled?(delegated?"Застройка до 128 блоков до выхода":"Развитие разрешено"):"Развитие остановлено")+", участков "+projects.size()+"/9. "+(furnished?"Установлены две кровати. ":"")+parts;
     }
     static boolean test(Project p,int x,int y,int z,Blueprint.Inspector site){
         String[][][] expected=new String[5][5][5];
@@ -105,8 +141,9 @@ final class District {
         return true;
     }
     void write(CompoundTag n){
+        if(quarantined()){n.m_128365_("district1",damaged.m_6426_());return;}
         if(!designated)return;
-        CompoundTag d=new CompoundTag();
+        CompoundTag d=source.m_6426_();
         d.m_128356_("nextShift",nextShift);d.m_128356_("nextHarvest",nextHarvest);d.m_128379_("furnished",furnished);d.m_128359_("owner",owner.toString());d.m_128379_("enabled",enabled);
         d.m_128405_("x",x);d.m_128405_("y",y);d.m_128405_("z",z);d.m_128405_("style",style);
         int i=0;for(var p:projects)d.m_128359_("s"+i++,p.slot+","+p.kind+","+p.placed+","+p.state);
@@ -116,18 +153,33 @@ final class District {
         District d=new District();
         if(!n.m_128441_("district1"))return d;
         CompoundTag raw=n.m_128469_("district1");
+        try{return parse(raw);}
+        catch(IllegalArgumentException bad){
+            d.damaged=n.m_128423_("district1").m_6426_();
+            System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"District isolated, construction disabled",bad);
+            return d;
+        }
+    }
+    private static District parse(CompoundTag raw){
+        District d=new District();
+        for(String key:new String[]{"x","y","z","style","size"})
+            if(!raw.m_128425_(key,3))throw new IllegalArgumentException("Missing district integer");
+        d.source=raw.m_6426_();
         d.nextShift=raw.m_128454_("nextShift");d.nextHarvest=raw.m_128454_("nextHarvest");d.furnished=raw.m_128471_("furnished");d.owner=UUID.fromString(raw.m_128461_("owner"));d.designated=true;d.enabled=raw.m_128471_("enabled");
         d.x=raw.m_128451_("x");d.y=raw.m_128451_("y");d.z=raw.m_128451_("z");d.style=raw.m_128451_("style");
         int size=raw.m_128451_("size");
         if(size<0||size>9||d.style<0||d.style>1)throw new IllegalArgumentException("Invalid district");
         Set<Integer> slots=new HashSet<>();
+        Set<Kind> kinds=EnumSet.noneOf(Kind.class);
         for(int i=0;i<size;i++){
-            String[] v=raw.m_128461_("s"+i).split(",");
+            String[] v=raw.m_128461_("s"+i).split(",",-1);
+            if(v.length!=4)throw new IllegalArgumentException("Invalid project row");
             int slot=Integer.parseInt(v[0]);
             if(slot<0||slot>=9||!slots.add(slot))throw new IllegalArgumentException("Invalid plot");
             Project p=new Project(Kind.valueOf(v[1]),slot,d.style);
+            if(!kinds.add(p.kind))throw new IllegalArgumentException("Duplicate project");
             p.placed=Integer.parseInt(v[2]);p.state=State.valueOf(v[3]);
-            if(p.placed<0||p.placed>p.plan.size()||p.state==State.BUILDING&&(d.active()!=null||p.placed==p.plan.size())||
+            if((i<size-1&&p.state!=State.COMPLETE)||p.placed<0||p.placed>p.plan.size()||p.state==State.BUILDING&&(d.active()!=null||p.placed==p.plan.size())||
                 p.state==State.COMPLETE&&p.placed!=p.plan.size())throw new IllegalArgumentException("Invalid project");
             d.projects.add(p);
         }

@@ -113,7 +113,7 @@ final class NpcDialogue {
             data.addProperty("relationship", (hearts >= 50 ? "дружелюбное" : hearts <= -20 ? "настороженное" : "нейтральное")
                 + " · " + hearts);
         }
-        TravelBook.note(TravelBook.data(player),"friends",npc.m_20148_().toString(),displayName(npc)+" · "+profession(npc)
+        TravelBook.note(TravelBook.data(player),"friends",npc.m_20148_().toString(),displayName(npc)+" · "+jobTitle(profession(npc),false)+training(npc,profession(npc),false)
             +(data.has("relationship")?" · "+data.get("relationship").getAsString():""));
         data.addProperty("settlement", chronicles.civilizations.Civilizations.localSettlement(npc));
         data.addProperty("limit", model.limit());
@@ -176,6 +176,11 @@ final class NpcDialogue {
             return false;
         }
         lastInput.put(player.m_20148_(),now);
+        // Keep scripted answers and memory edits ordered with in-flight generations.
+        if((active!=null&&active.player==player)||queue.stream().anyMatch(work->work.player==player)){
+            inform(player,session,chat,FAILED,"Сначала дождись ответа или отмени текущий запрос.");
+            return false;
+        }
         String fact=directAnswer(player,speaker,message);
         if(fact!=null){
             save(player,session.npc,message,fact);
@@ -203,8 +208,7 @@ final class NpcDialogue {
             inform(player,session,chat,DONE,reply);
             return true;
         }
-        if ((active != null && active.player == player) || queue.stream().anyMatch(work -> work.player == player)
-            || queue.size() >= 4) {
+        if (queue.size() >= 4) {
             inform(player, session, chat, FAILED, "Очередь занята. Дождись завершения запроса.");
             return false;
         }
@@ -238,7 +242,7 @@ final class NpcDialogue {
         String name=npc.m_7770_()==null?"":limit(npc.m_7770_().getString(),64).strip();
         String intro=name.isBlank()?"":(en?"My name is ":"Меня зовут ")+name+". ";
         if(id.equals("chronicles:piglin"))return intro+(en?"I'm a piglin. I value gold.":"Я пиглин. Золото у нас в почёте.");
-        return intro+(en?"I'm a ":"Я ")+jobTitle(id,en)+".";
+        return intro+(en?"I'm a ":"Я ")+jobTitle(id,en)+training(npc,id,en)+".";
     }
 
     boolean cancel(ServerPlayer player, boolean chat) {
@@ -408,7 +412,12 @@ final class NpcDialogue {
             .replace("minecraft:none", jobTitle("minecraft:none", en));
     }
 
+    private static String training(LivingEntity npc,String job,boolean english){
+        return net.minecraftforge.fml.ModList.get().isLoaded("chronicles_civilizations")
+            ?chronicles.civilizations.Frontier.training(npc,job,english):"";
+    }
     private static String jobTitle(String job, boolean english) {
+        if(job==null)return english?"villager":"местный житель";
         String[] pair = switch (job) {
             case "chronicles:piglin" -> new String[]{"пиглин","piglin"};
             case "chronicles:trader" -> new String[]{"странствующий торговец","wandering trader"};
@@ -596,12 +605,23 @@ final class NpcDialogue {
         else{
             previous.add(message("user",question));
             previous.add(message("assistant",answer));
-            while(previous.size()>HISTORY_TURNS*2 || previous.toString().length()>18000)memory.compress(previous);
+            while(previous.size()>HISTORY_TURNS*2)memory.compress(previous);
+        }
+        String encoded=previous.toString();
+        while(encoded.length()>18000){
+            memory.compress(previous);
+            encoded=previous.toString();
         }
         memory.write(data,key);
         String[] order = data.m_128461_("_order").split(",");
         var keys = new ArrayDeque<String>();
-        for (String old : order) if (!old.isBlank() && !old.equals(key)) keys.addLast(old);
+        for (String old : order) {
+            if(old.equals(key)||old.length()!=36)continue;
+            try{if(!UUID.fromString(old).toString().equals(old))continue;}
+            catch(IllegalArgumentException bad){continue;}
+            keys.remove(old);
+            keys.addLast(old);
+        }
         keys.addLast(key);
         while (keys.size() > MAX_NPCS) {
             String removed = keys.removeFirst();
@@ -610,7 +630,7 @@ final class NpcDialogue {
             data.m_128473_("journal_" + removed);
         }
         data.m_128359_("_order", String.join(",", keys));
-        data.m_128359_(key, previous.toString());
+        data.m_128359_(key, encoded);
         profile.m_128365_("ChroniclesDialogue", data);
         persistent.m_128365_("PlayerPersisted", profile);
     }

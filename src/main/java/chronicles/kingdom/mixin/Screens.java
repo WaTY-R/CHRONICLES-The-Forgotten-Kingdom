@@ -186,12 +186,12 @@ abstract class ContainerSkin {
             slot.f_40218_ instanceof net.minecraft.world.entity.player.Inventory ? KingdomSkin.STEEL : KingdomSkin.RIM;
         int grade=KingdomSkin.rank(slot.m_7993_());
         if(grade>=0&&grade<7)rim=KingdomSkin.RANK[grade];
-        g.m_280411_(rim,x-1,y-1,18,18,0,0,54,54,54,54);
+        g.m_280411_(rim,x-1,y-1,18,18,0,0,72,72,72,72);
     }
     @Redirect(method="m_88315_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;m_280359_(Lnet/minecraft/client/gui/GuiGraphics;III)V"),require=0)
     private void chroniclesHover(GuiGraphics g,int x,int y,int z){
         g.m_280509_(x,y,x+16,y+16,0x51E83328);
-        g.m_280411_(KingdomSkin.ACTIVE,x-1,y-1,18,18,0,0,66,66,66,66);
+        if(KingdomSkin.available(KingdomSkin.ACTIVE))g.m_280411_(KingdomSkin.ACTIVE,x-1,y-1,18,18,0,0,66,66,66,66);
     }
 }
 @Mixin(value=net.minecraft.client.gui.screens.inventory.MerchantScreen.class,remap=false)
@@ -201,11 +201,30 @@ abstract class MerchantSkin {
 }
 @Mixin(value=net.minecraft.client.gui.components.SubtitleOverlay.class,remap=false)
 abstract class CaptionSkin {
+    @Inject(method="m_280227_",at=@At("HEAD"))
+    private void chroniclesScale(GuiGraphics g,CallbackInfo ci){
+        var pose=g.m_280168_();
+        pose.m_85836_();
+        float scale=KingdomSkin.captionScale/100f;
+        if(scale!=1f){
+            pose.m_85837_(g.m_280182_()*(1.0-scale),g.m_280206_()*(1.0-scale),0);
+            pose.m_85841_(scale,scale,1f);
+        }
+    }
+    @Inject(method="m_280227_",at=@At("RETURN"))
+    private void chroniclesRestore(GuiGraphics g,CallbackInfo ci){
+        g.m_280168_().m_85849_();
+    }
     @Redirect(method="m_280227_",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphics;m_280509_(IIIII)V"))
     private void chroniclesCaptions(GuiGraphics g,int x,int y,int r,int b,int color){
-        g.m_280509_(x,y,r,b,color|0xA0000000);
-        g.m_280509_(x,y,r,y+1,0xB6948170);
-        g.m_280509_(x,y,x+1,b,0xFFB45543);
+        int alpha=KingdomSkin.captionPercent*255/100;
+        if(alpha==0)return;
+        g.m_280509_(x,y,r,b,(color&0xffffff)|(alpha<<24));
+        if(!KingdomSkin.captionFrame)return;
+        g.m_280509_(x,y,r,y+1,(alpha<<24)|0x948170);
+        g.m_280509_(x,b-1,r,b,(alpha<<24)|0x948170);
+        g.m_280509_(r-1,y,r,b,(alpha<<24)|0x948170);
+        g.m_280509_(x,y,x+1,b,(alpha<<24)|0xB45543);
     }
 }
 @Mixin(value=net.minecraft.client.gui.screens.LevelLoadingScreen.class,remap=false)
@@ -249,10 +268,13 @@ abstract class BeltSkin {
         if((p.m_6144_()||Boolean.getBoolean("chronicles.extendedHUD"))&&Minecraft.m_91087_().f_91080_==null){
             var f=Minecraft.m_91087_().f_91062_;
             String stats="Здоровье "+(int)Math.ceil(p.m_21223_())+"/"+(int)p.m_21233_()+"   Броня "+p.m_21230_()+"   Еда "+p.m_36324_().m_38702_();
+            if(f.m_92895_(stats)>g.m_280182_()-12)
+                stats="HP "+(int)Math.ceil(p.m_21223_())+"/"+(int)p.m_21233_()+"  Броня "+p.m_21230_()+"  Еда "+p.m_36324_().m_38702_();
             int half=f.m_92895_(stats)/2+5;
             g.m_280509_(x+91-half,5,x+91+half,19,0xc5110b11);
             g.m_280137_(f,stats,x+91,8,0xffeed6b4);
         }
+        if(!KingdomSkin.available(KingdomSkin.BELT)||!KingdomSkin.available(KingdomSkin.ACTIVE))return;
         g.m_280411_(KingdomSkin.BELT,x,y,182,22,0,0,546,66,546,66);
         g.m_280411_(KingdomSkin.ACTIVE,x+p.m_150109_().f_35977_*20,y,22,22,0,0,66,66,66,66);
     }

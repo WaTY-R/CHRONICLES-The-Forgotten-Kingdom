@@ -29,7 +29,7 @@ final class Worksite {
         });
     }
     static String permit(ServerLevel l,Town t,ServerPlayer p,BlockPos plot){
-        if(t.district.enabled||t.built>0||!t.owner.isBlank())return "Площадка уже выделена или занята.";
+        if(t.district.quarantined()||t.district.enabled||t.built>0||!t.owner.isBlank())return "Площадка уже выделена или занята.";
         if(!clear(l,t,plot.m_123341_(),plot.m_123342_(),plot.m_123343_(),0))return "Отказ. Проверь границы, грунт и свободный объём 3×4×3.";
         t.px=plot.m_123341_();t.py=plot.m_123342_();t.pz=plot.m_123343_();
         t.owner=p.m_20148_().toString();t.event(l.m_46467_(),"Разрешена мастерская в "+t.px+", "+t.pz);

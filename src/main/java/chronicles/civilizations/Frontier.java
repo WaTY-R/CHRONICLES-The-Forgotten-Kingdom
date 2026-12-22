@@ -15,6 +15,38 @@ import chronicles.civilizations.Realm.Town;
 public final class Frontier {
  public record View(String id,String name,int x,int z,int stage,int buildings,int people,int food,int materials,
                     int trades,boolean shop,boolean warehouse,int gifts,int iron,String partner,String neighbor,int nx,int nz,int shared,String house){}
+ static Province.Landscape terrain(ServerLevel level,BlockPos pos){
+    return level.m_204166_(pos).m_203543_().map(key->Province.landscape(key.m_135782_().toString())).orElse(Province.Landscape.OTHER);
+ }
+ public static String localNotes(ServerPlayer player,Province region){
+    var level=player.m_284548_();
+    if(level!=player.m_20194_().m_129783_())return "";
+    var zone=terrain(level,player.m_20183_());
+    var text=new StringBuilder("\nЗдесь · ").append(zone.climate);
+    if(zone!=Province.Landscape.OTHER)text.append("\nЗодчество · ").append(zone.building)
+        .append("\nТипичные ресурсы · ").append(zone.resources);
+    int count=0;
+    for(var town:Civilizations.data(level).realm.towns){
+        if(!region.contains(town.x,town.z))continue;
+        if(count++==0)text.append("\n§Поселения области");
+        if(count>8){text.append("\n…");break;}
+        text.append("\n").append(town.name).append(" · ").append(town.v.stage());
+    }
+    return text.toString();
+ }
+ public static String training(net.minecraft.world.entity.LivingEntity npc,String role,boolean english){
+    if(role==null||!(npc instanceof net.minecraft.world.entity.npc.Villager villager)||villager.m_6162_())return "";
+    int i=Guild.sector(role);
+    if(i<0)return "";
+    int xp=Guild.practice(((IForgeEntity)(Object)npc).getPersistentData(),i);
+    if(xp==0)return "";
+    String title=switch(Guild.tier(xp)){
+        case 2->english?"master":"мастер";
+        case 1->english?"journeyman":"подмастерье";
+        default->english?"apprentice":"ученик";
+    };
+    return " · "+title+" ("+xp+"/60)";
+ }
  static String house(ServerLevel l,Town t){return Province.at(l.m_7328_(),t.x,t.z).faction();}
  static net.minecraft.nbt.CompoundTag supplies(ServerPlayer p,Town t){
     var root=((IForgeEntity)(Object)p).getPersistentData();
@@ -55,7 +87,7 @@ public final class Frontier {
     return new int[]{meal-made,made};
  }
  // Bounded economic yield based on inspected workstations and ripe rows. Never harvest blocks or access inventories.
- static void produce(ServerLevel l,Town t,long now){
+ static void produce(ServerLevel l,Town t,long now,List<net.minecraft.world.entity.npc.Villager> villagers){
     var d=t.district;var v=t.v;
     if(!d.enabled||v.paused||now<d.nextShift||!Civilizations.loaded(l,new BlockPos(d.x,d.y,d.z)))return;
     d.nextShift=now+6000;
@@ -68,9 +100,43 @@ public final class Frontier {
             if(s.m_60734_() instanceof SweetBerryBushBlock&&s.m_61143_(SweetBerryBushBlock.f_57244_)==3)ripe++;
         }
     }
-    var gain=output(ripe,v.farmers,v.artisans,Industry.ready(l,t,Kind.SHOP,"smithing_table"),
-      Industry.ready(l,t,Kind.STORE,"barrel"),v.food,v.materials);
+    boolean warehouse=Industry.ready(l,t,Kind.STORE,"barrel");
+    boolean shop=Industry.ready(l,t,Kind.SHOP,"smithing_table")||
+        Industry.facility(l,t,Annex.Design.CASTLE,0,0,-3,"smithing_table");
+    var gain=output(ripe,v.farmers,v.artisans,shop,warehouse,v.food,v.materials);
     v.food+=gain[0];v.materials+=gain[1];
+    if(warehouse&&!t.guild.locked()&&!villagers.isEmpty()){
+        boolean water=terrain(l,Civilizations.center(t))==Province.Landscape.WATER||
+            (Industry.facility(l,t,Annex.Design.PORT,-2,1,2,"cartography_table")&&
+             Industry.facility(l,t,Annex.Design.PORT,0,-1,-2,"water"));
+        boolean archive=Industry.facility(l,t,Annex.Design.CATHEDRAL,0,0,-3,"bookshelf");
+        boolean tavern=Industry.facility(l,t,Annex.Design.TAVERN,2,0,-2,"composter");
+        int size=villagers.size();
+        record Shift(int index,int sector,int score,net.minecraft.nbt.CompoundTag data){}
+        var queue=new ArrayList<Shift>();
+        boolean library=archive||Industry.ready(l,t,Kind.LIBRARY,"bookshelf");
+        for(int i=0;i<Math.min(96,size);i++){
+            int index=(t.guild.cursor+i)%size;
+            var npc=villagers.get(index);
+            String role=t.people.observed.get(npc.m_20148_());
+            if(role==null||npc.m_20148_().equals(t.planner.worker)||!Builders.free(npc))continue;
+            int sector=Guild.sector(role);
+            if(sector<0||sector==7&&!library)continue;
+            var data=((IForgeEntity)(Object)npc).getPersistentData();
+            if(!Guild.available(data,now))continue;
+            int score=t.guild.need(v,sector)*4+Guild.tier(Guild.practice(data,sector));
+            queue.add(new Shift(index,sector,score,data));
+        }
+        queue.sort(Comparator.comparingInt(Shift::score).reversed());
+        for(var shift:queue){
+            if(t.guild.work(v,shift.data(),shift.sector(),now,shop,water)){
+                t.guild.cursor=(shift.index()+1)%size;
+                break;
+            }
+        }
+        if(t.guild.relief(v,tavern))t.event(now,"Таверна · зерно и улов обменены на две единицы пищи");
+        else if(t.guild.order(v))t.event(now,"Склад выполнил заказ · казна +1");
+    }
     if(gain[0]!=0||gain[1]!=0)t.event(now,"Смена на складе. Пища "+gain[0]+", материалы +"+gain[1]);
  }
 }

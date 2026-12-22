@@ -31,10 +31,26 @@ public final class KingdomSkin {
     public static final ResourceLocation FIELD_FOCUS = texture("field_focus");
     private static final ResourceLocation ATLAS = texture("frame_hd");
 
+    public static boolean available(ResourceLocation texture) {
+        return net.minecraft.client.Minecraft.m_91087_().m_91098_().m_213713_(texture).isPresent();
+    }
+
     // Preserve the two tips and one central ornament. Only the stone spans scale.
     public static void frame(GuiGraphics g, int x, int y, int w, int h, int state) {
         if (w <= 0 || h <= 0) return;
-        boolean hd = true;
+        boolean hd = available(ATLAS);
+        if (!hd && !available(BUTTON[state])) {
+            int edge = switch(state) {
+                case 0 -> 0xff504953;
+                case 2,3 -> 0xffbb3935;
+                case 4 -> 0xffbeecff;
+                case 5 -> 0xffe1b374;
+                default -> 0xff9caebe;
+            };
+            g.m_280509_(x,y,x+w,y+h,edge);
+            if(w>2 && h>2)g.m_280509_(x+1,y+1,x+w-1,y+h-1,state==3?0xff521b20:0xff201b20);
+            return;
+        }
         if (state==0) g.m_280246_(.52f,.53f,.56f,.9f);
         if (state==4) g.m_280246_(.8f,.94f,1,1);
         if (state==5) g.m_280246_(1,.82f,.55f,1);
@@ -62,6 +78,8 @@ public final class KingdomSkin {
     static final ResourceLocation MIST=texture("mist"), CREST=texture("crest");
     public static boolean FOG=!Boolean.getBoolean("chronicles.noFog"),
         ASH=!Boolean.getBoolean("chronicles.noParticles"), MOTION=!Boolean.getBoolean("chronicles.noMotion");
+    public static int captionPercent=60,captionScale=100;
+    public static boolean captionFrame=true,guide=true,journalCursor=false;
     private static final java.nio.file.Path FX = java.nio.file.Path.of("config","chronicles-effects.properties");
     static {
         if(java.nio.file.Files.isRegularFile(FX)){
@@ -71,21 +89,35 @@ public final class KingdomSkin {
                 FOG &= !"false".equals(cfg.getProperty("fog"));
                 ASH &= !"false".equals(cfg.getProperty("particles"));
                 MOTION &= !"false".equals(cfg.getProperty("motion"));
+                journalCursor=Boolean.parseBoolean(cfg.getProperty("journalCursor","false"));
+                captionFrame=!"false".equals(cfg.getProperty("captionFrame"));
+                guide=!"false".equals(cfg.getProperty("guide"));
+                int size=Integer.parseInt(cfg.getProperty("captionScale","100"));
+                if(size==85||size==115)captionScale=size;
+                int opacity=Integer.parseInt(cfg.getProperty("captionPercent","60"));
+                if(opacity>=0&&opacity<=100&&opacity%20==0)captionPercent=opacity;
             }catch(java.io.IOException|IllegalArgumentException ex){
                 System.getLogger("Chronicles").log(System.Logger.Level.WARNING,"Cannot read effects preferences");
             }
         }
     }
     public static boolean toggle(int option){
+        boolean pointer=option==7?!journalCursor:journalCursor;
+        boolean frame=option==4?!captionFrame:captionFrame;
+        int size=option==5?(captionScale==115?85:captionScale+15):captionScale;
+        boolean hints=option==6?!guide:guide;
+        int opacity=option==3?(captionPercent+20)%120:captionPercent;
         boolean fog=option==0?!FOG:FOG, ash=option==1?!ASH:ASH, motion=option==2?!MOTION:MOTION;
         try{
             java.nio.file.Files.createDirectories(FX.getParent());
             var tmp=java.nio.file.Files.createTempFile(FX.getParent(),"effects",".tmp");
             try{
-                java.nio.file.Files.writeString(tmp,"fog="+fog+"\nparticles="+ash+"\nmotion="+motion+"\n");
+                java.nio.file.Files.writeString(tmp,"fog="+fog+"\nparticles="+ash+"\nmotion="+motion+"\ncaptionPercent="+opacity+
+                    "\ncaptionFrame="+frame+"\ncaptionScale="+size+"\nguide="+hints+"\njournalCursor="+pointer+"\n");
                 java.nio.file.Files.move(tmp,FX,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }finally{java.nio.file.Files.deleteIfExists(tmp);}
-            FOG=fog;ASH=ash;MOTION=motion;
+            FOG=fog;ASH=ash;MOTION=motion;captionPercent=opacity;
+            captionFrame=frame;captionScale=size;guide=hints;journalCursor=pointer;
             return true;
         }catch(java.io.IOException e){return false;}
     }
@@ -113,9 +145,14 @@ public final class KingdomSkin {
         int w = graphics.m_280182_(), h = graphics.m_280206_();
         int iw = 1672, ih = 941;
         if (w <= 0 || h <= 0) return;
+        ResourceLocation backdrop=darkness==0x55040409 ? PANORAMA : EMBER;
+        if(!available(backdrop)){
+            backdrop=STONE;
+            iw=1536;ih=1024;
+        }
         double scale = Math.max((double)w / iw, (double)h / ih);
         int drawW = (int)Math.ceil(iw * scale), drawH = (int)Math.ceil(ih * scale);
-        graphics.m_280411_(darkness==0x55040409 ? PANORAMA : EMBER, (w - drawW) / 2, (h - drawH) / 2,
+        graphics.m_280411_(backdrop, (w - drawW) / 2, (h - drawH) / 2,
             drawW, drawH, 0, 0, iw, ih, iw, ih);
         if(darkness==0x26000000||darkness==0x55040409) weather(graphics,w,h);
         if (darkness != 0) graphics.m_280509_(0, 0, w, h, darkness);
@@ -128,6 +165,10 @@ public final class KingdomSkin {
         graphics.m_280246_(1, 1, 1, alpha);
         int top=Math.min(38,graphics.m_280206_()/10);
         graphics.m_280411_(CREST,width/2-top/2,2,top,top,0,0,128,128,128,128);
+        if(!available(LOGO)){
+            graphics.m_280137_(net.minecraft.client.Minecraft.m_91087_().f_91062_,"CHRONICLES",width/2,top+5,0xffe1b374);
+            return;
+        }
         graphics.m_280411_(LOGO, (width - w) / 2, top+2, w, h, 0, 0, 768, 116, 768, 116);
         graphics.m_280246_(1, 1, 1, 1);
     }

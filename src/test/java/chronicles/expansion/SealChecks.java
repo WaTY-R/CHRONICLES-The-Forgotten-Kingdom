@@ -15,6 +15,11 @@ public class SealChecks {
         assert !Relics.matches("minecraft:diamond",i);
     }
     assert !Relics.matches("minecraft:brick",-1);
+    for(boolean legacy:new boolean[]{true,false}){
+        assert !Relics.acceptsOwner("other","player",legacy);
+        assert Relics.acceptsOwner("player","player",legacy);
+        assert Relics.acceptsOwner("","player",legacy)==legacy;
+    }
     System.out.println("PASS 131072 pending/held/chapter combinations, legacy and dedicated seal IDs");
  }
 }

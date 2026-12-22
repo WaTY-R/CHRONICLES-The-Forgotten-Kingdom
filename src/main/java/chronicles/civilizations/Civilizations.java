@@ -44,37 +44,12 @@ public final class Civilizations {
     static Town at(Realm r,BlockPos p){return r.at(p.m_123341_(),p.m_123342_(),p.m_123343_());}
     static BlockPos center(Town t){return new BlockPos(t.x,t.y,t.z);}
     static boolean loaded(ServerLevel l,BlockPos p){return l.m_46832_(p.m_7918_(-32,0,-32),p.m_7918_(32,0,32));}
-    static String job(String id){
-        return switch(id){
-            case "farmer"->"фермер";case "fisherman"->"рыбак";case "mason"->"каменщик";
-            case "librarian"->"библиотекарь";case "cleric"->"священник";case "shepherd"->"пастух";
-            case "butcher"->"мясник";case "toolsmith"->"инструментальщик";case "weaponsmith"->"кузнец";
-            case "armorer"->"бронник";case "leatherworker"->"кожевник";case "fletcher"->"лучник";
-            case "cartographer"->"картограф";case "guard"->"стражник";default->id;
-        };
-    }
     // MCA villagers inherit Villager. Only count living entities inside the circular boundary.
     static void scan(ServerLevel l,Town t){
         var residents=l.m_6443_(Villager.class,new AABB(center(t)).m_82400_(32),e->e.m_6084_());
-        var jobs=new TreeMap<String,Integer>();
-        int count=0,farm=0,craft=0;
-        for(var e:residents){
-            var b=e.m_20183_();
-            if(!t.contains(b.m_123341_(),b.m_123342_(),b.m_123343_()))continue;
-            if(++count>96)break;
-            if(e.m_6162_())continue;
-            String id=BuiltInRegistries.f_256735_.m_7981_(e.m_7141_().m_35571_()).m_135815_();
-            if(id.equals("none")||id.equals("nitwit"))continue;
-            jobs.merge(job(id),1,Integer::sum);
-            switch(id){
-                case "farmer","fisherman"->farm++;
-                case "mason","toolsmith","armorer","weaponsmith"->craft++;
-            }
-        }
         int old=t.v.people,rank=t.v.rank();
-        t.v.census(count,jobs.size(),farm,craft);
         if(t.v.registered)Households.census(data(l).realm,t,l,residents);
-        t.professions=jobs.isEmpty()?"нет":jobs.toString();
+        else People.summarize(t,Residents.snapshot(t,residents));
         if(old!=t.v.people)t.event(l.m_46467_(),"Перепись: "+t.v.people+" жителей");
         if(rank!=t.v.rank())t.event(l.m_46467_(),"Статус: "+t.v.stage());
     }
@@ -87,7 +62,7 @@ public final class Civilizations {
         Town t=c.realm.register(candidate.x,candidate.y,candidate.z,l.m_46467_());
         if(t!=null){
             t.v.census(candidate.v.people,candidate.v.jobs,candidate.v.farmers,candidate.v.artisans);
-            t.professions=candidate.professions;c.m_77762_();
+            t.children=candidate.children;t.professions=candidate.professions;c.m_77762_();
         }
         return t;
     }
@@ -126,7 +101,7 @@ public final class Civilizations {
         Town t=c.realm.due(now,SimulationBudget.LIVE.townChecks());
         if(t==null)return;
         BlockPos b=center(t);
-        if(l.m_6907_().stream().anyMatch(p->p.m_20183_().m_123331_(b)<6400)&&loaded(l,b))scan(l,t);
+        if((t.planner.build||l.m_6907_().stream().anyMatch(p->p.m_20183_().m_123331_(b)<6400))&&loaded(l,b))scan(l,t);
         if(t.step(now))c.m_77762_();
     }
     static String facts(ServerLevel l,Realm r,Town t){
@@ -177,9 +152,22 @@ public final class Civilizations {
     }
     void commands(RegisterCommandsEvent e){
         var root=Commands.m_82127_("settlement");
-        for(String verb:new String[]{"found","status","pause","resume","list","revoke","isolate","open","cancelzone","resumezone","furnish","supply","projects","journal"}){
+        for(String verb:new String[]{"buildcore","buildoff","expand32","noexpand","found","status","pause","resume","list","revoke","isolate","open","delegate","supervise","cancelzone","resumezone","furnish","supply","projects","journal"}){
             root.then(Commands.m_82127_(verb).requires(s->verb.equals("supply")||verb.equals("status")||verb.equals("projects")||verb.equals("journal")||s.m_6761_(2))
                 .executes(c->action(c.getSource().m_81375_(),verb,0)));
+        }
+        for(var design:Annex.Design.values()){
+            root.then(Commands.m_82127_(design.name().toLowerCase(Locale.ROOT)).requires(s->s.m_6761_(2))
+                .then(Commands.m_82129_("dx",IntegerArgumentType.integer(-30,30))
+                .then(Commands.m_82129_("dz",IntegerArgumentType.integer(-30,30)).executes(ctx->{
+                    var player=ctx.getSource().m_81375_();var level=player.m_284548_();
+                    if(level!=player.m_20194_().m_129783_())return tell(player,"Только в обычном мире.");
+                    var registry=data(level);var town=at(registry.realm,player.m_20183_());
+                    if(town==null)return tell(player,"Вне поселения.");
+                    var plot=player.m_20183_().m_7918_(IntegerArgumentType.getInteger(ctx,"dx"),0,IntegerArgumentType.getInteger(ctx,"dz"));
+                    String result=Zoning.authorizeAnnex(level,town,player,design,plot);
+                    registry.m_77762_();return tell(player,result);
+                }))));
         }
         for(String permit:new String[]{"permit","zone"})root.then(Commands.m_82127_(permit).requires(s->s.m_6761_(2))
             .then(Commands.m_82129_("dx",IntegerArgumentType.integer(-30,30))
@@ -216,6 +204,22 @@ public final class Civilizations {
         Town t=at(r,p.m_20183_());
         if(t==null&&verb.equals("found"))t=register(l,c,p.m_20183_(),true);
         if(t==null)return tell(p,"Вне границ поселения. Для основания нужны два жителя, загруженная местность и свободный участок.");
+        if(verb.equals("buildcore")||verb.equals("buildoff")||verb.equals("expand32")||verb.equals("noexpand")){
+            var plan=t.planner;
+            if(!Zoning.owner(p,l)||t.homes.locked()||plan.locked()||t.district.quarantined()||t.annex.locked()||
+               plan.owner!=null&&!p.m_20148_().equals(plan.owner)||t.district.designated&&!p.m_20148_().equals(t.district.owner))
+                return tell(p,"Нужны владелец мира и исправные записи участков.");
+            plan.owner=p.m_20148_();plan.next=0;
+            switch(verb){
+                case "buildcore"->plan.build=true;
+                case "buildoff"->{plan.stop();t.annex.active=null;}
+                case "expand32"->plan.expand=true;
+                case "noexpand"->{plan.expand=false;t.annex.active=null;}
+            }
+            plan.status="Настройки изменены";
+            t.event(l.m_46467_(),"Стройка "+(plan.build?"вкл":"выкл")+" · расширение "+(plan.expand?"до 32":"выкл"));
+            c.m_77762_();return tell(p,t.event);
+        }
         if(verb.equals("supply")){
             String s=Industry.donate(l,p,t);c.m_77762_();return tell(p,s);
         }
@@ -226,9 +230,16 @@ public final class Civilizations {
         if(verb.equals("resumezone")||verb.equals("furnish")){
             String s=Housing.manage(l,p,t,verb.equals("resumezone"));c.m_77762_();return tell(p,s);
         }
+        if(verb.equals("delegate")||verb.equals("supervise")){
+            District d=t.district;
+            var base=new BlockPos(d.x,d.y,d.z);
+            if(!Zoning.owner(p,l)||!d.delegate(p.m_20148_(),verb.equals("delegate"),p.m_20183_().m_123331_(base)))
+                return tell(p,"Нужна активная зона и её владелец рядом.");
+            return tell(p,d.summary());
+        }
         if(verb.equals("cancelzone")){
             if(!Zoning.owner(p,l)||!p.m_20148_().equals(t.district.owner))return tell(p,"Управлять участком может его владелец.");
-            t.district.cancel();t.event(l.m_46467_(),"Застройка прекращена владельцем");c.m_77762_();
+            t.planner.stop();t.annex.active=null;t.district.cancel();t.event(l.m_46467_(),"Застройка прекращена владельцем");c.m_77762_();
         }
         if(verb.equals("revoke")&&!t.owner.isEmpty()){Worksite.suspend(t,l.m_46467_(),"Разрешение отозвано");c.m_77762_();}
         if(interval>0||verb.equals("pause")||verb.equals("resume")){

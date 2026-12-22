@@ -11,6 +11,13 @@ public class ProvinceTest{
         assert names.add(p.name());themes.add(p.theme());
     }
     assert themes.size()==8;
+    var west=Province.at(0,-1,0);
+    assert west.contains(-512,511)&&!west.contains(0,0)&&!west.contains(-513,0);
+    assert Province.landscape("example:desert")==Province.Landscape.OTHER;
+    assert Province.landscape("minecraft:desert").extra==2;
+    assert Province.landscape("minecraft:snowy_plains").style==0;
+    assert Province.landscape("minecraft:forest").style==1;
+    assert Province.landscape("minecraft:river").extra==0;
     System.out.println("PASS 6561 distinct names, 8 themes, edge ownership including negative coordinates");
  }
 }

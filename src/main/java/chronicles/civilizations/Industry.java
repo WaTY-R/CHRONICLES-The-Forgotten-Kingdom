@@ -23,6 +23,14 @@ final class Industry {
         }
         return false;
     }
+    // Only use the workstation in a completed plan, never a nearby player workstation.
+    static boolean facility(ServerLevel level,Town town,Annex.Design kind,int dx,int dy,int dz,String expected){
+        var site=town.annex.plots.get(kind);
+        if(site==null||!site.complete())return false;
+        var pos=new BlockPos(site.x+dx,site.y+dy,site.z+dz);
+        return level.m_46805_(pos)&&BuiltInRegistries.f_256975_.m_7981_(level.m_8055_(pos).m_60734_())
+                .toString().equals("minecraft:"+expected);
+    }
     static String donate(ServerLevel l,ServerPlayer p,Town t){
         var d=t.district;var v=t.v;
         if(p.m_7500_()||p.m_5833_()||!p.m_6084_()||!d.enabled||v.paused||!ready(l,t,Kind.STORE,"barrel"))

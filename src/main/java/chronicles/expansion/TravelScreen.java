@@ -105,7 +105,11 @@ public final class TravelScreen extends Screen{
             case 3->page.trade();
             case 4->section(page.history(),"\n§Мой путь",true);
             case 5->section(page.history(),"\n§Мой путь",false);
-            default->page.overview();
+            default->page.overview()+(net.minecraftforge.fml.ModList.get().isLoaded("chronicles_kingdom")&&chronicles.kingdom.KingdomSkin.guide?
+                "\n§Первые шаги\nЖ — журнал. F4 — навыки. Изучи узел инструмента до его применения."+
+                "\nПоговори с жителем, узнай о работе и торговле. Знакомые записываются в «Память»."+
+                "\n«Земли» хранят открытия. Для отметок возьми атлас. При перегреве ищи прохладу, на морозе — тепло."+
+                "\nПроверяй усталость и страх с Shift. Скрыть подсказки можно в настройках эффектов.":"");
         };
         for(String s:content.split("\n")){
             boolean heading=s.startsWith("§");
@@ -128,6 +132,12 @@ public final class TravelScreen extends Screen{
         for(int i=0;i<labels.length;i++){
             int index=i;button(x+12+(i%cols)*tabWidth(),tabY(i),tabWidth()-2,labels[i],b->select(index));
         }
+        if(tab==0&&!page.choose()){
+            button(x+w-120,y+h-33,98,"Уровень",b->{
+                String report=section(page.overview(),"\n§Навыки F4",false).replace("§Достижения пути\n","");
+                Minecraft.m_91087_().m_91152_(new LevelScreen(this,report));
+            });
+        }
         if(council()){
             int width=(w-30)/3;
             for(int i=0;i<3;i++)if((page.mandates()&(1<<i))!=0){
@@ -146,6 +156,27 @@ public final class TravelScreen extends Screen{
         button(x+w-32,y+8,20,"×",b->m_7379_());
     }
     @Override public boolean m_7043_(){return false;}
+    @Override public boolean m_6375_(double mx,double my,int button){
+        int top=y+start,length=rows*12;
+        if(button==0&&lines.size()>rows&&mx>=x+w-18&&mx<x+w-6&&my>=top&&my<top+length){
+            int end=lines.size()-rows;
+            int thumb=Math.max(6,length*rows/lines.size());
+            offset=Math.max(0,Math.min(end,(int)Math.round((my-top-thumb/2.0)*end/Math.max(1,length-thumb))));
+            return true;
+        }
+        return super.m_6375_(mx,my,button);
+    }
+    @Override public boolean m_7933_(int key,int scan,int mods){
+        int end=Math.max(0,lines.size()-rows);
+        switch(key){
+            case 266->offset=Math.max(0,offset-rows);
+            case 267->offset=Math.min(end,offset+rows);
+            case 268->offset=0;
+            case 269->offset=end;
+            default->{return super.m_7933_(key,scan,mods);}
+        }
+        return true;
+    }
     @Override public boolean m_6050_(double mx,double my,double steps){
         offset=Math.max(0,Math.min(lines.size()-rows,offset-(int)Math.signum(steps)*3));return true;
     }
@@ -161,7 +192,9 @@ public final class TravelScreen extends Screen{
             var row=lines.get(offset+i);g.m_280648_(f_96547_,row.text(),x+18,y+start+i*12,row.color());
         }
         if(lines.size()>rows){
-            int length=rows*12;int size=Math.max(6,length*rows/lines.size());
+            int length=rows*12;
+            g.m_280509_(x+w-14,y+this.start,x+w-10,y+this.start+length,0x99312a2a);
+            int size=Math.max(6,length*rows/lines.size());
             int start=y+this.start+(length-size)*offset/(lines.size()-rows);
             g.m_280509_(x+w-13,start,x+w-11,start+size,0xffd1996a);
         }

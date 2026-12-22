@@ -41,15 +41,18 @@ final class Village {
         }
     }
 
+    private static final int[] pop={6,15,32,64}, skill={2,4,6,8}, wealth={2,12,40,100};
+    private static final String[] ranks={"Малое поселение","Развитая деревня","Город","Столица","Королевство"};
+    boolean canFeed(int children,int freeBeds){
+        return freeBeds>0&&people-children>=2&&people<96&&food>=people*3+6;
+    }
     int rank() {
-        int[] pop={6,15,32,64}, skill={2,4,6,8}, wealth={2,12,40,100};
         int i=0;
         while(i<4 && people>=pop[i] && jobs>=skill[i] && reserve>=wealth[i]
             && materials>=pop[i]*2 && food>=pop[i]*2 && cycles>=wealth[i]*2) i++;
         return i;
     }
     String stage() {
-        String[] ranks={"Малое поселение","Развитая деревня","Город","Столица","Королевство"};
         return ranks[rank()];
     }
     String summary(){
