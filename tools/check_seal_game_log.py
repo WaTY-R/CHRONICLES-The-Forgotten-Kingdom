@@ -18,6 +18,3 @@ def check(text,mode):
  return mode+' PASS seven owner-bound seals, no duplicate, chapter and charter retained'
 if __name__=='__main__':
  p=Path(sys.argv[1]);print(check(p.read_text('utf8'),sys.argv[2]))
-
-
-
